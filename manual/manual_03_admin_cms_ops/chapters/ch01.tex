@@ -1,0 +1,73 @@
+\chapter{สถาปัตยกรรมระบบบริการวิชาการดิจิทัล AcadServ2027 และฐานข้อมูล 34 ตาราง}
+\index{AcadServ2027}\index{System Architecture}\index{Dual-Engine Database}\index{PWA}
+
+\begin{keyconcept}[เป้าหมายการเรียนรู้และกรอบชัยพฤกษ์โมเดลประจำบทที่ 1]
+บทนี้ปูพื้นฐานสถาปัตยกรรมเชิงวิศวกรรมของแพลตฟอร์ม \textbf{AcadServ2027} (\texttt{https://aidar.rbru.ac.th/acadserv2027/}) ภายใต้แนวคิดการเรียนรู้เชิงรุก \chaiyapruekbadge{IK / KDA}{บทนำสถาปัตยกรรม} เพื่อให้ผู้ดูแลระบบ นักวิจัย และนักศึกษาวิศวกรสังคมเข้าใจโครงสร้างฐานข้อมูลแบบ Dual-Engine (MariaDB 11.3.2 / SQLite3 Fallback), ชื่อตารางมาตรฐาน \texttt{as27\_*} จำนวน 34 ตาราง และระบบหน้าบ้าน Dual-Theme PWA ที่ทำงานได้แม้อยู่ในสวนทุเรียนจุดอับสัญญาณ
+\end{keyconcept}
+
+\section{ภาพรวมสถาปัตยกรรมระบบแบบแยกส่วน (Modular Dual-Engine Architecture)}
+ระบบสารสนเทศบริการวิชาการ \textbf{AcadServ2027} พัฒนาขึ้นเพื่อรองรับโครงการส่งเสริมการลดการใช้ปุ๋ยเคมีในสวนทุเรียนด้วยปุ๋ยชีวภาพ \textbf{RBRU Bio-NPlus} (\textit{Pseudomonas vlassakiae} PND2-3 ร่วมกับ \textit{Alcaligenes nematophilus} SND3-3) และระบบแนะนำการจัดการธาตุอาหารเฉพาะแปลงด้วยปัญญาประดิษฐ์ ในพื้นที่เป้าหมาย 2 ชุมชน ได้แก่ หมู่ 3 บ้านบ่อพลอย ต.บ่อพลอย อ.บ่อไร่ จ.ตราด และหมู่ 1 บ้านช้างข้าม ต.ช้างข้าม อ.นายายอาม จ.จันทบุรี ภายใต้กรอบระยะเวลา 25 พฤศจิกายน 2569 ถึง 6 สิงหาคม 2570 และงบประมาณฐานแบบไดนามิก \textbf{280,000 บาท}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm and 0.9cm,
+    layer/.style={rectangle, rounded corners=4pt, draw=chaiyapruekNavy, fill=chaiyapruekNavy!5!white, line width=1pt, minimum width=11.6cm, minimum height=1.25cm, align=center, font=\small},
+    arrow/.style={-{Stealth[length=6pt]}, line width=1.1pt, draw=chaiyapruekTeal}
+]
+    \node[layer, fill=chaiyapruekAmberBg, draw=chaiyapruekGold] (ui) {\textbf{1. Presentation \& Offline-First PWA Layer (11 HTML Pages)}\\[2pt]\footnotesize Light Cyber-Glass / Dark xAI HUD $\cdot$ \texttt{ui-shell.js} $\cdot$ \texttt{sw.js} (v8) $\cdot$ 6-Digit PIN Auth};
+    \node[layer, below=of ui, fill=chaiyapruekTeal!7!white, draw=chaiyapruekTeal] (api) {\textbf{2. PHP 8.2+ REST API \& Security Gateway (\texttt{public/api/index.php})}\\[2pt]\footnotesize 11 Controllers $\cdot$ RBAC 6 Roles $\cdot$ Rate Limiter (5/15m) $\cdot$ PDPA PII Masking $\cdot$ HSTS/CSP};
+    \node[layer, below=of api, fill=chaiyapruekPlum!7!white, draw=chaiyapruekPlum] (py) {\textbf{3. Pure-Python Scientific Engine (\texttt{analytics\_py/cli.py})}\\[2pt]\footnotesize AI Nutrient Hybrid Rule+ML $\cdot$ Bio-NPlus F4 QC $\cdot$ Combined RCBD ANOVA/DMRT $\cdot$ GVH/SROI/IPCC};
+    \node[layer, below=of py, fill=chaiyapruekEmerald!8!white, draw=chaiyapruekEmerald] (db) {\textbf{4. Dual-Engine Persistence Layer (34 Tables \texttt{as27\_*}, 71 \texttt{fk\_as27\_*})}\\[2pt]\footnotesize Primary: MariaDB 11.3.2 (\texttt{aiot\_daic}) $\cdot$ Auto-Fallback: SQLite3 (\texttt{storage/acadserv2027.sqlite})};
+
+    \draw[arrow] (ui) -- (api);
+    \draw[arrow] (api) -- (py);
+    \draw[arrow] (api.east) -- ++(0.45,0) |- (db.east);
+    \draw[arrow] (py) -- (db);
+\end{tikzpicture}
+\caption{สถาปัตยกรรม 4 ชั้นของระบบบริการวิชาการดิจิทัล AcadServ2027}
+\label{fig:m3-arch}
+\end{figure}
+
+\section{โครงสร้างฐานข้อมูล 34 ตารางและกลไกป้องกันการชนกันบนฐานข้อมูลร่วม}
+\index{MariaDB}\index{SQLite3}\index{as27 prefix}\index{Soft-Delete}
+เนื่องจากเครื่องแม่ข่ายมหาวิทยาลัยราชภัฏรำไพพรรณี (\texttt{aidar.rbru.ac.th}) ใช้ฐานข้อมูลร่วมชื่อ \texttt{aiot\_daic} (MariaDB 11.3.2) ระบบจึงออกแบบมาตรฐานความปลอดภัยของฐานข้อมูล 3 ประการ ดังนี้
+\begin{enumerate}
+    \item \textbf{Namespace Prefix (\texttt{as27\_*}):} ตารางทั้งหมด 34 ตารางใช้คำนำหน้า \texttt{as27\_} และคีย์นอกทั้ง 71 ตัวใช้ชื่อ \texttt{fk\_as27\_*} เพื่อให้มีชื่อเฉพาะไม่ซ้ำกับระบบอื่นในฐานข้อมูลร่วม (ป้องกัน InnoDB \texttt{errno: 121} และ \texttt{errno: 150})
+    \item \textbf{Idempotent Auto-Bootstrap:} ในไฟล์ \texttt{app/Core/Database.php} ระบบตรวจสอบการมีอยู่ของตาราง \texttt{as27\_budget\_tracking} ผ่าน \texttt{information\_schema.TABLES} หากยังไม่มีจะสร้างตารางด้วย \texttt{CREATE TABLE IF NOT EXISTS} และเติมข้อมูลตั้งต้นด้วย \texttt{INSERT IGNORE INTO} โดยห้ามใช้คำสั่ง \texttt{DROP} เด็ดขาด
+    \item \textbf{Soft-Delete และ Audit Trail:} ตารางข้อมูลหลักทุกตารางใช้คอลัมน์ \texttt{is\_active} และ \texttt{deleted\_at} แทนการลบจริง และบันทึกประวัติทุกการเปลี่ยนแปลงลงตาราง \texttt{as27\_audit\_logs}
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{สรุปกลุ่มตารางฐานข้อมูล 34 ตารางมาตรฐาน 3NF ของระบบ AcadServ2027}
+\label{tab:m3-db-groups}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{} l c X @{}}
+\toprule
+\textbf{กลุ่มโมดูล} & \textbf{จำนวน} & \textbf{รายชื่อตาราง (\texttt{as27\_*})} \\
+\midrule
+1. แกนหลัก, สิทธิ์ และทีม LEQs & 7 & \texttt{project\_settings}, \texttt{communities}, \texttt{community\_enterprises}, \texttt{target\_groups}, \texttt{users}, \texttt{user\_sessions}, \texttt{team\_profiles} \\
+2. PR, รับสมัคร และลงพื้นที่ & 7 & \texttt{activities}, \texttt{pr\_announcements}, \texttt{media\_gallery}, \texttt{activity\_registrations}, \texttt{field\_events}, \texttt{field\_checkins}, \texttt{dynamic\_form\_templates}, \texttt{dynamic\_form\_submissions} (รวม 8 ตาราง) \\
+3. เกษตรกรและ AI แนะนำปุ๋ย & 4 & \texttt{durian\_plots}, \texttt{soil\_leaf\_analyses}, \texttt{ai\_recommendations}, \texttt{fertilizer\_logs} \\
+4. ปุ๋ยชีวภาพ RBRU Bio-NPlus & 3 & \texttt{bionplus\_batches}, \texttt{bionplus\_qc\_tests}, \texttt{bionplus\_distributions} \\
+5. แปลงทดลอง RCBD & 4 & \texttt{rcbd\_trials}, \texttt{rcbd\_plot\_units}, \texttt{rcbd\_measurements}, \texttt{rcbd\_anova\_results} \\
+6. อบรมและวิศวกรสังคม & 4 & \texttt{training\_cohorts}, \texttt{training\_enrollments}, \texttt{pre\_post\_assessments}, \texttt{social\_engineer\_records} \\
+7. ประเมินผล งบ และ Audit & 4 & \texttt{gvh\_surveys}, \texttt{sroi\_records}, \texttt{budget\_tracking}, \texttt{audit\_logs} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{การติดตั้งและบำรุงรักษาบน XAMPP และเครื่องแม่ข่าย มรภ.รำไพพรรณี}
+\begin{kdabox}[ปฏิบัติการ KDA บทที่ 1 การตรวจสอบความพร้อมของสภาพแวดล้อม Dual-Engine]
+\textbf{Know:} เข้าใจลำดับการโหลดค่าตั้งต้นจาก \texttt{app/Core/Config.php} $\rightarrow$ \texttt{app/Core/Config.local.php} (ไม่อยู่ใน Git) $\rightarrow$ ตัวแปรสภาพแวดล้อม \texttt{ACADS\_*} \\
+\textbf{Drills:} ทดลองรันเซิร์ฟเวอร์พัฒนาในเครื่องด้วยคำสั่ง \texttt{php -S 127.0.0.1:8088 -t public public/router.php} และเรียก \texttt{GET /api/index.php?route=/v1/health} เพื่อยืนยันสถานะ \texttt{healthy} \\
+\textbf{Action:} ตรวจไฟล์ \texttt{storage/acadserv2027.sqlite} หรือตาราง \texttt{as27\_*} บน MariaDB 11.3.2 ว่ามีครบ 34 ตารางและยอดงบประมาณรวมเท่ากับ 280,000 บาท
+\end{kdabox}
+
+\section*{คำถามทบทวนและประเมินสมรรถนะประจำบทที่ 1 (Bloom's 3-Tier)}
+\begin{enumerate}
+    \item \textbf{(ความเข้าใจ --- Understand)} อธิบายเหตุผลเชิงวิศวกรรมว่าเหตุใดระบบต้องใส่คำนำหน้า \texttt{as27\_} ให้กับตารางทั้ง 34 ตารางและคีย์นอกทั้ง 71 ตัวเมื่อติดตั้งบนฐานข้อมูล \texttt{aiot\_daic}
+    \item \textbf{(การประยุกต์ --- Apply)} หากเครื่องคอมพิวเตอร์ภาคสนามไม่มีโปรแกรม MariaDB เปิดอยู่ กลไก Dual-Engine ของ \texttt{Database.php} จะทำงานอย่างไรเพื่อให้เกษตรกรยังทดสอบระบบได้ทันที
+    \item \textbf{(การวิเคราะห์ --- Analyze)} วิเคราะห์ความเสี่ยงที่อาจเกิดขึ้นหากผู้ดูแลระบบใช้คำสั่ง \texttt{DELETE} ลบแถวข้อมูลในตาราง \texttt{as27\_budget\_tracking} ออกถาวรแทนการใช้ Soft-Delete (\texttt{is\_active = 0})
+\end{enumerate}

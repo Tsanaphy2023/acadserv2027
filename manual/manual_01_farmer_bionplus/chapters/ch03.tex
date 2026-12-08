@@ -1,0 +1,117 @@
+\chapter{ระบบ AI แนะนำการจัดการธาตุอาหารเฉพาะแปลงและการลดปุ๋ยเคมี $\ge 25\%$}
+
+\noindent\chaiyapruekbadge{PPP+P Model}{Prepare -- Practice -- Present -- Product}
+\chaiyapruekbadge{LEQs Sphere}{EDGE xAIoT}
+
+\vspace{6pt}
+\begin{keyconcept}[ผลการเรียนรู้ที่คาดหวังของบทที่ 3]
+\begin{enumerate}
+  \item อธิบายสถาปัตยกรรมระบบแนะนำธาตุอาหารแบบผสมผสาน (Hybrid Rule-Based + Constrained ML) ในเว็บแอป \texttt{AcadServ2027}
+  \item คำนวณอัตราธาตุอาหารเคมีที่ลดลง $\ge 25\%$ เมื่อใช้ร่วมกับ RBRU Bio-NPlus และคำนวณต้นทุนปุ๋ยเคมีที่ประหยัดได้ต่อไร่ ($\ge 20\%$) รวมถึงอัตราปูนโดโลไมต์และปุ๋ยหมัก
+  \item ใช้งานระบบป้องกันความปลอดภัยทางธาตุอาหารทั้ง 4 ด่าน (AI Safety Guardrails) เพื่อป้องกันภาวะขาดไนโตรเจนและภาวะกรดจัดในสวนทุเรียน
+\end{enumerate}
+\end{keyconcept}
+
+\section{สถาปัตยกรรม AI แนะนำธาตุอาหารแบบผสมผสาน (Hybrid Rule+ML)}
+ระบบแนะนำการจัดการธาตุอาหารเฉพาะแปลงด้วยปัญญาประดิษฐ์ (พัฒนาโดย ผศ.ดร.ชีวะ ทัศนา ทีม LEQs EDGE xAIoT) ออกแบบในรูปแบบ \textbf{Hybrid Agronomy-Informed AI}\index{Hybrid Rule+ML AI}\index{ระบบ AI แนะนำธาตุอาหาร} เพื่อให้อธิบายเหตุผลได้ทุกขั้นตอน (Explainable AI) และปลอดภัยต่อต้นทุเรียน โดยมีโครงสร้าง 3 ชั้นดังภาพที่~\ref{fig:ch3-ai-arch}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  scale=0.88, transform shape,
+  nodebox/.style={rectangle, rounded corners=4pt, draw=chaiyapruekNavy, fill=chaiyapruekNavy!5!white, line width=0.9pt, align=center, inner sep=5.5pt, font=\scriptsize},
+  guard/.style={rectangle, rounded corners=4pt, draw=chaiyapruekGold, fill=chaiyapruekAmberBg, line width=1pt, align=center, inner sep=5.5pt, font=\scriptsize},
+  outbox/.style={rectangle, rounded corners=4pt, draw=chaiyapruekEmerald, fill=chaiyapruekEmerald!10!white, line width=1pt, align=center, inner sep=5.5pt, font=\scriptsize},
+  arr/.style={-{Stealth[length=5pt]}, line width=1pt}
+]
+  \node[nodebox, minimum width=3.1cm] (in) at (0, 0) {\textbf{ข้อมูลนำเข้า}\\Soil N, P, K, OM, pH\\อายุต้น + ระยะ S1--S6};
+  \node[nodebox, minimum width=3.2cm] (l1) at (3.9, 0.9) {\textbf{Layer 1 Rule Engine}\\เกณฑ์ DOA + $k_{\text{age}}(A)$};
+  \node[nodebox, minimum width=3.2cm] (l2) at (3.9, -0.9) {\textbf{Layer 2 Constrained ML}\\ค่าปรับแก้ $\Delta_{\text{ML}} \in [-0.10, 0.10]$};
+  \node[guard, minimum width=3.3cm] (l3) at (8.0, 0) {\textbf{Layer 3 Bio-NPlus}\\ชดเชย $\eta_{\text{bio}}$ + 4 Guardrails\\+ ปูนโดโลไมต์/ปุ๋ยหมัก};
+  \node[outbox, minimum width=3.0cm] (out) at (11.9, 0) {\textbf{ผลลัพธ์เฉพาะแปลง}\\สูตรปุ๋ย กก./ต้น, กก./ไร่\\ลด N $\ge 25\%$, ต้นทุน $\ge 20\%$};
+
+  \draw[arr] (in.east) -- (l1.west);
+  \draw[arr] (in.east) -- (l2.west);
+  \draw[arr] (l1.east) -- (l3.north west);
+  \draw[arr] (l2.east) -- (l3.south west);
+  \draw[arr, chaiyapruekEmerald] (l3.east) -- (out.west);
+\end{tikzpicture}
+\caption{สถาปัตยกรรมระบบ AI แนะนำการจัดการธาตุอาหารเฉพาะแปลง 3 ชั้นของ AcadServ2027}
+\label{fig:ch3-ai-arch}
+\end{figure}
+
+\section{สมการคำนวณความต้องการธาตุอาหาร การลดปุ๋ยเคมี และการปรับดิน}
+\subsection{สัมประสิทธิ์ขนาดทรงพุ่มตามอายุต้นทุเรียน ($k_{\text{age}}$)}
+สำหรับต้นทุเรียนอายุ $A$ ปี (ใช้ฐานอ้างอิงทุเรียนให้ผลผลิตเต็มที่อายุ 8--15 ปีเท่ากับ $1.00$)
+\begin{equation}
+k_{\text{age}}(A) =
+\begin{cases}
+  0.15 + 0.08 A & \text{เมื่อ } 1 \le A < 5 \\
+  0.55 + 0.1125(A - 4) & \text{เมื่อ } 5 \le A < 8 \\
+  1.00 & \text{เมื่อ } 8 \le A \le 15 \\
+  \min\!\left(1.25,\; 1.00 + 0.025(A - 15)\right) & \text{เมื่อ } A > 15
+\end{cases}
+\label{eq:ch3-kage}
+\end{equation}
+
+\subsection{อัตราธาตุอาหารเคมีสุทธิเมื่อใช้ร่วมกับ RBRU Bio-NPlus}
+ความต้องการธาตุอาหารเคมีพื้นฐานเฉพาะแปลง ($R_{\text{full}, X}$) และอัตราแนะนำหลังชดเชยด้วยปุ๋ยชีวภาพ RBRU Bio-NPlus ($R_{\text{rec}, X}$) สำหรับธาตุอาหาร $X \in \{N, P, K\}$ (หน่วย กรัมธาตุอาหารบริสุทธิ์/ต้น/ครั้ง) คำนวณจาก
+\begin{align}
+  R_{\text{full}, X} &= D_{0, s, X} \cdot k_{\text{age}}(A) \cdot f_{\text{soil}, X} \cdot \left(1 + \Delta_{\text{ML}, X}\right) \label{eq:ch3-rfull} \\
+  R_{\text{rec}, X}  &= R_{\text{full}, X} \cdot \left(1 - \eta_{\text{bio}, X}\right) \label{eq:ch3-rrec}
+\end{align}
+โดยเมื่อใช้ร่วมกับ RBRU Bio-NPlus ที่ผ่านเกณฑ์ F4 QC Gate กำหนดค่าสัมประสิทธิ์การชดเชยมาตรฐานเป็น $\eta_{\text{bio}, N} = 0.25$ (ลด N เคมี $\ge 25\%$), $\eta_{\text{bio}, P} = 0.20$ และ $\eta_{\text{bio}, K} = 0.15$ จากนั้นระบบแก้สมการสูตรผสมต้นทุนต่ำสุด (Least-Cost Blend) เพื่อแปลงเป็นน้ำหนักปุ๋ยเชิงพาณิชย์ (กก./ต้น และ กก./ไร่) และคำนวณร้อยละการประหยัดต้นทุนปุ๋ยเคมีต่อไร่ ($\ge 20\%$)
+
+\subsection{สมการคำนวณปูนโดโลไมต์และปุ๋ยหมักปรับปรุงดิน}
+\begin{align}
+  L_{\text{dolomite}} &= \max\!\left(0,\; (5.8 - \text{pH}_{\text{soil}}) \cdot \beta_{\text{texture}} \cdot k_{\text{age}}(A)\right) \qquad (\text{กก./ต้น/ปี เมื่อ }\text{pH} < 5.5) \label{eq:ch3-dolomite} \\
+  M_{\text{compost}}  &= \max\!\left(0,\; (2.0 - \text{OM}_{\text{soil}}) \cdot 15.0 \cdot k_{\text{age}}(A)\right) \qquad (\text{กก./ต้น/ปี เมื่อ }\text{OM} < 2.0\%) \label{eq:ch3-compost}
+\end{align}
+โดย $\beta_{\text{texture}}$ เท่ากับ $1.5$ (ดินทราย), $2.5$ (ดินร่วน) และ $3.5$ (ดินเหนียว/ดินร่วนปนเหนียว) และจำกัดอัตราใส่ปูนโดโลไมต์สูงสุดไม่เกิน $4.0$ กก./ต้น/ครั้ง หากเกินให้แบ่งใส่ 2 ครั้งห่างกัน 30 วัน และเว้นระยะจากการราด Bio-NPlus อย่างน้อย 7 วัน
+
+\begin{worked}[ตัวอย่างการคำนวณสูตรลดปุ๋ยเคมี $-25\%$ และปูนโดโลไมต์เฉพาะแปลง]
+\textbf{โจทย์} สวนทุเรียนอายุ $A = 10$ ปี (ความหนาแน่น 20 ต้น/ไร่, ดินร่วน $\beta_{\text{texture}} = 2.5$) อยู่ในระยะฟื้นฟูต้นหลังเก็บเกี่ยว (\texttt{S1\_RECOVERY}: $D_{0,N}=450, D_{0,P}=150, D_{0,K}=150$ ก./ต้น) ผลวิเคราะห์ดินพบ N, P, K ระดับปานกลาง ($f_{\text{soil}} = 1.00$), $\text{OM} = 1.6\%$, $\text{pH} = 5.0$ (กำหนด $\Delta_{\text{ML}} = 0$) ต้องการใช้ร่วมกับ RBRU Bio-NPlus รุ่นที่ผ่าน QC จงคำนวณอัตราปุ๋ยเคมีที่ลดลง ต้นทุนที่ประหยัดได้ต่อไร่ และอัตราปูนโดโลไมต์/ปุ๋ยหมัก
+
+\textbf{วิธีทำ}
+\begin{enumerate}
+  \item จากอายุต้น 10 ปี ได้ $k_{\text{age}}(10) = 1.00$ ดังนั้น $R_{\text{full}} = (450, 150, 150)$ ก./ต้น
+  \item เมื่อใช้ RBRU Bio-NPlus ($\eta_N=0.25, \eta_P=0.20, \eta_K=0.15$) จะได้
+  \[
+    R_{\text{rec}, N} = 450(1-0.25) = 337.5\ \text{ก./ต้น}, \quad
+    R_{\text{rec}, P} = 120.0\ \text{ก./ต้น}, \quad
+    R_{\text{rec}, K} = 127.5\ \text{ก./ต้น}
+  \]
+  อัตราการลดไนโตรเจนเคมี $= \frac{450 - 337.5}{450} \times 100\% = \mathbf{25.0\%}$
+  \item เมื่อแปลงเป็นสูตรผสม 15-15-15 (24 บาท/กก.) ร่วมกับ 46-0-0 (18 บาท/กก.) สำหรับ 20 ต้น/ไร่ ต้นทุนปุ๋ยเคมีเต็มอัตราเท่ากับ $714.78$ บาท/ไร่/ครั้ง ลดลงเหลือ $559.10$ บาท/ไร่/ครั้ง ประหยัดต้นทุนปุ๋ยเคมีได้ $\mathbf{155.68\text{ บาท/ไร่/ครั้ง}}$ หรือลดลง $\mathbf{21.78\%}$ ($\ge 20\%$)
+  \item คำนวณการปรับสภาพดิน ($\text{pH}=5.0 < 5.5$ และ $\text{OM}=1.6\% < 2.0\%$)
+  \[
+    L_{\text{dolomite}} = (5.8 - 5.0) \times 2.5 \times 1.00 = \mathbf{2.0\ \text{กก./ต้น/ปี}}, \quad
+    M_{\text{compost}} = (2.0 - 1.6) \times 15.0 \times 1.00 = \mathbf{6.0\ \text{กก./ต้น/ปี}}
+  \]
+\end{enumerate}
+\end{worked}
+
+\section{ระบบป้องกันความปลอดภัยทางธาตุอาหาร 4 ด่าน (AI Safety Guardrails)}
+ก่อนแสดงสูตรปุ๋ยให้เกษตรกร ระบบ AI จะตรวจสอบเงื่อนไขความปลอดภัย 4 ด่านโดยอัตโนมัติ\index{AI Safety Guardrails} ได้แก่
+\begin{enumerate}
+  \item \textbf{N-Deficiency Floor} หาก $\text{Available N} < 20\ \text{mg/kg}$ ร่วมกับ $\text{Leaf N} < 2.0\%$ หรือมีอาการใบเหลือง ระบบจะลดเพดาน $\eta_{\text{bio}, N}$ จาก $0.25$ เหลือ $0.15$ ชั่วคราวพร้อมแจ้งเตือนให้เสริมปุ๋ยหมักและตรวจซ้ำใน 4 สัปดาห์
+  \item \textbf{Acid-Shock Alert} หาก $\text{pH} < 4.5$ ระบบจะออกคำเตือนระดับวิกฤตให้ปรับ pH ด้วยโดโลไมต์ก่อนราด Bio-NPlus 7--14 วัน
+  \item \textbf{Bio-NPlus QC Gate} ระงับการลดปุ๋ยเคมี $25\%$ ทันทีหากล็อตปุ๋ยชีวภาพไม่ผ่านเกณฑ์ \texttt{qc\_status = passed} หรือหมดอายุ
+  \item \textbf{Data Freshness Penalty} หากผลวิเคราะห์ดินมีอายุเกิน 12 เดือน ระบบจะปรับลดค่าความเชื่อมั่นลง $0.25$ พร้อมแนะนำให้ตรวจดินใหม่
+\end{enumerate}
+
+\begin{pcprojectbox}[ปฏิบัติการ PPP+P Model ทดลองคำนวณสูตรปุ๋ยเฉพาะแปลงผ่านสมาร์ตโฟน]
+\begin{itemize}
+  \item \textbf{Prepare} เข้าสู่ระบบหน้า \texttt{https://aidar.rbru.ac.th/acadserv2027/farmer.html} ด้วยรหัส PIN 6 หลัก
+  \item \textbf{Practice} กรอกค่าดินจริงของแปลงสวน (N, P, K, OM, pH) อายุต้น และระยะพัฒนาการแล้วกดคำนวณสูตร AI
+  \item \textbf{Present} อ่านค่าสูตรผสม กก./ต้น กก./ไร่ ต้นทุนที่ประหยัดได้ และคำเตือน Guardrails ร่วมกับทีมวิศวกรสังคม
+  \item \textbf{Product} บันทึกคำแนะนำและนำสูตรปุ๋ยที่ได้รับไปประยุกต์ใช้จริงในรอบการใส่ปุ๋ยถัดไป
+\end{itemize}
+\end{pcprojectbox}
+
+\section{คำถามทบทวนความเข้าใจตามลำดับขั้นการคิด (Bloom's Taxonomy)}
+\begin{enumerate}
+  \item \textbf{[ระดับความเข้าใจ -- Understand]} เพราะเหตุใดระบบ AI จึงจำกัดช่วงค่าปรับแก้ของ Machine Learning ($\Delta_{\text{ML}}$) ไว้ในช่วง $[-0.10, +0.10]$
+  \item \textbf{[ระดับการประยุกต์ใช้ -- Apply]} ต้นทุเรียนอายุ 6 ปีบนดินเหนียว ($\beta_{\text{texture}} = 3.5$) มีค่า $\text{pH} = 4.6$ และ $\text{OM} = 1.2\%$ จงคำนวณค่า $k_{\text{age}}(6)$ อัตราปูนโดโลไมต์ และอัตราปุ๋ยหมักต่อต้นต่อปี
+  \item \textbf{[ระดับการวิเคราะห์และประเมินค่า -- Analyze/Evaluate]} หากเกษตรกรกรอกค่าดินพบ $\text{Available N} = 14\ \text{mg/kg}$ และ $\text{Leaf N} = 1.8\%$ เหตุใดระบบจึงไม่แนะนำให้ลดปุ๋ยไนโตรเจนเคมีเต็ม $25\%$ ทันทีในรอบแรก
+\end{enumerate}

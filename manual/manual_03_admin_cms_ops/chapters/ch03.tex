@@ -1,0 +1,71 @@
+\chapter{การประชาสัมพันธ์ รับสมัครออนไลน์ การปฏิบัติงานภาคสนาม และความปลอดภัยขั้นสูง/PDPA}
+\index{Public PR}\index{QR e-Ticket}\index{Security Hardening}\index{PDPA}
+
+\begin{keyconcept}[เป้าหมายการเรียนรู้และกรอบชัยพฤกษ์โมเดลประจำบทที่ 3]
+บทนี้ครอบคลุมวงจรการสื่อสารและปฏิบัติงานภาคสนาม ตั้งแต่การเผยแพร่ข่าวประชาสัมพันธ์ (\texttt{index.html}), ระบบรับสมัครออนไลน์พร้อมออกบัตร \textbf{QR e-Ticket} (\texttt{register.html}), การเช็คอินภาคสนาม GPS/QR และแบบสอบถามไดนามิก (\texttt{field-ops.html}) ตลอดจนมาตรการความปลอดภัยเชิงลึก (Defense-in-Depth Security Hardening) และการคุ้มครองข้อมูลส่วนบุคคลตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) ภายใต้กรอบ \chaiyapruekbadge{5B / Share Identity}{การสื่อสารและธรรมาภิบาลข้อมูล}
+\end{keyconcept}
+
+\section{เวิร์กโฟลว์ประชาสัมพันธ์ รับสมัครออนไลน์ และเช็คอินภาคสนาม}
+\index{Deduplication}\index{Field Check-in}\index{Dynamic Survey Builder}
+แพลตฟอร์มเชื่อมต่อวงจรงานบริการวิชาการ 4 ขั้นตอนแบบไร้รอยต่อ ดังแสดงในรูปที่ \ref{fig:m3-lifecycle} โดยทุกจุดที่ทำงานกลางแจ้งรองรับการทำงานแบบออฟไลน์ (Offline Queue) และการบีบอัดภาพถ่ายฝั่งไคลเอนต์ไม่เกิน 350 KB ต่อภาพ
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=0.55cm,
+    stagebox/.style={rectangle, rounded corners=4pt, draw=chaiyapruekNavy, fill=chaiyapruekNavy!5!white, line width=1pt, text width=2.45cm, minimum height=1.55cm, align=center, font=\scriptsize},
+    arr/.style={-{Stealth[length=5.5pt]}, line width=1pt, draw=chaiyapruekGold}
+]
+    \node[stagebox, fill=chaiyapruekAmberBg, draw=chaiyapruekGold] (s1) {\textbf{1. ประชาสัมพันธ์}\\[2pt]\texttt{pr\_announcements}\\\texttt{media\_gallery}\\QR แชร์กิจกรรม};
+    \node[stagebox, right=of s1, fill=chaiyapruekTeal!8!white, draw=chaiyapruekTeal] (s2) {\textbf{2. รับสมัครออนไลน์}\\[2pt]\texttt{activity\_registrations}\\กันนับซ้ำ 60 ราย\\ออก QR e-Ticket};
+    \node[stagebox, right=of s2, fill=chaiyapruekEmerald!8!white, draw=chaiyapruekEmerald] (s3) {\textbf{3. เช็คอินภาคสนาม}\\[2pt]\texttt{field\_checkins}\\สแกน QR + GPS\\Offline Queue};
+    \node[stagebox, right=of s3, fill=chaiyapruekPlum!8!white, draw=chaiyapruekPlum] (s4) {\textbf{4. เก็บข้อมูลไดนามิก}\\[2pt]\texttt{dynamic\_form\_*}\\สร้างฟอร์มได้เอง\\ภาพ $\le 350$ KB};
+
+    \draw[arr] (s1) -- (s2);
+    \draw[arr] (s2) -- (s3);
+    \draw[arr] (s3) -- (s4);
+\end{tikzpicture}
+\caption{วงจรการประชาสัมพันธ์ รับสมัครออนไลน์ เช็คอินภาคสนาม และเก็บข้อมูลไดนามิก}
+\label{fig:m3-lifecycle}
+\end{figure}
+
+\subsection{กลไกป้องกันการนับซ้ำของกลุ่มเป้าหมาย 60 ราย}
+เมื่อเกษตรกรกรอกใบสมัครผ่าน \texttt{POST /api/v1/public/register} ระบบจะสร้างคีย์เฉพาะ \texttt{dedup\_key} จากหมายเลขโทรศัพท์ที่ตัดอักขระพิเศษออก และตรวจสอบคู่ \texttt{(activity\_id, dedup\_key)} หากพบว่ามีการลงทะเบียนแล้ว ระบบจะแจ้งเตือน \texttt{dedup\_warning} และส่งบัตร \textbf{QR e-Ticket} เดิมกลับให้โดยไม่เพิ่มยอดซ้ำ ขณะเดียวกันสมาชิกกลุ่มวิสาหกิจชุมชนผู้ปลูกทุเรียนแปลงใหญ่คุณภาพส่งออก ต.บ่อพลอย 15 ครัวเรือน จะถูกติดธง \texttt{is\_enterprise\_member = 1} ภายในโควตา 30 รายของ ต.บ่อพลอย เพื่อคงยอดสุทธิรวม 2 ชุมชนเท่ากับ 60 รายอย่างเที่ยงตรง
+
+\section{มาตรการความปลอดภัยขั้นสูงระดับโปรดักชัน (Production Security Hardening)}
+\index{HSTS}\index{CSP}\index{Rate Limiting}\index{htaccess}
+ระบบที่ติดตั้งบน \texttt{https://aidar.rbru.ac.th/acadserv2027/} ผ่านการเสริมความมั่นคงปลอดภัยครบ 5 ชั้น ดังตารางที่ \ref{tab:m3-security}
+
+\begin{table}[htbp]
+\centering
+\caption{มาตรการความมั่นคงปลอดภัยเชิงลึก 5 ชั้น (Defense-in-Depth) ของระบบ AcadServ2027}
+\label{tab:m3-security}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{} l l X @{}}
+\toprule
+\textbf{ชั้นความปลอดภัย} & \textbf{ไฟล์/กลไกควบคุม} & \textbf{มาตรฐานที่บังคับใช้จริงบนเครื่องแม่ข่าย} \\
+\midrule
+1. Secret Isolation & \texttt{.gitignore}, \texttt{Config.local.php} & ห้ามฝังรหัสผ่าน FTP/DB หรือ App Secret ใน Git Repository โดยเด็ดขาด ใช้ค่า placeholder ใน \texttt{Config.local.php.example} เท่านั้น \\
+2. Directory Shield & \texttt{.htaccess} ครบ 6 จุด & บังคับ \texttt{Require all denied} ใน \texttt{app/}, \texttt{database/}, \texttt{storage/}, \texttt{analytics\_py/} และปิดการรัน PHP ใน \texttt{storage/uploads/.htaccess} (\texttt{php\_flag engine off}) \\
+3. HTTP Security Headers & \texttt{public/.htaccess}, \texttt{Response.php} & ส่ง Header \texttt{Strict-Transport-Security} (HSTS 1 ปี), \texttt{Content-Security-Policy}, \texttt{X-Frame-Options: SAMEORIGIN}, \texttt{X-Content-Type-Options: nosniff}, และ \texttt{Cache-Control: no-store} บน API \\
+4. Brute-Force \& SQLi & \texttt{Auth.php}, \texttt{Database.php} & จำกัดการเดา PIN ผิดไม่เกิน 5 ครั้งต่อ 15 นาที (คืน HTTP \texttt{429 Too Many Requests} + \texttt{Retry-After}) และใช้ PDO Prepared Statements 100\% \\
+5. PDPA PII Masking & \texttt{ImpactController.php}, \texttt{AnalyticsController.php} & หน้า Executive Dashboard (\texttt{/v1/impact/overview}) และชุดส่งออก GVH ปิดบังชื่อและเบอร์โทรรายบุคคล แสดงเฉพาะรหัสแทนตัว (\texttt{respondent\_code}) และค่าสถิติรวม \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{chaiyapruekbox}[กิจกรรมตรวจสอบความมั่นคงปลอดภัยตามแนวทางชัยพฤกษ์โมเดล (Share Identity)]
+ให้ผู้ดูแลระบบทดสอบเรียก URL ต่อไปนี้ผ่านเบราว์เซอร์หรือคำสั่ง \texttt{curl -I} หลังอัปโหลดขึ้นเครื่องแม่ข่ายจริง เพื่อยืนยันว่ามาตรการป้องกันทำงานครบทุกชั้น:
+\begin{itemize}
+    \item \texttt{https://aidar.rbru.ac.th/acadserv2027/app/Core/Config.php} ต้องคืนสถานะ \textbf{HTTP 403 Forbidden}
+    \item \texttt{https://aidar.rbru.ac.th/acadserv2027/database/schema\_mysql.sql} ต้องคืนสถานะ \textbf{HTTP 403 Forbidden}
+    \item \texttt{https://aidar.rbru.ac.th/acadserv2027/public/api/index.php?route=/v1/impact/overview} ต้องคืน \textbf{HTTP 200 OK} พร้อมธง \texttt{"pdpa\_pii\_masked": true} และไม่พบเบอร์โทรศัพท์ \texttt{08xxxxxxxx} ในผลลัพธ์ JSON
+\end{itemize}
+\end{chaiyapruekbox}
+
+\section*{คำถามทบทวนและประเมินสมรรถนะประจำบทที่ 3 (Bloom's 3-Tier)}
+\begin{enumerate}
+    \item \textbf{(ความเข้าใจ --- Understand)} เหตุใดไฟล์ \texttt{storage/uploads/.htaccess} จึงต้องตั้งค่า \texttt{php\_flag engine off} และ \texttt{SetHandler default-handler} แม้ระบบจะตรวจสอบประเภทไฟล์ภาพแล้วก็ตาม
+    \item \textbf{(การประยุกต์ --- Apply)} หากเกษตรกรกรอกรหัส PIN 6 หลักผิดติดต่อกัน 5 ครั้ง ระบบจะตอบกลับด้วยรหัส HTTP ใด และผู้ดูแลระบบจะช่วยเหลืออย่างไร
+    \item \textbf{(การวิเคราะห์ --- Analyze)} อธิบายว่ากลไก PDPA PII Masking ใน \texttt{ImpactController.php} ช่วยให้เทศบาลตำบลบ่อพลอยและเทศบาลตำบลช้างข้ามตรวจสอบความคุ้มค่าของโครงการได้โดยไม่ละเมิด พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคลอย่างไร
+\end{enumerate}

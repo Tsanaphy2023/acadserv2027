@@ -1,0 +1,35 @@
+\xpg@aux {}{thai}
+\contentsline {chapter}{คำนำ}{ii}{chapter*.1}%
+\contentsline {chapter}{\numberline {1}รากฐานปฐพีวิทยาและแบคทีเรียตรึงไนโตรเจนท้องถิ่นในสวนทุเรียนภาคตะวันออก}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}สภาพดินสวนทุเรียนภาคตะวันออกและปัญหาต้นทุนปุ๋ยเคมี}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}การเก็บตัวอย่างและเกณฑ์แปลผลวิเคราะห์ดินสวนทุเรียน}{2}{section.1.2}%
+\contentsline {section}{\numberline {1.3}แบคทีเรียตรึงไนโตรเจนอิสระสายพันธุ์ท้องถิ่นใน RBRU Bio-NPlus}{3}{section.1.3}%
+\contentsline {section}{\numberline {1.4}คำถามทบทวนความเข้าใจตามลำดับขั้นการคิด (Bloom's Taxonomy)}{4}{section.1.4}%
+\contentsline {chapter}{\numberline {2}ปฏิบัติการผลิตหัวเชื้อปุ๋ยชีวภาพ RBRU Bio-NPlus และการควบคุมคุณภาพ 90 วัน}{5}{chapter.2}%
+\contentsline {section}{\numberline {2.1}เป้าหมายการผลิตระดับห้องปฏิบัติการและวิสาหกิจชุมชน}{5}{section.2.1}%
+\contentsline {section}{\numberline {2.2}ขั้นตอนการผลิตด้วยอาหารกากน้ำตาลดัดแปลง (Modified Molasses Medium)}{6}{section.2.2}%
+\contentsline {section}{\numberline {2.3}เกณฑ์ควบคุมคุณภาพ F4 QC Gate และระบบตรวจสอบย้อนกลับ QR}{6}{section.2.3}%
+\contentsline {section}{\numberline {2.4}คำถามทบทวนความเข้าใจตามลำดับขั้นการคิด (Bloom's Taxonomy)}{9}{section.2.4}%
+\contentsline {chapter}{\numberline {3}ระบบ AI แนะนำการจัดการธาตุอาหารเฉพาะแปลงและการลดปุ๋ยเคมี $\ge 25\%$}{10}{chapter.3}%
+\contentsline {section}{\numberline {3.1}สถาปัตยกรรม AI แนะนำธาตุอาหารแบบผสมผสาน (Hybrid Rule+ML)}{10}{section.3.1}%
+\contentsline {section}{\numberline {3.2}สมการคำนวณความต้องการธาตุอาหาร การลดปุ๋ยเคมี และการปรับดิน}{10}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}สัมประสิทธิ์ขนาดทรงพุ่มตามอายุต้นทุเรียน ($k_{\text {age}}$)}{11}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}อัตราธาตุอาหารเคมีสุทธิเมื่อใช้ร่วมกับ RBRU Bio-NPlus}{11}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}สมการคำนวณปูนโดโลไมต์และปุ๋ยหมักปรับปรุงดิน}{12}{subsection.3.2.3}%
+\contentsline {section}{\numberline {3.3}ระบบป้องกันความปลอดภัยทางธาตุอาหาร 4 ด่าน (AI Safety Guardrails)}{13}{section.3.3}%
+\contentsline {section}{\numberline {3.4}คำถามทบทวนความเข้าใจตามลำดับขั้นการคิด (Bloom's Taxonomy)}{13}{section.3.4}%
+\contentsline {chapter}{\numberline {4}แผนการจัดการธาตุอาหารทุเรียน 6 ระยะพัฒนาการและการประยุกต์ใช้ภาคสนาม}{15}{chapter.4}%
+\contentsline {section}{\numberline {4.1}เมทริกซ์ความต้องการธาตุอาหารทุเรียน 6 ระยะพัฒนาการ (S1--S6)}{15}{section.4.1}%
+\contentsline {section}{\numberline {4.2}แนวปฏิบัติภาคสนามในการราดโคนต้น RBRU Bio-NPlus}{15}{section.4.2}%
+\contentsline {section}{\numberline {4.3}การติดตามการแตกใบอ่อนและเฝ้าระวังอาการขาดไนโตรเจน}{17}{section.4.3}%
+\contentsline {section}{\numberline {4.4}คำถามทบทวนความเข้าใจตามลำดับขั้นการคิด (Bloom's Taxonomy)}{18}{section.4.4}%
+\contentsline {chapter}{\numberline {5}สมุดบัญชีปุ๋ย หลักฐานใบเสร็จ และเศรษฐกิจชีวภาพ BCG สู่ GVH และ SROI}{19}{chapter.5}%
+\contentsline {section}{\numberline {5.1}การบันทึกสมุดบัญชีปุ๋ยและหลักฐานใบเสร็จใน Mobile Web App}{19}{section.5.1}%
+\contentsline {section}{\numberline {5.2}แบบจำลองความสุขมวลรวมหมู่บ้าน (GVH) และ SROI แบบงบประมาณไดนามิก}{20}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}ดัชนีความสุขมวลรวมหมู่บ้าน (GVH ตามแบบประเมิน ทปอ./CUPT)}{20}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}ผลตอบแทนทางสังคมจากการลงทุน (Conservative NPV SROI $\ge 1.5\times $)}{20}{subsection.5.2.2}%
+\contentsline {section}{\numberline {5.3}ผลประโยชน์ร่วมด้านสิ่งแวดล้อมและคาร์บอนฟุตพริ้นท์ (SDG 13.3.1)}{20}{section.5.3}%
+\contentsline {section}{\numberline {5.4}คำถามทบทวนความเข้าใจตามลำดับขั้นการคิด (Bloom's Taxonomy)}{21}{section.5.4}%
+\contentsline {chapter}{อภิธานศัพท์ (Glossary)}{23}{chapter*.13}%
+\contentsline {chapter}{เอกสารอ้างอิง (References)}{25}{chapter*.14}%
+\contentsline {chapter}{ดัชนี (Index)}{26}{section*.15}%

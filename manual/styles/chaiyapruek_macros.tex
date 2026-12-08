@@ -1,0 +1,204 @@
+% ==============================================================================
+% RBRU Chaiyapruek Model (ชัยพฤกษ์โมเดล) — LaTeX & TikZ Macro Package
+% Adapted for AcadServ2027 Academic B5 Manuals (176 x 250 mm)
+% ==============================================================================
+
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\RequirePackage{varwidth}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+
+% ------------------------------------------------------------------------------
+% 1. Official RBRU Chaiyapruek Model Color Palette
+% ------------------------------------------------------------------------------
+\definecolor{chaiyapruekGold}{HTML}{D97706}     % Warm Ratchaphruek Gold (Primary)
+\definecolor{chaiyapruekAmberBg}{HTML}{FFFBEB}  % Soft Amber Cream Background
+\definecolor{chaiyapruekNavy}{HTML}{0F172A}     % Deep Academic Navy
+\definecolor{chaiyapruekTeal}{HTML}{0D9488}     % Practice / KDA Teal
+\definecolor{chaiyapruekEmerald}{HTML}{059669}  % Action / Verification Emerald
+\definecolor{chaiyapruekPlum}{HTML}{6D28D9}     % Innovation / 5P-1C & 5B Plum
+
+\providecommand{\chaiyapruektitlefont}{\bfseries}
+
+% ------------------------------------------------------------------------------
+% 2. Four Standardized Chaiyapruek Learning Environments (tcolorbox)
+% ------------------------------------------------------------------------------
+
+\newtcolorbox{chaiyapruekbox}[1][กิจกรรมการเรียนรู้ตามชัยพฤกษ์โมเดล (RBRU Chaiyapruek Model)]{
+    enhanced,
+    breakable,
+    pad at break=2mm,
+    colback=chaiyapruekAmberBg,
+    colframe=chaiyapruekGold,
+    coltitle=white,
+    boxrule=0.9pt,
+    leftrule=4mm,
+    arc=2.5mm,
+    left=10pt, right=10pt, top=10pt, bottom=8pt,
+    fonttitle=\chaiyapruektitlefont,
+    varwidth boxed title=0.90\linewidth,
+    attach boxed title to top left={yshift=-2mm, xshift=8pt},
+    boxed title style={colback=chaiyapruekGold, arc=2pt, boxrule=0pt},
+    title={#1}
+}
+
+\newtcolorbox{kdabox}[1][ปฏิบัติการเชิงรุก KDA Model (Know -- Drills -- Action)]{
+    enhanced,
+    breakable,
+    pad at break=2mm,
+    colback=chaiyapruekTeal!5!white,
+    colframe=chaiyapruekTeal,
+    coltitle=white,
+    boxrule=0.9pt,
+    leftrule=4mm,
+    arc=2.5mm,
+    left=10pt, right=10pt, top=10pt, bottom=8pt,
+    fonttitle=\chaiyapruektitlefont,
+    varwidth boxed title=0.90\linewidth,
+    attach boxed title to top left={yshift=-2mm, xshift=8pt},
+    boxed title style={colback=chaiyapruekTeal, arc=2pt, boxrule=0pt},
+    title={#1}
+}
+
+\newtcolorbox{caekidbox}[1][กิจกรรมสืบเสาะ แคะ คิด ค้น คาย ครบ Model]{
+    enhanced,
+    breakable,
+    pad at break=2mm,
+    colback=chaiyapruekNavy!4!white,
+    colframe=chaiyapruekNavy,
+    coltitle=white,
+    boxrule=0.9pt,
+    leftrule=4mm,
+    arc=2.5mm,
+    left=10pt, right=10pt, top=10pt, bottom=8pt,
+    fonttitle=\chaiyapruektitlefont,
+    varwidth boxed title=0.90\linewidth,
+    attach boxed title to top left={yshift=-2mm, xshift=8pt},
+    boxed title style={colback=chaiyapruekNavy, arc=2pt, boxrule=0pt},
+    title={#1}
+}
+
+\newtcolorbox{pcprojectbox}[1][โครงงานปฏิบัติการ 5P 1C และ 5B Model]{
+    enhanced,
+    breakable,
+    pad at break=2mm,
+    colback=chaiyapruekPlum!5!white,
+    colframe=chaiyapruekPlum,
+    coltitle=white,
+    boxrule=0.9pt,
+    leftrule=4mm,
+    arc=2.5mm,
+    left=10pt, right=10pt, top=10pt, bottom=8pt,
+    fonttitle=\chaiyapruektitlefont,
+    varwidth boxed title=0.90\linewidth,
+    attach boxed title to top left={yshift=-2mm, xshift=8pt},
+    boxed title style={colback=chaiyapruekPlum, arc=2pt, boxrule=0pt},
+    title={#1}
+}
+
+% ------------------------------------------------------------------------------
+% 3. Inline Model & Role Badge (\chaiyapruekbadge{<model>}{<role>})
+% ------------------------------------------------------------------------------
+\DeclareRobustCommand{\chaiyapruekbadge}[2]{%
+    \tikz[baseline=(badge.base)]{%
+        \node (badge) [
+            inner xsep=5pt,
+            inner ysep=2.2pt,
+            rounded corners=2.5pt,
+            fill=chaiyapruekAmberBg,
+            draw=chaiyapruekGold,
+            line width=0.65pt,
+            font=\scriptsize\chaiyapruektitlefont\color{chaiyapruekNavy}
+        ] {\textcolor{chaiyapruekGold}{\textbf{#1}} $\cdot$ #2};%
+    }%
+}
+
+% ------------------------------------------------------------------------------
+% 4. Reusable TikZ Template: RBRU Chaiyapruek Teaching & KDA Cycle Diagram
+%    Default scale=0.78 fits B5 (131mm textwidth) with zero Overfull hbox
+% ------------------------------------------------------------------------------
+\newcommand{\chaiyapruekcyclediagram}[1][0.78]{%
+\begin{tikzpicture}[
+    scale=#1, transform shape,
+    every node/.style={font=\footnotesize},
+    lecturebox/.style={
+        rectangle, rounded corners=4pt,
+        draw=chaiyapruekNavy, fill=chaiyapruekNavy!5!white, line width=1.1pt,
+        minimum width=5.6cm, align=center,
+        inner sep=8pt, minimum height=1.7cm
+    },
+    practicebox/.style={
+        rectangle, rounded corners=4pt,
+        draw=chaiyapruekTeal, fill=chaiyapruekTeal!6!white, line width=1.1pt,
+        minimum width=5.6cm, align=center,
+        inner sep=8pt, minimum height=1.7cm
+    },
+    hubbox/.style={
+        rectangle, rounded corners=5pt,
+        draw=chaiyapruekGold, fill=chaiyapruekAmberBg, line width=1.4pt,
+        minimum width=7.2cm, align=center,
+        inner sep=8pt, minimum height=1.2cm
+    },
+    kdastep/.style={
+        rectangle, rounded corners=4pt,
+        line width=1.05pt, minimum width=3.9cm, align=center,
+        inner sep=8pt, minimum height=1.65cm
+    },
+    flowarrow/.style={-{Stealth[length=6pt, width=4.5pt]}, line width=1.2pt}
+]
+    \node[lecturebox] (lec) at (-3.85, 3.35) {%
+        \textbf{\color{chaiyapruekNavy}ภาคบรรยาย (4 Lecture Models)}\\[3pt]
+        \scriptsize IK $\cdot$ แคะ คิด ค้น คาย ครบ $\cdot$ สุย $\cdot$ 5B\\
+        \scriptsize สร้างกรอบทฤษฎีและคำถามเชิงมโนทัศน์
+    };
+    \node[practicebox] (prac) at (3.85, 3.35) {%
+        \textbf{\color{chaiyapruekTeal}ภาคปฏิบัติ (4 Practice Models)}\\[3pt]
+        \scriptsize PPP+P $\cdot$ KDA $\cdot$ PC(5P1C) $\cdot$ Share Identity\\
+        \scriptsize ฝึกทักษะเชิงระบบและโค้ชชิ่งรายบุคคล
+    };
+
+    \draw[{Stealth[length=5pt]}-{Stealth[length=5pt]}, line width=1.2pt, chaiyapruekGold]
+        (lec.east) -- (prac.west)
+        node[midway, above=3pt, fill=white, inner sep=1.5pt, font=\scriptsize\bfseries\color{chaiyapruekGold}] {เชื่อมโยง};
+
+    \node[hubbox] (hub) at (0, 0.75) {%
+        \textbf{\color{chaiyapruekNavy}ชัยพฤกษ์โมเดล (RBRU Chaiyapruek Model)}\\[3pt]
+        \scriptsize มุ่งผลลัพธ์ CLOs / TQF และอัตลักษณ์บัณฑิต มรภ.รำไพพรรณี
+    };
+
+    \draw[flowarrow, chaiyapruekNavy!85] (lec.south) -- (hub.north west);
+    \draw[flowarrow, chaiyapruekTeal!90] (prac.south) -- (hub.north east);
+
+    \node[kdastep, draw=chaiyapruekNavy, fill=chaiyapruekNavy!5!white]
+          (know) at (-4.55, -1.95) {%
+        \textbf{\color{chaiyapruekNavy}1. Know (รู้หลักการ)}\\[3pt]
+        \scriptsize หลักการวิทยาศาสตร์ดิน-จุลชีววิทยา\\
+        \scriptsize สืบค้นฐานข้อมูลวิจัยและ AI
+    };
+
+    \node[kdastep, draw=chaiyapruekTeal, fill=chaiyapruekTeal!8!white]
+          (drills) at (0, -1.95) {%
+        \textbf{\color{chaiyapruekTeal}2. Drills (ฝึกซ้ำเชิงระบบ)}\\[3pt]
+        \scriptsize จำลองสูตรปุ๋ย AI และ QC Bio-NPlus\\
+        \scriptsize วิเคราะห์ข้อมูล RCBD / ANOVA
+    };
+
+    \node[kdastep, draw=chaiyapruekEmerald, fill=chaiyapruekEmerald!8!white]
+          (action) at (4.55, -1.95) {%
+        \textbf{\color{chaiyapruekEmerald}3. Action (ปฏิบัติจริง)}\\[3pt]
+        \scriptsize ทดลองแปลงทุเรียน / โครงงาน 5P 1C\\
+        \scriptsize สะท้อนผลและบริการวิชาการชุมชน
+    };
+
+    \draw[flowarrow, chaiyapruekGold] (hub.south) -- (drills.north);
+    \draw[flowarrow, chaiyapruekNavy] (know.east) -- (drills.west);
+    \draw[flowarrow, chaiyapruekTeal] (drills.east) -- (action.west);
+
+    \draw[flowarrow, chaiyapruekPlum, dashed]
+        (action.south) -- ++(0, -0.55) -| (know.south)
+        node[pos=0.25, below=3pt, font=\scriptsize\color{chaiyapruekPlum}]
+        {Continuous Coaching (1C) และสะท้อนคิดอภิปัญญา (Peer Review)};
+\end{tikzpicture}%
+}

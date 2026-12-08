@@ -1,0 +1,64 @@
+\chapter{การตรวจรับหลักฐาน GVH, SROI งบประมาณไดนามิก 280,000 บาท และการส่งมอบสู่ชุมชน}
+\label{ch:gvh-sroi}
+
+\begin{keyconcept}[เป้าหมายการเรียนรู้ประจำบทที่ 5 (CLOs)]
+\begin{enumerate}
+  \item เก็บข้อมูลและคำนวณดัชนีความสุขมวลรวมหมู่บ้าน (\textbf{GVH แบบประเมิน ทปอ.})\index{GVH (Gross Village Happiness)} เปรียบเทียบก่อนและหลังโครงการ (เป้าหมายเพิ่มขึ้น $\ge 15\%$)
+  \item ตรวจสอบหลักฐานใบเสร็จลดต้นทุนปุ๋ยเคมีและมูลค่าการขยายเชื้อชุมชนเพื่อคำนวณ \textbf{SROI}\index{SROI (Social Return on Investment)} เทียบงบประมาณสดจากฐานข้อมูล 280,000 บาท (เป้าหมาย $\ge 1.5\times$) พร้อมรหัสยืนยัน \textbf{SHA-256}
+  \item แยกแยะผลประโยชน์ร่วมลดก๊าซเรือนกระจกตามมาตรฐาน IPCC Tier 1 (SDG 13.3.1) ออกจากตัวเศษ SROI หลัก และส่งมอบระบบสู่ 2 เทศบาล MOU
+\end{enumerate}
+\end{keyconcept}
+
+\section{โครงสร้างงบประมาณไดนามิก 280,000 บาท (Zero-Hardcode)}
+
+งบประมาณฐานฉบับปรับปรุงของโครงการมีวงเงินรวม \textbf{280,000 บาท} บันทึกไว้ในตาราง \texttt{as27\_budget\_tracking} (19 รายการย่อย) ซึ่งผู้ดูแลระบบสามารถปรับปรุงใน Admin CMS ได้ตลอดเวลาโดยไม่ฝังค่าคงที่ในโค้ด ดังสรุปในตารางที่~\ref{tab:budget-280k}
+
+\begin{table}[htbp]
+  \centering
+  \caption{สรุปงบประมาณฐานฉบับปรับปรุง 280,000 บาท จำแนกรายกิจกรรมและรายไตรมาส}
+  \label{tab:budget-280k}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{} l X r r r r r @{}}
+    \toprule
+    \textbf{กิจกรรม} & \textbf{รายละเอียดหลัก} & \textbf{Q1} & \textbf{Q2} & \textbf{Q3} & \textbf{Q4} & \textbf{รวม (บ.)} \\
+    \midrule
+    Act 1 & ระบบ AI แนะนำปุ๋ย + ชุดตรวจดิน/อุปกรณ์ & 40,000 & -- & -- & -- & 40,000 \\
+    Act 2 & ปุ๋ยชีวภาพ Bio-NPlus 300 ชุด + QC 20 ตย. & 25,000 & 55,000 & -- & -- & 80,000 \\
+    Act 3 & แปลงทดสอบ RCBD 2 พื้นที่ (48 ตย.ดิน/ใบ) & -- & 35,000 & 35,000 & -- & 70,000 \\
+    Act 4 & อบรม 60 ราย (2 รุ่น) + 60 Kits + 100 คู่มือ & -- & -- & 62,000 & -- & 62,000 \\
+    Act 5 & ประเมิน GVH/SROI + รายงาน + ติดตาม 2 ครั้ง & -- & -- & -- & 28,000 & 28,000 \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textbf{รวมงบประมาณรายไตรมาส (ปิดเบิกจ่าย 6 ส.ค. 2570)}} & \textbf{65,000} & \textbf{90,000} & \textbf{97,000} & \textbf{28,000} & \textbf{280,000} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{แบบจำลองการคำนวณ GVH ($\ge 15\%$) และ Live-Budget SROI ($\ge 1.5\times$)}
+
+\subsection{ดัชนีความสุขมวลรวมหมู่บ้าน (CUPT GVH)}
+คำนวณจากผู้ตอบแบบสอบถามที่จับคู่ Pre/Post ไม่นับซ้ำในทั้ง 2 ชุมชน โดยปิดบังข้อมูลส่วนบุคคล (PDPA PII-Masked) ใช้รหัส \texttt{respondent\_code}:
+\begin{equation}
+  \%\Delta \text{GVH} = \frac{\overline{\text{GVH}}_{\text{post}} - \overline{\text{GVH}}_{\text{pre}}}{\overline{\text{GVH}}_{\text{pre}}} \times 100 \ge 15\%
+  \label{eq:gvh}
+\end{equation}
+
+\subsection{ผลตอบแทนทางสังคม (Conservative NPV SROI)}
+คำนวณเฉพาะผลประโยชน์เชิงประจักษ์ที่มีหลักฐานตรวจสอบได้ 2 หมวด คือ (1) ค่าปุ๋ยเคมีที่ประหยัดได้จริงจากใบเสร็จใน \texttt{as27\_fertilizer\_logs} และ (2) มูลค่าหัวเชื้อปุ๋ยชีวภาพที่กลุ่มวิสาหกิจชุมชนขยายใช้เองแทนการซื้อเชิงพาณิชย์ หักค่า Deadweight ($DW$), Attribution ($AT$), Displacement ($DI$), Drop-off ($DO$) และคิดลดด้วยอัตรา $r = 3.5\%$ เทียบกับตัวหารงบประมาณสด $I_{\text{live}} = \sum \texttt{planned\_amount}$ (เฉพาะแถวที่ \texttt{is\_active = 1 AND deleted\_at IS NULL}):
+\begin{equation}
+  \text{SROI} = \frac{\text{NPV}_{\text{net}}}{I_{\text{live}}} = \frac{1}{I_{\text{live}}} \sum_{t=1}^{T} \frac{B_{\text{gross}}(1-DW)(1-AT)(1-DI)(1-DO)^{t-1}}{(1+r)^t} \ge 1.5
+  \label{eq:sroi}
+\end{equation}
+
+ทุกรายการคำนวณจะสร้างรหัส \textbf{SHA-256 Evidence Hash}\index{SHA-256 Audit Trail} เพื่อตรวจสอบความโปร่งใสย้อนหลังได้บนแดชบอร์ด \texttt{impact.html} ส่วนผลประโยชน์ร่วมด้านสิ่งแวดล้อมจากการลดก๊าซเรือนกระจก $\text{N}_2\text{O}$ และคาร์บอนต้นน้ำปุ๋ยเคมีตามแนวทาง \textbf{IPCC Tier 1} ($\approx 9.1945\text{ kg CO}_2\text{e/kg N}$ ที่ลดได้)\index{IPCC Tier 1 Carbon} จะรายงานแยกเป็นตัวชี้วัดเสริมสนับสนุน \textbf{SDG 13.3.1} โดยไม่นำไปบวกในตัวเศษ SROI หลักเพื่อคงหลักความระมัดระวัง (Conservative Valuation)
+
+\begin{pcprojectbox}[โครงงานส่งมอบนวัตกรรมสู่ชุมชน \chaiyapruekbadge{PC 5P 1C + Share Identity}{ไตรมาสที่ 4}]
+นักศึกษาวิศวกรสังคมทั้ง 12 คน ร่วมกับคณะทำงาน LEQs จัดเวทีคืนข้อมูล (Share Identity) ให้แก่ \textbf{เทศบาลตำบลบ่อพลอย} และ \textbf{เทศบาลตำบลช้างข้าม} พร้อมส่งมอบบัญชีผู้บริหาร MOU (\texttt{mou\_exec} แบบ Read-Only PII-Masked), คู่มือเกษตรกร 100 เล่ม และไฟล์ส่งออก CSV ครบทั้ง 10 ชุดข้อมูลจาก Self-Service Export Center ภายในวันที่ \textbf{6 สิงหาคม 2570}
+\end{pcprojectbox}
+
+\section{คำถามทบทวนและแบบฝึกหัดตามระดับพุทธิพิสัย}
+
+\begin{enumerate}
+  \item \textbf{[ความเข้าใจ --- Understand]} เหตุใดเอนจิน SROI ของระบบ \texttt{AcadServ2027} จึงห้ามนำมูลค่าคาร์บอนเครดิตจาก IPCC Tier 1 ไปรวมในตัวเศษ SROI หลัก
+  \item \textbf{[การประยุกต์ใช้ --- Apply]} หากผู้ดูแลระบบเพิ่มรายการงบประมาณใน Admin CMS จาก 280,000 บาท เป็น 350,000 บาท ขณะที่มูลค่า $\text{NPV}_{\text{net}} = 512,608.70$ บาท คงเดิม จงคำนวณค่า SROI ใหม่และตรวจสอบว่ายังผ่านเกณฑ์ $\ge 1.5\times$ หรือไม่
+  \item \textbf{[การวิเคราะห์ --- Analyze]} การแยกสิทธิ์ \texttt{executive\_mou} ให้ดูได้เฉพาะข้อมูลสรุปแบบ PDPA PII-Masked โดยไม่สามารถแก้ไขงบประมาณหรือดูเบอร์โทรเกษตรกร ช่วยยกระดับธรรมาภิบาลข้อมูลของโครงการอย่างไร
+\end{enumerate}

@@ -1,0 +1,29 @@
+\xpg@aux {}{thai}
+\contentsline {chapter}{คำนำ}{i}{chapter*.1}%
+\contentsline {chapter}{\numberline {1}กรอบชัยพฤกษ์โมเดลและการบูรณาการ 3 รายวิชาวิศวกรสังคม}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}บริบทโครงการพัฒนาท้องถิ่น ประจำปีงบประมาณ พ.ศ. 2570}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}สถาปัตยกรรมการเรียนรู้ตามกรอบชัยพฤกษ์โมเดล (8 รูปแบบ)}{2}{section.1.2}%
+\contentsline {section}{\numberline {1.3}การบูรณาการ 3 รายวิชาและบทบาทคณะทำงาน LEQs 6 ท่าน}{2}{section.1.3}%
+\contentsline {section}{\numberline {1.4}คำถามทบทวนและแบบฝึกหัดตามระดับพุทธิพิสัย (Bloom's Taxonomy)}{4}{section.1.4}%
+\contentsline {chapter}{\numberline {2}เครื่องมือวิศวกรสังคม 4 ประการและการเก็บข้อมูลภาคสนามดิจิทัล}{5}{chapter.2}%
+\contentsline {section}{\numberline {2.1}เครื่องมือวิศวกรสังคม 4 ประการในรูปแบบดิจิทัล}{5}{section.2.1}%
+\contentsline {section}{\numberline {2.2}เวิร์กโฟลว์ปฏิบัติการภาคสนาม GPS/QR Check-in และ Dynamic Survey}{6}{section.2.2}%
+\contentsline {section}{\numberline {2.3}มาตรฐานความปลอดภัยข้อมูลและ PDPA ภาคสนาม}{7}{section.2.3}%
+\contentsline {section}{\numberline {2.4}คำถามทบทวนและแบบฝึกหัดตามระดับพุทธิพิสัย}{7}{section.2.4}%
+\contentsline {chapter}{\numberline {3}แผนการทดลองภาคสนาม RCBD 16 สัปดาห์ในสวนทุเรียน 2 พื้นที่}{8}{chapter.3}%
+\contentsline {section}{\numberline {3.1}การออกแบบแผนการทดลอง RCBD 2 พื้นที่และ 4 กรรมวิธี}{8}{section.3.1}%
+\contentsline {section}{\numberline {3.2}ตัวแปรที่ตรวจวัดและรอบการเก็บตัวอย่าง 48 ตัวอย่าง}{9}{section.3.2}%
+\contentsline {section}{\numberline {3.3}คำถามทบทวนและแบบฝึกหัดตามระดับพุทธิพิสัย}{10}{section.3.3}%
+\contentsline {chapter}{\numberline {4}การวิเคราะห์สถิติ Combined RCBD ANOVA, DMRT และการประเมินผลอบรม BCG}{11}{chapter.4}%
+\contentsline {section}{\numberline {4.1}แบบจำลองทางคณิตศาสตร์ของ Combined RCBD ANOVA ข้ามหลายพื้นที่}{11}{section.4.1}%
+\contentsline {section}{\numberline {4.2}การประเมินผลอบรมเกษตรกรด้วย Paired $t$-test และ Hake's Normalized Gain}{12}{section.4.2}%
+\contentsline {section}{\numberline {4.3}คำถามทบทวนและแบบฝึกหัดตามระดับพุทธิพิสัย}{12}{section.4.3}%
+\contentsline {chapter}{\numberline {5}การตรวจรับหลักฐาน GVH, SROI งบประมาณไดนามิก 280,000 บาท และการส่งมอบสู่ชุมชน}{14}{chapter.5}%
+\contentsline {section}{\numberline {5.1}โครงสร้างงบประมาณไดนามิก 280,000 บาท (Zero-Hardcode)}{14}{section.5.1}%
+\contentsline {section}{\numberline {5.2}แบบจำลองการคำนวณ GVH ($\ge 15\%$) และ Live-Budget SROI ($\ge 1.5\times $)}{14}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}ดัชนีความสุขมวลรวมหมู่บ้าน (CUPT GVH)}{14}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}ผลตอบแทนทางสังคม (Conservative NPV SROI)}{15}{subsection.5.2.2}%
+\contentsline {section}{\numberline {5.3}คำถามทบทวนและแบบฝึกหัดตามระดับพุทธิพิสัย}{16}{section.5.3}%
+\contentsline {chapter}{อภิธานศัพท์ (Glossary)}{17}{chapter*.11}%
+\contentsline {chapter}{เอกสารอ้างอิง (References)}{18}{chapter*.12}%
+\contentsline {chapter}{ดัชนีคำสำคัญ (Index)}{19}{section*.13}%

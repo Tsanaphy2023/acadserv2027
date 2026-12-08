@@ -1,0 +1,293 @@
+% ==============================================================================
+% RBRU AcadServ2027 Academic B5 Textbook & Manual Style (XeLaTeX)
+% Standard B5 (176 x 250 mm) | Sarabun Thai/English | Chaiyapruek + JCT Cover
+% ==============================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{rbru_acadserv_b5}[2026/12/08 RBRU AcadServ2027 Academic B5 Style]
+
+% 1. Page Geometry (Standard Academic B5)
+\RequirePackage[
+    paperwidth=176mm,
+    paperheight=250mm,
+    top=24mm,
+    bottom=24mm,
+    inner=25mm,
+    outer=20mm,
+    headheight=14pt,
+    headsep=8mm,
+    footskip=10mm
+]{geometry}
+
+% 2. Fonts & Thai Language Support (XeLaTeX + Polyglossia + Sarabun)
+\RequirePackage{fontspec}
+\RequirePackage{polyglossia}
+\setdefaultlanguage{thai}
+\setotherlanguage{english}
+
+\setmainfont[
+    Script=Thai,
+    Scale=1.05,
+    BoldFont=Sarabun Bold,
+    ItalicFont=Sarabun Italic,
+    BoldItalicFont=Sarabun Bold Italic
+]{Sarabun}
+\setsansfont[
+    Script=Thai,
+    Scale=1.05,
+    BoldFont=Sarabun Bold
+]{Sarabun}
+\newfontfamily\thaifont[
+    Script=Thai,
+    Scale=1.05,
+    BoldFont=Sarabun Bold,
+    ItalicFont=Sarabun Italic,
+    BoldItalicFont=Sarabun Bold Italic
+]{Sarabun}
+\newfontfamily\thaifontsf[
+    Script=Thai,
+    Scale=1.05,
+    BoldFont=Sarabun Bold
+]{Sarabun}
+\newfontfamily\thaifonttt[
+    Script=Thai,
+    Scale=0.92
+]{Sarabun}
+\setmonofont[Scale=0.82]{Menlo}
+
+\XeTeXlinebreaklocale "th"
+\XeTeXlinebreakskip = 0pt plus 1pt
+
+% 3. Core Typography, Math, Tables & Graphics
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{graphicx}
+\RequirePackage{xcolor}
+\RequirePackage{booktabs}
+\RequirePackage{longtable}
+\RequirePackage{tabularx}
+\RequirePackage{array}
+\RequirePackage{multirow}
+\RequirePackage{enumitem}
+\RequirePackage{float}
+\RequirePackage{caption}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage{lastpage}
+\RequirePackage{imakeidx}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fadings}
+\RequirePackage[hidelinks,unicode]{hyperref}
+
+% Thai Caption Standard: NO colon after Thai labels/captions
+\captionsetup{labelsep=space, font=small, labelfont=bf}
+\renewcommand{\figurename}{ภาพที่}
+\renewcommand{\tablename}{ตารางที่}
+\renewcommand{\contentsname}{สารบัญ}
+\renewcommand{\listfigurename}{สารบัญภาพ}
+\renewcommand{\listtablename}{สารบัญตาราง}
+\renewcommand{\bibname}{เอกสารอ้างอิง}
+
+% Line spacing & paragraph hygiene
+\linespread{1.15}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{3pt}
+\sloppy
+\emergencystretch=1.5em
+
+% 4. Official AcadServ2027 Color Palette
+\definecolor{rbruNavy}{HTML}{0F172A}
+\definecolor{rbruEmerald}{HTML}{059669}
+\definecolor{rbruEmeraldDark}{HTML}{047857}
+\definecolor{rbruOrange}{HTML}{EA580C}
+\definecolor{rbruAmber}{HTML}{D97706}
+\definecolor{rbruCyan}{HTML}{0891B2}
+\definecolor{rbruCrimson}{HTML}{B91C1C}
+\definecolor{rbruPurple}{HTML}{6D28D9}
+\definecolor{rbruSlate}{HTML}{475569}
+\definecolor{rbruBgSoft}{HTML}{F8FAFC}
+
+% 5. Chapter & Section Styling
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{rbruNavy}}
+  {\hfill\tikz[baseline=(c.base)]{\node[fill=rbruEmerald,text=white,rounded corners=3pt,inner xsep=10pt,inner ysep=4pt,font=\large\bfseries](c){บทที่ \thechapter};}}
+  {8pt}
+  {\LARGE\raggedright}
+  [\vspace{4pt}{\color{rbruOrange}\titlerule[1.5pt]}]
+\titlespacing*{\chapter}{0pt}{-10pt}{18pt}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{rbruNavy}}
+  {\textcolor{rbruEmerald}{\thesection}}{0.6em}{}
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{rbruEmeraldDark}}
+  {\thesubsection}{0.6em}{}
+
+% 6. Running Headers & Footers (fancyhdr)
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\scriptsize\color{rbruSlate}\textit{โครงการบริการวิชาการ มรภ.รำไพพรรณี ประจำปีงบประมาณ 2570 (AcadServ2027)}}
+\fancyhead[RO]{\scriptsize\color{rbruSlate}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\color{rbruNavy}\textbf{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[C]{\small\color{rbruNavy}\textbf{\thepage}}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% 7. Bilingual Index
+\makeindex[intoc, title={ดัชนี (Index)}]
+
+% 8. Standardized Pedagogical tcolorbox Environments
+\newtcolorbox{keyconcept}[1][สาระสำคัญ (Key Concept)]{
+    enhanced, breakable, pad at break=2mm,
+    colback=rbruEmerald!6!white, colframe=rbruEmerald,
+    coltitle=white, boxrule=0.8pt, leftrule=3.5mm, arc=2mm,
+    fonttitle=\bfseries, title={#1}
+}
+
+\newtcolorbox{application}[1][การประยุกต์ใช้ภาคสนาม (Field Application)]{
+    enhanced, breakable, pad at break=2mm,
+    colback=rbruCyan!6!white, colframe=rbruCyan,
+    coltitle=white, boxrule=0.8pt, leftrule=3.5mm, arc=2mm,
+    fonttitle=\bfseries, title={#1}
+}
+
+\newtcolorbox{worked}[1][ตัวอย่างการคำนวณ (Worked Example)]{
+    enhanced, breakable, pad at break=2mm,
+    colback=rbruBgSoft, colframe=rbruNavy,
+    coltitle=white, boxrule=0.8pt, leftrule=3.5mm, arc=2mm,
+    fonttitle=\bfseries, title={#1}
+}
+
+\newtcolorbox{pathogen}[1][ข้อควรระวังความปลอดภัยและเกณฑ์ควบคุมคุณภาพ (Safety \& QC Guardrail)]{
+    enhanced, breakable, pad at break=2mm,
+    colback=rbruCrimson!5!white, colframe=rbruCrimson,
+    coltitle=white, boxrule=0.8pt, leftrule=3.5mm, arc=2mm,
+    fonttitle=\bfseries, title={#1}
+}
+
+\newtcolorbox{deeplearningbox}[1][เจาะลึกเชิงทฤษฎีและสถิติ (Deep Dive)]{
+    enhanced, breakable, pad at break=2mm,
+    colback=rbruPurple!5!white, colframe=rbruPurple,
+    coltitle=white, boxrule=0.8pt, leftrule=3.5mm, arc=2mm,
+    fonttitle=\bfseries, title={#1}
+}
+
+\newtcolorbox{promptbox}[1][แนวทางปฏิบัติการร่วมกับ AI และระบบดิจิทัล (AI \& Digital Prompt)]{
+    enhanced, breakable, pad at break=2mm,
+    colback=rbruAmber!8!white, colframe=rbruAmber,
+    coltitle=white, boxrule=0.8pt, leftrule=3.5mm, arc=2mm,
+    fonttitle=\bfseries, title={#1}
+}
+
+% Load Chaiyapruek Model Macros automatically
+\IfFileExists{../styles/chaiyapruek_macros.tex}{%
+    \input{../styles/chaiyapruek_macros.tex}%
+}{}
+
+% 9. JCT Co-Author Full-Bleed B5 Cover Macro (Thai-on-Top / English-Below + Dual-Layer Drop-Shadow)
+% Usage: \makecoverjct[optionalCoverPath]{series}{thaiTitle}{engTitle}{subtitle}{audience}
+\newcommand{\makecoverjct}[6][../figures/cover_coauthors_bionplus.jpg]{%
+\begin{titlepage}
+\thispagestyle{empty}
+\begingroup
+\XeTeXlinebreakskip = 0pt
+\begin{tikzpicture}[remember picture, overlay]
+    % Background Artwork (Custom per-manual 3D Pixar/Ghibli or Graceful Emerald Gradient Fallback)
+    \IfFileExists{#1}{%
+        \node[anchor=center, inner sep=0pt] at (current page.center) {%
+            \includegraphics[width=\paperwidth, height=\paperheight]{#1}%
+        };
+    }{%
+        \shade[top color=rbruNavy, middle color=rbruEmeraldDark, bottom color=rbruNavy]
+            (current page.south west) rectangle (current page.north east);
+        \fill[rbruEmerald, opacity=0.18] ($(current page.center)+(3cm,4cm)$) circle (5cm);
+        \fill[rbruOrange, opacity=0.16] ($(current page.center)+(-3cm,-4cm)$) circle (4.5cm);
+    }
+
+    % Top Gradient Scrim (path fading=south — compact 6.4cm so faces stay bright!)
+    \fill[rbruNavy, opacity=0.86, path fading=south]
+        (current page.north west) rectangle ($(current page.north east)+(0,-6.4cm)$);
+
+    % Bottom Gradient Scrim (path fading=north — compact 4.5cm)
+    \fill[rbruNavy, opacity=0.90, path fading=north]
+        (current page.south west) rectangle ($(current page.south east)+(0,4.5cm)$);
+
+    % Top Accent Bar
+    \fill[rbruOrange] (current page.north west) rectangle ($(current page.north east)+(0,-3.2mm)$);
+
+    % 1. Series Pill Badge
+    \node[anchor=north, fill=rbruEmerald, text=white, rounded corners=3pt, inner xsep=11pt, inner ysep=3.5pt, font=\fontsize{8.2}{10}\selectfont\bfseries]
+        at ($(current page.north)+(0,-0.65cm)$) {#2};
+
+    % 2. Thai Title (Dual-Layer Drop-Shadow — Relative Anchor, 2 Balanced Lines Max)
+    \node[anchor=north, text width=15.4cm, align=center, font=\fontsize{15.5}{20}\selectfont\bfseries, text=black, opacity=0.72]
+        at ($(current page.north)+(1.2pt,-1.48cm-1.2pt)$) {#3};
+    \node[name=thaititle, anchor=north, text width=15.4cm, align=center, font=\fontsize{15.5}{20}\selectfont\bfseries, text=white]
+        at ($(current page.north)+(0,-1.48cm)$) {#3};
+
+    % 3. Dynamic Gold Divider Rule below thaititle.south
+    \draw[rbruAmber!40!yellow, line width=1.1pt, opacity=0.9]
+        ($(thaititle.south)+(-4.8cm,-0.16cm)$) -- ($(thaititle.south)+(4.8cm,-0.16cm)$);
+
+    % 4. English Title Dynamically Positioned Below thaititle.south (Dual-Layer Drop-Shadow)
+    \node[anchor=north, text width=15.6cm, align=center, font=\fontsize{10.5}{13}\selectfont\bfseries, text=black, opacity=0.75]
+        at ($(thaititle.south)+(1.0pt,-0.30cm-1.0pt)$) {#4};
+    \node[name=engtitle, anchor=north, text width=15.6cm, align=center, font=\fontsize{10.5}{13}\selectfont\bfseries, text=rbruAmber!25!yellow!85!white]
+        at ($(thaititle.south)+(0,-0.30cm)$) {#4};
+
+    % 5. Subtitle Dynamically Positioned Below engtitle.south
+    \node[anchor=north, text width=15.6cm, align=center, font=\fontsize{9.0}{12}\selectfont, text=white!92]
+        at ($(engtitle.south)+(0,-0.14cm)$) {#5};
+
+    % 6. Compact Bottom Author & Institution Block (inside bottom 4.5cm)
+    \draw[rbruOrange, line width=1.2pt] ($(current page.south)+(-6.2cm,3.28cm)$) -- ($(current page.south)+(6.2cm,3.28cm)$);
+
+    \node[anchor=south, text width=15.2cm, align=center, font=\fontsize{10.5}{13}\selectfont\bfseries, text=white]
+        at ($(current page.south)+(0,2.45cm)$) {ผศ.ดร.จิรภัทร จันทมาลี \quad และ \quad ผศ.ดร.ชีวะ ทัศนา};
+
+    \node[anchor=south, text width=15.2cm, align=center, font=\fontsize{8.0}{10.5}\selectfont, text=white!90]
+        at ($(current page.south)+(0,1.88cm)$) {ร่วมกับคณะทำงานวิจัย LEQs $\times$ xAI คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี};
+
+    \node[anchor=south, fill=rbruNavy!75!black, draw=rbruEmerald, rounded corners=3pt, inner xsep=8pt, inner ysep=2.8pt, font=\fontsize{7.5}{9.5}\selectfont\bfseries, text=white]
+        at ($(current page.south)+(0,1.12cm)$) {#6};
+
+    \node[anchor=south, font=\fontsize{7.2}{9}\selectfont, text=white!82]
+        at ($(current page.south)+(0,0.52cm)$) {โครงการบริการวิชาการ ประจำปีงบประมาณ พ.ศ. 2570 $\cdot$ https://aidar.rbru.ac.th/acadserv2027/};
+\end{tikzpicture}
+\endgroup
+\end{titlepage}
+\clearpage
+}
+
+% 10. Standardized RBRU CIP / ISBN Verso Page Macro
+% Usage: \makecippage{thaiTitle}{engTitle}{isbn}{authors}{docCode}
+\newcommand{\makecippage}[5]{%
+\thispagestyle{empty}
+\vspace*{1.5cm}
+\begin{tcolorbox}[
+    enhanced, colback=rbruBgSoft, colframe=rbruNavy, boxrule=0.7pt, arc=2mm,
+    left=10pt, right=10pt, top=10pt, bottom=10pt
+]
+\textbf{\large ข้อมูลทางบรรณานุกรมของสำนักหอสมุดแห่งชาติ (CIP)}\\[6pt]
+\small
+#4.\\
+\hspace*{1.2em}\textbf{#1} (#2).-- จันทบุรี : คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี, 2570.\\
+\hspace*{1.2em}\pageref*{LastPage} หน้า : ภาพประกอบ, ตาราง ; 25 ซม. (มาตรฐาน Academic B5)\\[4pt]
+\hspace*{1.2em}1. ทุเรียน -- การจัดการธาตุอาหาร. 2. ปุ๋ยชีวภาพ -- แบคทีเรียตรึงไนโตรเจน. 3. ปัญญาประดิษฐ์ทางการเกษตร. 4. ชัยพฤกษ์โมเดล. I. ชื่อเรื่อง.\\[6pt]
+\textbf{ISBN:} #3 \hfill \textbf{รหัสเอกสาร:} #5
+\end{tcolorbox}
+
+\vspace{0.8cm}
+\noindent\small
+\textbf{จัดทำภายใต้โครงการ:} โครงการส่งเสริมการลดการใช้ปุ๋ยเคมีในสวนทุเรียนด้วยปุ๋ยชีวภาพจากแบคทีเรียตรึงไนโตรเจนอิสระสายพันธุ์ท้องถิ่นร่วมกับระบบแนะนำการจัดการธาตุอาหารเฉพาะแปลงด้วยปัญญาประดิษฐ์ เพื่อยกระดับเศรษฐกิจชุมชนชาวสวนผลไม้ (งบประมาณปี 2570 จำนวน 280,000 บาท)\\[4pt]
+\textbf{ผู้รับผิดชอบและคณะทำงาน LEQs $\times$ xAI:} ผศ.ดร.จิรภัทร จันทมาลี (หัวหน้าโครงการ), ผศ.ดร.ชีวะ ทัศนา, รศ.ดร.นันทพร มูลรังษี, ผศ.ดร.ณมนรัก คำฉัตร, ผศ.อรรถกร คำฉัตร, และ รศ.ดร.นิภัทร เปี่ยมอรุณ ร่วมกับนักศึกษาวิศวกรสังคม 12 คน (รายวิชา 4103701, 4104601, 4014973)\\[4pt]
+\textbf{ภาคีเครือข่าย MOU:} เทศบาลตำบลบ่อพลอย จ.ตราด และ เทศบาลตำบลช้างข้าม จ.จันทบุรี\\[4pt]
+\textbf{ระบบบริการวิชาการดิจิทัล:} \texttt{https://aidar.rbru.ac.th/acadserv2027/}\\[4pt]
+\textbf{สงวนลิขสิทธิ์ พ.ศ. 2570} คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี เผยแพร่เพื่อการศึกษาและการบริการวิชาการชุมชนภายใต้สัญญาอนุญาต CC BY-NC-SA 4.0
+\clearpage
+}

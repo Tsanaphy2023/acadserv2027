@@ -1,0 +1,55 @@
+\chapter{การวิเคราะห์สถิติ Combined RCBD ANOVA, DMRT และการประเมินผลอบรม BCG}
+\label{ch:stats-anova}
+
+\begin{keyconcept}[เป้าหมายการเรียนรู้ประจำบทที่ 4 (CLOs)]
+\begin{enumerate}
+  \item อธิบายแบบจำลองทางคณิตศาสตร์ของ Combined Multi-Community RCBD ANOVA และเกณฑ์การเปรียบเทียบค่าเฉลี่ยรายคู่แบบ DMRT\index{ANOVA / DMRT}
+  \item สั่งประมวลผลสถิติผ่านหน้า \texttt{rcbd.html} และตีความค่า $F$-statistic, $p$-value, $\%CV$ และกลุ่มตัวอักษร DMRT (`a`, `b`, `c`)
+  \item วิเคราะห์ประสิทธิผลการอบรมเกษตรกร 60 ราย ด้วยสถิติ Paired $t$-test และ Hake's Normalized Gain ($\langle g \rangle$)\index{Hake's Normalized Gain} บนหน้า \texttt{training.html}
+\end{enumerate}
+\end{keyconcept}
+
+\section{แบบจำลองทางคณิตศาสตร์ของ Combined RCBD ANOVA ข้ามหลายพื้นที่}
+
+เมื่อรวบรวมข้อมูลแปลงทดสอบจาก $K \ge 1$ พื้นที่ที่เปิดใช้งาน (ค่าตั้งต้น $K = 2$ พื้นที่ คือ บ้านบ่อพลอยและบ้านช้างข้าม) เอนจินสถิติ \texttt{analytics\_py/stats\_engine.py} จะวิเคราะห์ความแปรปรวนร่วม (Combined RCBD ANOVA) ตามสมการเชิงเส้นดังนี้
+
+\begin{equation}
+  Y_{ijk} = \mu + L_k + B_{j(k)} + \tau_i + (L\tau)_{ik} + \varepsilon_{ijk}
+  \label{eq:combined-rcbd}
+\end{equation}
+
+โดยที่ $Y_{ijk}$ คือค่าสังเกตของกรรมวิธีที่ $i \in \{T1, T2, T3, T4\}$ ในซ้ำที่ $j \in \{1, 2, 3, 4\}$ ของพื้นที่ที่ $k \in \{1, \dots, K\}$, $\mu$ คือค่าเฉลี่ยรวม, $L_k$ คืออิทธิพลของพื้นที่, $B_{j(k)}$ คืออิทธิพลของซ้ำภายในพื้นที่, $\tau_i$ คืออิทธิพลของกรรมวิธี, $(L\tau)_{ik}$ คือปฏิสัมพันธ์ระหว่างพื้นที่กับกรรมวิธี และ $\varepsilon_{ijk} \sim \mathcal{N}(0, \sigma^2)$ คือความคลาดเคลื่อนสุ่ม พร้อมคำนวณสัมประสิทธิ์ความแปรปรวน (Coefficient of Variation) ดังสมการ
+
+\begin{equation}
+  \%CV = \frac{\sqrt{MS_E}}{\bar{Y}_{\dots}} \times 100
+  \label{eq:cv}
+\end{equation}
+
+หากค่า $p < 0.05$ ระบบจะดำเนินการทดสอบ \textbf{Duncan's Multiple Range Test (DMRT)} เพื่อจัดกลุ่มตัวอักษร (\texttt{a}, \texttt{b}, \texttt{c}, \texttt{d}) และตรวจสอบสมมติฐานหลักของโครงการว่า \textbf{T2 หรือ T3 มีค่าสูงกว่า T1 อย่างมีนัยสำคัญ} ในตัวแปร Available N และประชากรแบคทีเรียตรึงไนโตรเจนเขตราก โดยไม่พบอาการขาดไนโตรเจน
+
+\begin{worked}[ตัวอย่างการตีความผล Combined RCBD ANOVA และ DMRT สัปดาห์ที่ 16]
+จากข้อมูลแปลงสาธิต 2 พื้นที่ ($n = 8$ ต้น/กรรมวิธี, สัปดาห์ที่ 16) เมื่อกดปุ่ม ``รัน ANOVA + DMRT'' บน \texttt{rcbd.html} สำหรับตัวแปร \texttt{soil\_avail\_n} และ \texttt{chem\_fert\_cost\_per\_rai} พบผลดังนี้
+\begin{itemize}
+  \item \textbf{Available N ในดิน (mg/kg):} กรรมวิธี T2 (Bio-NPlus) มีค่าเฉลี่ย $38.30 \pm 1.12\text{ mg/kg}$ (กลุ่ม \texttt{a}) และ T3 (PND2-3) มีค่าเฉลี่ย $35.80 \pm 1.05\text{ mg/kg}$ (กลุ่ม \texttt{b}) สูงกว่า T1 (Control) ที่มีค่า $24.50 \pm 0.98\text{ mg/kg}$ (กลุ่ม \texttt{d}) อย่างมีนัยสำคัญทางสถิติ ($p < 0.001, \%CV < 6\%$)
+  \item \textbf{ต้นทุนปุ๋ยเคมีต่อไร่ (บาท/ไร่):} กรรมวิธี T2 และ T3 มีต้นทุนเฉลี่ย $5,100\text{ บาท/ไร่}$ ลดลงจาก T1 ($6,800\text{ บาท/ไร่}$) คิดเป็น \textbf{$-25.0\%$} (ผ่านเกณฑ์ลดต้นทุน $\ge 20\%$) และพบอาการขาดไนโตรเจน $= 0$ ราย
+\end{itemize}
+\end{worked}
+
+\section{การประเมินผลอบรมเกษตรกรด้วย Paired $t$-test และ Hake's Normalized Gain}
+
+สำหรับการอบรมเกษตรกร 2 รุ่น (60 รายไม่นับซ้ำ) ในพอร์ทัล \texttt{training.html} ระบบจะตรวจข้อสอบ BCG 10 ข้ออัตโนมัติ (Pre-Test vs Post-Test) โดยออกใบประกาศนียบัตรดิจิทัล (`RBRU-BCG-2570-...`) เมื่อคะแนน Post-Test $\ge 80\%$ และประเมินการพัฒนาความรู้ระดับโครงการด้วย Paired $t$-test และดัชนี \textbf{Hake's Normalized Gain ($\langle g \rangle$)} ตามสมการ
+
+\begin{equation}
+  \langle g \rangle = \frac{\bar{S}_{\text{post}} - \bar{S}_{\text{pre}}}{100 - \bar{S}_{\text{pre}}}
+  \label{eq:hake-g}
+\end{equation}
+
+โดยเกณฑ์ความสำเร็จของโครงการคือ ร้อยละของเกษตรกรที่ผ่านทักษะ BCG ต้อง $\ge 85\%$ และค่า $p$-value จาก Paired $t$-test น้อยกว่า $0.05$ (จากชุดข้อมูลนำร่อง 12 ราย: Pre $55.0\%$ $\rightarrow$ Post $89.17\%$, $\langle g \rangle = 0.76$, ผ่านเกณฑ์ $91.67\%$)
+
+\section{คำถามทบทวนและแบบฝึกหัดตามระดับพุทธิพิสัย}
+
+\begin{enumerate}
+  \item \textbf{[ความเข้าใจ --- Understand]} ค่า $\%CV$ ในตาราง ANOVA บ่งชี้คุณภาพของการทดลองภาคสนามอย่างไร และค่า $\%CV$ ที่สูงเกิน $20\%$ ในแปลงสวนทุเรียนอาจเกิดจากสาเหตุใดได้บ้าง
+  \item \textbf{[การประยุกต์ใช้ --- Apply]} หากรุ่นอบรมที่ 1 มีคะแนน Pre-Test เฉลี่ย $52.0\%$ และ Post-Test เฉลี่ย $88.0\%$ จงคำนวณค่า Hake's Normalized Gain ($\langle g \rangle$) และระบุระดับประสิทธิผล (ต่ำ $<0.3$, กลาง $0.3$--$0.7$, สูง $>0.7$)
+  \item \textbf{[การวิเคราะห์ --- Analyze]} เหตุใดการเปรียบเทียบค่าเฉลี่ยด้วย DMRT สำหรับตัวแปร \texttt{chem\_fert\_cost\_per\_rai} จึงมีทิศทาง ``ต่ำกว่าดีกว่า'' ต่างจากตัวแปร \texttt{soil\_avail\_n} ที่ ``สูงกว่าดีกว่า''
+\end{enumerate}

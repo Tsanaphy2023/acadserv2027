@@ -1,0 +1,61 @@
+\chapter{สมุดบัญชีปุ๋ย หลักฐานใบเสร็จ และเศรษฐกิจชีวภาพ BCG สู่ GVH และ SROI}
+
+\noindent\chaiyapruekbadge{5B Model}{Brainstorm -- Blueprint -- Build -- Broadcast -- Beyond}
+\chaiyapruekbadge{LEQs Sphere}{CLIMATE, ATMOSPHERE \& EDGE xAIoT}
+
+\vspace{6pt}
+\begin{keyconcept}[ผลการเรียนรู้ที่คาดหวังของบทที่ 5]
+\begin{enumerate}
+  \item บันทึกประวัติการซื้อและการใช้ปุ๋ยเคมี--ปุ๋ยชีวภาพพร้อมแนบภาพถ่ายใบเสร็จ ($\le 350\ \text{KB}$) ในเว็บแอป \texttt{AcadServ2027} เพื่อสร้างเส้นทางตรวจสอบย้อนกลับด้วยรหัส SHA-256
+  \item อธิบายหลักการประเมินความสุขมวลรวมหมู่บ้าน (GVH $\ge 15\%$) และผลตอบแทนทางสังคมจากการลงทุนแบบระมัดระวัง (Conservative NPV SROI $\ge 1.5\times$) เทียบกับงบประมาณโครงการแบบไดนามิก (ฐานตั้งต้น $280{,}000$ บาท)
+  \item ประเมินผลประโยชน์ร่วมด้านสิ่งแวดล้อมตามมาตรฐาน IPCC Tier 1 ($\text{N}_2\text{O}$ และคาร์บอนฟุตพริ้นท์) สนับสนุนเป้าหมายการพัฒนาที่ยั่งยืน SDGs 2, 12, 13, 15 และ 17
+\end{enumerate}
+\end{keyconcept}
+
+\section{การบันทึกสมุดบัญชีปุ๋ยและหลักฐานใบเสร็จใน Mobile Web App}
+ความโปร่งใสในการพิสูจน์ผลประหยัดต้นทุนปุ๋ยเคมี ($\ge 20\%$ ต่อไร่) อาศัยข้อมูลจริงจากเกษตรกรเป้าหมายทั้ง 60 รายผ่านระบบ \texttt{https://aidar.rbru.ac.th/acadserv2027/farmer.html} โดยมีขั้นตอนดังนี้
+\begin{enumerate}
+  \item เข้าสู่ระบบด้วยชื่อผู้ใช้หรือเบอร์โทรศัพท์พร้อมรหัส \textbf{PIN 6 หลัก} (ทำงานได้ทั้งออนไลน์และออฟไลน์ผ่านคิวบันทึกในเครื่อง)
+  \item เลือกเมนู \textbf{``สมุดบันทึกการใช้ปุ๋ย''} กรอกวันที่ซื้อ/ใช้ ชนิดปุ๋ย (เคมีหรือปุ๋ยชีวภาพ RBRU Bio-NPlus) ปริมาณ (กก./ลิตร) และมูลค่ารวม (บาท)
+  \item แนบภาพถ่ายใบเสร็จการซื้อปุ๋ยเคมี ระบบจะบีบอัดภาพอัตโนมัติให้มีขนาดไม่เกิน \textbf{350 KB} และสร้างรหัสแฮช \textbf{SHA-256 (\texttt{evidence\_hash})}\index{SHA-256 Audit Trail} เพื่อป้องกันการแก้ไขข้อมูลย้อนหลัง
+\end{enumerate}
+
+\section{แบบจำลองความสุขมวลรวมหมู่บ้าน (GVH) และ SROI แบบงบประมาณไดนามิก}
+\subsection{ดัชนีความสุขมวลรวมหมู่บ้าน (GVH ตามแบบประเมิน ทปอ./CUPT)}
+โครงการประเมินดัชนีความสุขมวลรวมหมู่บ้าน (Gross Village Happiness: GVH)\index{GVH (ความสุขมวลรวมหมู่บ้าน)}\index{Gross Village Happiness} ก่อนและหลังดำเนินโครงการ (\texttt{phase = pre/post}) ในเกษตรกรเป้าหมาย 60 ราย (ต.บ่อพลอย 30 รายรวมสมาชิกวิสาหกิจชุมชน 15 ครัวเรือนโดยไม่นับซ้ำ และ ต.ช้างข้าม 30 ราย) คำนวณร้อยละการเพิ่มขึ้นจาก
+\begin{equation}
+  \Delta\text{GVH}\% = \frac{\bar{G}_{\text{post}} - \bar{G}_{\text{pre}}}{\bar{G}_{\text{pre}}} \times 100\% \ge 15.0\%
+  \label{eq:ch5-gvh}
+\end{equation}
+
+\subsection{ผลตอบแทนทางสังคมจากการลงทุน (Conservative NPV SROI $\ge 1.5\times$)}
+ตามกรอบความระมัดระวังทางวิชาการ (Conservative Valuation) และข้อเท็จจริงทางสรีรวิทยาของทุเรียนซึ่งเป็นไม้ผลยืนต้นที่ต้องใช้เวลาไม่น้อยกว่า 1 รอบการผลิตเต็มปี โครงการจึง \textbf{ไม่มีตัวชี้วัด (KPI) ด้านผลผลิตหรือยอดขายทุเรียนภายในกรอบเวลา 25 พฤศจิกายน 2569 -- 6 สิงหาคม 2570} โดยคำนวณ SROI\index{SROI}\index{Social Return on Investment} เฉพาะมูลค่าเชิงประจักษ์ 2 ส่วน ได้แก่ (1) มูลค่าการประหยัดปุ๋ยเคมีที่ยืนยันด้วยใบเสร็จ ($V_{\text{fert}}$) และ (2) มูลค่าปุ๋ยชีวภาพที่วิสาหกิจชุมชนขยายเชื้อได้เองผ่านเกณฑ์ QC ทดแทนการซื้อเชิงพาณิชย์ ($V_{\text{bio}}$) หักลบค่า Deadweight ($DW = 10\%$), Attribution ($AT = 15\%$), Displacement ($DI = 0\%$), Drop-off ($DO = 20\%$) และคิดลดด้วยอัตรา $r_d = 3.5\%$ เทียบกับตัวหารงบประมาณสดจากฐานข้อมูล \texttt{budget\_tracking} (ฐานตั้งต้น FY 2570 = \textbf{280,000 บาท})
+\begin{equation}
+  \text{SROI} = \frac{\sum_{t=1}^{T} \dfrac{\sum_{i} V_{\text{gross}, i}(1-DW_i)(1-AT_i)(1-DI_i)(1-DO_i)^{t-1}}{(1 + r_d)^t}}{\sum_{b \in \text{active}} \text{planned\_amount}_b} \ge 1.50\times
+  \label{eq:ch5-sroi}
+\end{equation}
+
+\section{ผลประโยชน์ร่วมด้านสิ่งแวดล้อมและคาร์บอนฟุตพริ้นท์ (SDG 13.3.1)}
+คณะทำงาน LEQs ด้านสิ่งแวดล้อมและบรรยากาศ (ผศ.อรรถกร คำฉัตร และ รศ.ดร.นิภัทร เปี่ยมอรุณ) เพิ่มแบบจำลองเสริมตามมาตรฐาน \textbf{IPCC 2019 Refinement Tier 1} และค่า $\text{GWP}_{100}(\text{N}_2\text{O}) = 273$ (IPCC AR6) เพื่อประเมินการลดก๊าซเรือนกระจกจากการลดปุ๋ยไนโตรเจนเคมี $\Delta N_{\text{saved}}$ (กก. N บริสุทธิ์)\index{IPCC Tier 1}\index{คาร์บอนฟุตพริ้นท์} ดังนี้
+\begin{equation}
+  \Delta E_{\text{total}} = \Delta N_{\text{saved}} \cdot \left[\left(EF_1 + Frac_{\text{GASF}}EF_4 + Frac_{\text{LEACH}}EF_5\right)\frac{44}{28}\cdot 273 + EF_{\text{prod}, N}\right] \approx 9.19\,\Delta N_{\text{saved}}\ \text{kg CO}_2\text{e}
+  \label{eq:ch5-carbon}
+\end{equation}
+โดยระบุชัดเจนว่ามูลค่าการลดก๊าซเรือนกระจกนี้เป็น \textbf{ผลประโยชน์ร่วมเสริม (Supplementary Co-Benefit)} เพื่อสนับสนุน SDGs 2, 12, 13, 15, 17 และแนวทาง LESS/T-VER โดย \textbf{ไม่นำมารวมในตัวเศษของ SROI หลัก} เพื่อคงความน่าเชื่อถือทางเศรษฐศาสตร์อย่างเคร่งครัด
+
+\begin{chaiyapruekbox}[กิจกรรมชัยพฤกษ์โมเดล 5B Model ขยายผลเศรษฐกิจชีวภาพ BCG สู่ชุมชน]
+\begin{enumerate}
+  \item \textbf{Brainstorm} สรุปต้นทุนปุ๋ยเคมีที่ลดได้จริงจากสมุดบัญชีปุ๋ยของครัวเรือนและกลุ่มวิสาหกิจชุมชน
+  \item \textbf{Blueprint} วางแผนการผลิตหัวเชื้อ RBRU Bio-NPlus หมุนเวียนในกลุ่มวิสาหกิจชุมชน ต.บ่อพลอย สำหรับฤดูกาลถัดไป
+  \item \textbf{Build} จัดทำบัญชีต้นทุน--ผลตอบแทนและคลังหลักฐานใบเสร็จดิจิทัลบนระบบ AcadServ2027
+  \item \textbf{Broadcast} นำเสนอผลลัพธ์ความสำเร็จต่อเทศบาลตำบลบ่อพลอยและเทศบาลตำบลช้างข้ามในเวทีคืนข้อมูลชุมชน
+  \item \textbf{Beyond} ต่อยอดสู่มาตรฐานสวนทุเรียนคาร์บอนต่ำ (LESS/T-VER) และเครือข่ายเศรษฐกิจชีวภาพ BCG ภาคตะวันออก
+\end{enumerate}
+\end{chaiyapruekbox}
+
+\section{คำถามทบทวนความเข้าใจตามลำดับขั้นการคิด (Bloom's Taxonomy)}
+\begin{enumerate}
+  \item \textbf{[ระดับความเข้าใจ -- Understand]} เพราะเหตุใดโครงการ FY 2570 จึงไม่กำหนดตัวชี้วัด (KPI) ด้านผลผลิตหรือยอดขายทุเรียนภายในระยะเวลา 9 เดือน (25 พ.ย. 2569 -- 6 ส.ค. 2570)
+  \item \textbf{[ระดับการประยุกต์ใช้ -- Apply]} หากกลุ่มเกษตรกรเป้าหมายลดการใช้ไนโตรเจนเคมีบริสุทธิ์รวมได้ $250\ \text{กก. N}$ จงคำนวณปริมาณก๊าซเรือนกระจกที่หลีกเลี่ยงได้ในหน่วย $\text{kg CO}_2\text{e}$ และ $\text{tCO}_2\text{e}$ จากสมการที่~\eqref{eq:ch5-carbon}
+  \item \textbf{[ระดับการวิเคราะห์และประเมินค่า -- Analyze/Evaluate]} เหตุใดการคำนวณ SROI ของระบบ AcadServ2027 จึงต้องอ่านตัวหารงบประมาณสดจากตาราง \texttt{budget\_tracking} และบังคับแนบรหัส SHA-256 ของหลักฐานใบเสร็จ
+\end{enumerate}

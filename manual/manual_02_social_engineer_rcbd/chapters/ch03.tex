@@ -1,0 +1,102 @@
+\chapter{แผนการทดลองภาคสนาม RCBD 16 สัปดาห์ในสวนทุเรียน 2 พื้นที่}
+\label{ch:rcbd-protocol}
+
+\begin{keyconcept}[เป้าหมายการเรียนรู้ประจำบทที่ 3 (CLOs)]
+\begin{enumerate}
+  \item วางผังแปลงทดลองแบบสุ่มในบล็อกสมบูรณ์ (\textbf{RCBD})\index{RCBD (Randomized Complete Block Design)} 4 กรรมวิธี $\times$ 4 ซ้ำ ในสวนทุเรียน 2 พื้นที่อย่างถูกต้องตามหลักสถิติการเกษตร
+  \item เก็บตัวอย่างดินและใบทุเรียนครบ 48 ตัวอย่าง และบันทึกข้อมูลภาคสนาม 5 รอบ (W0, W4, W8, W12, W16) ลงในศูนย์ควบคุม \texttt{rcbd.html}
+  \item ประเมินระยะพัฒนาการทุเรียน (`S1\_RECOVERY`--`S6\_MATURITY`), คะแนนการแตกใบอ่อน (`leaf\_flush\_score`), ค่าความเขียวใบ (`spad\_value`) และเฝ้าระวังอาการขาดไนโตรเจน
+\end{enumerate}
+\end{keyconcept}
+
+\section{การออกแบบแผนการทดลอง RCBD 2 พื้นที่และ 4 กรรมวิธี}
+
+การทดสอบประสิทธิภาพภาคสนามของปุ๋ยชีวภาพ \textbf{RBRU Bio-NPlus} ดำเนินการในสวนทุเรียน 2 พื้นที่ ได้แก่ \textbf{หมู่ 3 บ้านบ่อพลอย อ.บ่อไร่ จ.ตราด} (\texttt{RCBD-TRAT-70}) และ \textbf{หมู่ 1 บ้านช้างข้าม อ.นายายอาม จ.จันทบุรี} (\texttt{RCBD-CHAN-70}) พื้นที่ละ 4 ซ้ำ (Replicates/Blocks) $\times$ 4 กรรมวิธี (Treatments) รวมทั้งสิ้น \textbf{32 หน่วยทดลอง} (16 ต้น/พื้นที่) ดังผังการจัดสุ่มในรูปที่~\ref{fig:rcbd-layout}
+
+\begin{itemize}
+  \item \textbf{T1 (Control):} การจัดการปุ๋ยเคมีเต็มอัตราตามวิธีเกษตรกร (ไม่ใส่ปุ๋ยชีวภาพ)
+  \item \textbf{T2 (Primary Consortium):} ลดปุ๋ยเคมีไนโตรเจน $25\%$ ตามค่าวิเคราะห์ดิน + \textbf{RBRU Bio-NPlus} (\emph{P. vlassakiae} PND2-3 + \emph{A. nematophilus} SND3-3)
+  \item \textbf{T3 (Single-Strain Alternative):} ลดปุ๋ยเคมีไนโตรเจน $25\%$ ตามค่าวิเคราะห์ดิน + หัวเชื้อ \emph{P. vlassakiae} PND2-3 เดี่ยว (ทางเลือกเพื่อลดความซับซ้อนในการขึ้นทะเบียน)
+  \item \textbf{T4 (Government Benchmark):} ลดปุ๋ยเคมีไนโตรเจน $25\%$ ตามค่าวิเคราะห์ดิน + ปุ๋ยชีวภาพ PGPR กรมวิชาการเกษตร
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{0.92\linewidth}{!}{%
+  \begin{tikzpicture}[
+    cell/.style={rectangle, draw=chaiyapruekNavy, minimum width=2.2cm, minimum height=0.85cm, align=center, font=\scriptsize\bfseries},
+    blk/.style={font=\scriptsize\bfseries, text=chaiyapruekNavy, anchor=east}
+  ]
+    % Block labels
+    \node[blk] at (-0.2, 2.7) {ซ้ำที่ 1 (Block 1)};
+    \node[blk] at (-0.2, 1.8) {ซ้ำที่ 2 (Block 2)};
+    \node[blk] at (-0.2, 0.9) {ซ้ำที่ 3 (Block 3)};
+    \node[blk] at (-0.2, 0.0) {ซ้ำที่ 4 (Block 4)};
+
+    % Row 1
+    \node[cell, fill=gray!18] at (1.1, 2.7) {T1 (Control)};
+    \node[cell, fill=chaiyapruekEmerald!22] at (3.4, 2.7) {T2 (Bio-NPlus)};
+    \node[cell, fill=chaiyapruekGold!22] at (5.7, 2.7) {T3 (PND2-3)};
+    \node[cell, fill=chaiyapruekTeal!20] at (8.0, 2.7) {T4 (DOA PGPR)};
+    % Row 2
+    \node[cell, fill=chaiyapruekGold!22] at (1.1, 1.8) {T3 (PND2-3)};
+    \node[cell, fill=chaiyapruekTeal!20] at (3.4, 1.8) {T4 (DOA PGPR)};
+    \node[cell, fill=gray!18] at (5.7, 1.8) {T1 (Control)};
+    \node[cell, fill=chaiyapruekEmerald!22] at (8.0, 1.8) {T2 (Bio-NPlus)};
+    % Row 3
+    \node[cell, fill=chaiyapruekEmerald!22] at (1.1, 0.9) {T2 (Bio-NPlus)};
+    \node[cell, fill=gray!18] at (3.4, 0.9) {T1 (Control)};
+    \node[cell, fill=chaiyapruekTeal!20] at (5.7, 0.9) {T4 (DOA PGPR)};
+    \node[cell, fill=chaiyapruekGold!22] at (8.0, 0.9) {T3 (PND2-3)};
+    % Row 4
+    \node[cell, fill=chaiyapruekTeal!20] at (1.1, 0.0) {T4 (DOA PGPR)};
+    \node[cell, fill=chaiyapruekGold!22] at (3.4, 0.0) {T3 (PND2-3)};
+    \node[cell, fill=chaiyapruekEmerald!22] at (5.7, 0.0) {T2 (Bio-NPlus)};
+    \node[cell, fill=gray!18] at (8.0, 0.0) {T1 (Control)};
+  \end{tikzpicture}}
+  \caption{ตัวอย่างผังสุ่มแปลงทดลอง RCBD (4 กรรมวิธี $\times$ 4 ซ้ำ = 16 ต้นต่อพื้นที่)}
+  \label{fig:rcbd-layout}
+\end{figure}
+
+\begin{pathogen}[ข้อจำกัดเชิงชีววิทยาและขอบเขตตัวชี้วัด (NO Durian Yield KPI)]
+เนื่องจากทุเรียนเป็นไม้ยืนต้นที่ต้องใช้รอบการผลิตอย่างน้อย 1 ปีเต็ม กรอบเวลาโครงการ 9 เดือน (25 พ.ย. 2569 -- 6 ส.ค. 2570) จึง \textbf{ไม่กำหนดตัวชี้วัดผลผลิตหรือยอดขายทุเรียน} แต่ประเมินผลเชิงประจักษ์ผ่านสมบัติดิน ธาตุอาหารในใบ ประชากรแบคทีเรียเขตราก การแตกใบอ่อน ค่า SPAD การปลอดอาการขาดไนโตรเจน และต้นทุนปุ๋ยเคมีต่อไร่
+\end{pathogen}
+
+\section{ตัวแปรที่ตรวจวัดและรอบการเก็บตัวอย่าง 48 ตัวอย่าง}
+
+ผู้ช่วยวิจัย 2 คนและนักศึกษาวิศวกรสังคมเก็บข้อมูลทุก 4 สัปดาห์ รวม 5 รอบ (\texttt{W0, W4, W8, W12, W16}) โดยส่งตัวอย่างดินและใบตรวจวิเคราะห์ห้องปฏิบัติการรวม \textbf{48 ตัวอย่าง} (งบประมาณ 19,200 บาท เฉลี่ย 400 บาท/ตัวอย่าง) ภายใต้การกำกับดูแลของ รศ.ดร.นันทพร มูลรังษี และ ผศ.ดร.ณมนรัก คำฉัตร ดังตัวแปรในตารางที่~\ref{tab:rcbd-vars}
+
+\begin{table}[htbp]
+  \centering
+  \caption{ตัวแปรชี้วัดในแปลงทดสอบ RCBD และชื่อคอลัมน์ในฐานข้อมูล \texttt{as27\_rcbd\_measurements}}
+  \label{tab:rcbd-vars}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{} l l l X @{}}
+    \toprule
+    \textbf{หมวด} & \textbf{ชื่อคอลัมน์ DB} & \textbf{หน่วย} & \textbf{วิธีการวัด / ความหมาย} \\
+    \midrule
+    ดิน & \texttt{soil\_avail\_n}, \texttt{soil\_ext\_p}, \texttt{soil\_exch\_k} & mg/kg & วิเคราะห์ห้องปฏิบัติการ / ชุดตรวจดินเชิงสี \\
+    ดิน & \texttt{soil\_om\_pct}, \texttt{soil\_ph} & \%, pH & อินทรียวัตถุและความเป็นกรด-ด่างของดิน \\
+    จุลินทรีย์ & \texttt{rhizosphere\_cfu\_log10} & $\log_{10}$ CFU/g & นับแบคทีเรียตรึงไนโตรเจนเขตราก (N-free media) \\
+    พืช & \texttt{leaf\_n\_pct}, \texttt{spad\_value} & \%, SPAD & ปริมาณไนโตรเจนใบและความเขียวใบ \\
+    พืช & \texttt{leaf\_flush\_score}, \texttt{n\_deficiency\_symptom} & 0--5, 0/1 & คะแนนการแตกใบอ่อนและอาการใบเหลืองขาด N \\
+    เศรษฐกิจ & \texttt{chem\_fert\_cost\_per\_rai} & บาท/ไร่ & ต้นทุนปุ๋ยเคมีจริงจากใบเสร็จ (เป้าลด $\ge 20\%$) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{kdabox}[ปฏิบัติการภาคสนามตาม KDA Model \chaiyapruekbadge{KDA}{สัปดาห์ที่ 0--16}]
+\begin{itemize}
+  \item \textbf{Know:} ศึกษาโปรโตคอลการสุ่มเก็บดินรอบทรงพุ่มทุเรียน 4 ทิศที่ความลึก 0--30 ซม. และการเลือกใบทุเรียนคู่ที่ 5--6 จากยอดเพื่อวัดค่า SPAD
+  \item \textbf{Drills:} ฝึกติดป้ายรหัสต้น (\texttt{tree\_tag}) และคีย์ข้อมูลจำลองลงใน \texttt{rcbd.html} เพื่อตรวจสอบการวาดกราฟแนวโน้ม 16 สัปดาห์
+  \item \textbf{Action:} ลงพื้นที่เก็บข้อมูลจริงครบทั้ง 5 รอบ (W0--W16) ทั้งบ้านบ่อพลอยและบ้านช้างข้าม พร้อมตรวจสอบว่าค่า \texttt{n\_deficiency\_symptom} ในกลุ่ม T2 และ T3 เป็นศูนย์
+\end{itemize}
+\end{kdabox}
+
+\section{คำถามทบทวนและแบบฝึกหัดตามระดับพุทธิพิสัย}
+
+\begin{enumerate}
+  \item \textbf{[ความเข้าใจ --- Understand]} อธิบายความแตกต่างระหว่างกรรมวิธี T2 (Consortium PND2-3+SND3-3) กับ T3 (PND2-3 เดี่ยว) และเหตุผลเชิงยุทธศาสตร์ที่ต้องมีกรรมวิธี T4 (DOA PGPR) เป็นเกณฑ์เปรียบเทียบ
+  \item \textbf{[การประยุกต์ใช้ --- Apply]} หากพบต้นทุเรียนในกรรมวิธี T2 มีค่า SPAD ลดลงต่ำกว่า 38 และเริ่มมีอาการใบล่างเหลืองในสัปดาห์ที่ 8 นักศึกษาต้องบันทึกค่าและแจ้งเตือนผู้ดูแลอย่างไร
+  \item \textbf{[การวิเคราะห์ --- Analyze]} การจัดบล็อก (Blocking) ในแผนการทดลอง RCBD ช่วยลดความคลาดเคลื่อนจากความแปรปรวนของความลาดเอียงและระบบน้ำในสวนทุเรียนได้อย่างไร
+\end{enumerate}

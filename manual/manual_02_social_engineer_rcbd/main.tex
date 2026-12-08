@@ -1,0 +1,54 @@
+\documentclass[11pt,oneside]{book}
+\usepackage{../styles/rbru_acadserv_b5}
+
+\makeindex[title={ดัชนีคำสำคัญ (Index)}, intoc]
+
+\begin{document}
+
+% 1. JCT Co-Author Full-Bleed B5 Cover
+\makecoverjct[../figures/cover_m2_social_rcbd.jpg]
+  {ชุดคู่มือวิชาการ AcadServ2027 $\cdot$ เล่มที่ 2 (ชัยพฤกษ์โมเดล)}
+  {คู่มือปฏิบัติการวิศวกรสังคมและการทดลองภาคสนาม\\RCBD สวนทุเรียนตามกรอบชัยพฤกษ์โมเดล}
+  {Social Engineer Field Operations \& RCBD Durian Trial Manual}
+  {บูรณาการ 3 รายวิชา (4103701, 4104601, 4014973) $\cdot$ 4 เครื่องมือวิศวกรสังคม $\cdot$ แปลง RCBD 16 สัปดาห์ และ GVH/SROI}
+  {สำหรับนักศึกษาวิศวกรสังคม 12 คน ผู้ช่วยวิจัย และคณาจารย์ที่ปรึกษา (FY2570)}
+
+% 2. CIP / ISBN Verso Page
+\makecippage
+  {คู่มือปฏิบัติการวิศวกรสังคมและการทดลองภาคสนาม RCBD สวนทุเรียนตามกรอบชัยพฤกษ์โมเดล}
+  {Social Engineer Field Operations \& RCBD Durian Trial Manual}
+  {978-616-xxx-xx2-x (ฉบับบริการวิชาการ มรภ.รำไพพรรณี)}
+  {จิรภัทร จันทมาลี และ ชีวะ ทัศนา}
+  {RBRU-AS27-M02}
+
+% 3. Front Matter
+\frontmatter
+\chapter*{คำนำ}
+\addcontentsline{toc}{chapter}{คำนำ}
+คู่มือปฏิบัติการเล่มนี้จัดทำขึ้นสำหรับนักศึกษาวิศวกรสังคมจำนวน 12 คน ผู้ช่วยวิจัย และคณาจารย์คณะทำงานสหวิทยาการ LEQs $\times$ xAI มหาวิทยาลัยราชภัฏรำไพพรรณี เพื่อเป็นแนวทางมาตรฐานในการบูรณาการการเรียนการสอนเชิงรุกตามกรอบ \textbf{ชัยพฤกษ์โมเดล (RBRU Chaiyapruek Model)} ร่วมกับงานบริการวิชาการพัฒนาท้องถิ่น ประจำปีงบประมาณ พ.ศ. 2570 ในพื้นที่เทศบาลตำบลบ่อพลอย จังหวัดตราด และเทศบาลตำบลช้างข้าม จังหวัดจันทบุรี
+
+เนื้อหาครอบคลุมทั้งกรอบแนวคิดชัยพฤกษ์โมเดล 8 รูปแบบ, การใช้เครื่องมือวิศวกรสังคม 4 ประการบนแพลตฟอร์มดิจิทัล, แผนการทดลองภาคสนาม RCBD 16 สัปดาห์ (T1--T4, 48 ตัวอย่างดิน/ใบ), การวิเคราะห์สถิติ Combined ANOVA/DMRT และ Paired $t$-test/Hake's $\langle g \rangle$, ตลอดจนการตรวจรับหลักฐาน GVH ($\ge 15\%$) และ SROI ($\ge 1.5\times$) เทียบงบประมาณไดนามิก 280,000 บาท เพื่อสร้างผลลัพธ์เชิงประจักษ์ที่ตรวจสอบย้อนหลังได้และส่งมอบสู่ชุมชนอย่างยั่งยืน
+
+\vspace{1em}
+\noindent\hfill คณะทำงาน LEQs $\times$ RBRU Bio-NPlus\\
+\noindent\hfill คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+% 4. Main Matter (5 Chapters)
+\mainmatter
+\input{chapters/ch01}
+\input{chapters/ch02}
+\input{chapters/ch03}
+\input{chapters/ch04}
+\input{chapters/ch05}
+
+% 5. Back Matter
+\backmatter
+\input{glossary}
+\input{references}
+\printindex
+
+\end{document}

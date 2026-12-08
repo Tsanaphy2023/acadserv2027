@@ -1,0 +1,93 @@
+\chapter{การบริหารจัดการระบบหลังบ้าน (Admin CMS), งบประมาณไดนามิก 280,000 บาท และทีม LEQs}
+\index{Admin CMS}\index{Dynamic Budget}\index{LEQs Team}\index{CRUD}
+
+\begin{keyconcept}[เป้าหมายการเรียนรู้และกรอบชัยพฤกษ์โมเดลประจำบทที่ 2]
+บทนี้อธิบายขั้นตอนการบริหารจัดการข้อมูลหลักทั้งหมดแบบไดนามิกผ่าน \textbf{Admin Back-Office CMS} (\texttt{public/admin.html}) ภายใต้แนวคิด \chaiyapruekbadge{PPP+P}{ฝึกบริหารจัดการระบบหลังบ้าน} โดยไม่ฝังค่าคงที่ (No Hardcoding) ทั้งการตั้งค่าโครงการ, การจัดการชุมชนและกลุ่มเป้าหมายแบบไม่นับซ้ำ, การบริหารงบประมาณฐาน 280,000 บาทแบบเรียลไทม์ และการจัดการทำเนียบคณะทำงานทีม LEQs 6 ท่าน
+\end{keyconcept}
+
+\section{บัญชีผู้ใช้และการควบคุมสิทธิ์ตามบทบาท (RBAC 6 Roles)}
+\index{RBAC}\index{PIN 6 หลัก}
+ระบบใช้การยืนยันตัวตนด้วย \textbf{เบอร์โทรศัพท์หรือชื่อผู้ใช้ ร่วมกับรหัส PIN 6 หลัก} เข้ารหัสด้วย Bcrypt และออก Token แบบ HMAC-SHA256 ผ่าน Endpoint \texttt{POST /api/v1/auth/pin-login} โดยแบ่งสิทธิ์ผู้ใช้หลักที่ตั้งต้นไว้ 5 บัญชีสาธิต (จากทั้งหมด 6 บทบาทในระบบ) ดังตารางที่ \ref{tab:m3-rbac}
+
+\begin{table}[htbp]
+\centering
+\caption{บัญชีสาธิตและขอบเขตสิทธิ์การใช้งานตามบทบาทในระบบ AcadServ2027}
+\label{tab:m3-rbac}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{} l l c X @{}}
+\toprule
+\textbf{บทบาท (Role)} & \textbf{ชื่อผู้ใช้ / เบอร์โทร} & \textbf{PIN 6 หลัก} & \textbf{สิทธิ์การเข้าถึงหลัก} \\
+\midrule
+\texttt{pi\_admin} (PI) & \texttt{jirapat} / \texttt{0837861113} & \texttt{257001} & สิทธิ์เต็มทุกโมดูล, Admin CMS CRUD, QC Bio-NPlus, ANOVA/DMRT, GVH/SROI \\
+\texttt{pi\_admin} (Co-PI) & \texttt{chewa} / \texttt{0937422654} & \texttt{257002} & สิทธิ์เต็มทุกโมดูล, Admin CMS CRUD, AI Engine, Analytics \& 10 CSV Exports \\
+\texttt{social\_engineer} & \texttt{se01} / \texttt{0800000001} & \texttt{257011} & เครื่องมือวิศวกรสังคม 4 ชนิด, Field Check-in, Dynamic Survey, บันทึก RCBD/Training \\
+\texttt{farmer} & \texttt{farmer01} / \texttt{0811111111} & \texttt{123456} & Farmer PWA, คำนวณสูตรปุ๋ย AI ลด N $\ge 25\%$, สมุดปุ๋ย/ใบเสร็จ $\le 350$ KB \\
+\texttt{executive\_mou} & \texttt{mou\_exec} / \texttt{0899999999} & \texttt{257099} & ดู Executive Impact Dashboard แบบอ่านอย่างเดียว (PDPA Masked, บล็อก Write 403) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{การบริหารงบประมาณแบบไดนามิก 280,000 บาท (Dynamic Budget CRUD)}
+\index{งบประมาณ 280,000 บาท}\index{SROI Denominator}
+รายการงบประมาณทั้งหมด 19 รายการถูกจัดเก็บในตาราง \texttt{as27\_budget\_tracking} โดยใช้ราคาต่อหน่วยเป็นจำนวนเต็มทั้งหมด ผู้ดูแลระบบ (\texttt{pi\_admin}) สามารถเพิ่ม แก้ไขสถานะการเบิกจ่าย หรือปิดใช้งานรายการผ่านแท็บ \textbf{งบประมาณ 280,000 บ.} (\texttt{/api/v1/admin/budget}) ได้ทันที ซึ่งยอดรวมงบประมาณที่เปิดใช้งาน (\texttt{is\_active = 1 AND deleted\_at IS NULL}) จะถูกส่งไปเป็นตัวหารของสมการ SROI แบบเรียลไทม์โดยอัตโนมัติ
+
+\begin{table}[htbp]
+\centering
+\caption{เมทริกซ์งบประมาณฐานฉบับปรับปรุง 280,000 บาท แยกรายกิจกรรมและรายไตรมาส}
+\label{tab:m3-budget-280k}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{} X r r r r r @{}}
+\toprule
+\textbf{กิจกรรมหลัก (Activity)} & \textbf{Q1} & \textbf{Q2} & \textbf{Q3} & \textbf{Q4} & \textbf{รวม (บาท)} \\
+\midrule
+กิจกรรมที่ 1 ระบบ AI แนะนำปุ๋ยเฉพาะแปลง (พัฒนา 15k + ชุดดิน 25k) & 40,000 & -- & -- & -- & 40,000 \\
+กิจกรรมที่ 2 ผลิต Bio-NPlus 300 ชุด + QC 20 ตัวอย่าง & 25,000 & 55,000 & -- & -- & 80,000 \\
+กิจกรรมที่ 3 แปลงทดลอง RCBD 16 สัปดาห์ (RA 36k + 48 ตัวอย่าง 19.2k + เดินทาง/วัสดุ) & -- & 35,000 & 35,000 & -- & 70,000 \\
+กิจกรรมที่ 4 อบรมเกษตรกร 60 ราย (2 รุ่น + 60 ชุด + 100 คู่มือ) & -- & -- & 62,000 & -- & 62,000 \\
+กิจกรรมที่ 5 ประเมินผล GVH/SROI และรายงานฉบับสมบูรณ์ & -- & -- & -- & 28,000 & 28,000 \\
+\midrule
+\textbf{รวมทั้งสิ้น (ปิดเบิกจ่ายภายใน 6 สิงหาคม 2570)} & \textbf{65,000} & \textbf{90,000} & \textbf{97,000} & \textbf{28,000} & \textbf{280,000} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{worked}[ตัวอย่างการคำนวณผลกระทบของการแก้ไขงบประมาณใน Admin CMS ต่อค่า SROI]
+สมมติมูลค่าปัจจุบันสุทธิของผลประโยชน์ทางสังคมรวม (Conservative NPV) จากตาราง \texttt{as27\_sroi\_records} เท่ากับ $512{,}608.70$ บาท
+\begin{enumerate}
+    \item \textbf{ที่งบประมาณฐาน 280,000 บาท:}
+    \[
+        \text{SROI}_{280\text{k}} = \frac{512{,}608.70}{280{,}000.00} = 1.831\times \quad (\ge 1.50\times \text{ ผ่านเกณฑ์ KPI})
+    \]
+    \item \textbf{เมื่อผู้ดูแลระบบทดลองเพิ่มรายการงบประมาณชั่วคราว $+70{,}000$ บาท (รวม $350{,}000$ บาท):} ระบบคำนวณสดทันทีได้ $\text{SROI}_{350\text{k}} = 512{,}608.70 / 350{,}000.00 = 1.465\times$ และเมื่อสั่ง Soft-Delete รายการทดสอบออก ยอดงบจะคืนสู่ $280{,}000$ บาทและค่า SROI คืนสู่ $1.831\times$ ทันที
+\end{enumerate}
+\end{worked}
+
+\section{การจัดการคณะทำงานสหวิทยาการทีม LEQs 6 ท่าน (LEQs Team Manager)}
+\index{ผศ.ดร.จิรภัทร จันทมาลี}\index{ผศ.ดร.ชีวะ ทัศนา}\index{รศ.ดร.นันทพร มูลรังษี}
+ผู้ดูแลระบบสามารถเพิ่ม แก้ไข จัดลำดับการแสดงผล (\texttt{display\_order}) หรือกดปุ่ม \textbf{ซิงก์ข้อมูลทีม LEQs (1-Click JSON Sync)} ผ่าน Endpoint \texttt{POST /api/v1/admin/team/import-leqs} เพื่อดึงข้อมูลตั้งต้นทั้ง 6 ท่านจาก \texttt{LOQs-xAI2027/data/team\_profiles.json} เข้าสู่ตาราง \texttt{as27\_team\_profiles} โดยแสดงผลบนหน้าแรกในรูปแบบกริด 2 แถว $\times$ 3 คอลัมน์ พร้อมโมดอลรายละเอียดงานวิจัยของแต่ละท่าน ดังตารางที่ \ref{tab:m3-leqs-team}
+
+\begin{table}[htbp]
+\centering
+\caption{ทำเนียบคณะทำงานสหวิทยาการทีม LEQs 6 ท่านในระบบ AcadServ2027}
+\label{tab:m3-leqs-team}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{} c l l X @{}}
+\toprule
+\textbf{ลำดับ} & \textbf{ชื่อ--สกุล (\texttt{slug})} & \textbf{LEQs Sphere} & \textbf{ความรับผิดชอบหลักในระบบ AcadServ2027} \\
+\midrule
+1 & ผศ.ดร.จิรภัทร จันทมาลี (\texttt{jirapat}) & PEDOSPHERE & หัวหน้าโครงการ (PI): ปฐพีวิทยา, ผลิต/QC Bio-NPlus และแปลง RCBD \\
+2 & ผศ.ดร.ชีวะ ทัศนา (\texttt{chewa}) & EDGE xAIoT & ผู้ร่วมรับผิดชอบ: AI แนะนำปุ๋ย, Admin CMS, ANOVA/DMRT, GVH/SROI \\
+3 & รศ.ดร.นันทพร มูลรังษี (\texttt{nantaporn}) & HYDROSPHERE & หัวหน้าทีม LEQs $\times$ xAI: เคมีวิเคราะห์ดิน--ใบ 48 ตัวอย่าง, สอบเทียบเซนเซอร์ \\
+4 & ผศ.ดร.ณมนรัก คำฉัตร (\texttt{namonrak}) & BIOSPHERE & ชีวมณฑลทุเรียน: ระยะพัฒนาการ \texttt{S1--S6}, การแตกใบอ่อน, อาการขาดธาตุ \\
+5 & ผศ.อรรถกร คำฉัตร (\texttt{atthakorn}) & CLIMATE \& CARBON & สิ่งแวดล้อม SDG 13/15, การลดก๊าซ $\text{N}_2\text{O}$ และแนวทาง LESS/T-VER \\
+6 & รศ.ดร.นิภัทร เปี่ยมอรุณ (\texttt{niphat}) & ATMOSPHERE & คาร์บอนฟุตพริ้นท์จากการลดปุ๋ยเคมี N และสภาพอากาศจุลภาค/VPD \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{คำถามทบทวนและประเมินสมรรถนะประจำบทที่ 2 (Bloom's 3-Tier)}
+\begin{enumerate}
+    \item \textbf{(ความเข้าใจ --- Understand)} อธิบายความแตกต่างของสิทธิ์การใช้งานระหว่างบทบาท \texttt{pi\_admin} และ \texttt{executive\_mou} เมื่อเข้าถึงระบบหลังบ้านและหน้าประเมินผลกระทบ
+    \item \textbf{(การประยุกต์ --- Apply)} หากโครงการต้องการเพิ่มชุมชนเป้าหมายแห่งที่ 3 ในปีงบประมาณถัดไป ผู้ดูแลระบบต้องดำเนินการในแท็บใดของ Admin CMS บ้างโดยไม่ต้องแก้ไขซอร์สโค้ด
+    \item \textbf{(การวิเคราะห์ --- Analyze)} เหตุใดระบบจึงออกแบบให้ตาราง \texttt{as27\_target\_groups} มีคอลัมน์ \texttt{dedup\_parent\_group\_id} สำหรับสมาชิกกลุ่มวิสาหกิจชุมชน 15 ครัวเรือนในตำบลบ่อพลอย
+\end{enumerate}

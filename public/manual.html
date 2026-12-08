@@ -22,6 +22,57 @@
       padding: 0.85rem;
       text-align: center;
     }
+    .manual-pdf-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.15rem;
+      margin-top: 0.9rem;
+    }
+    @media (max-width: 860px) {
+      .manual-pdf-grid { grid-template-columns: 1fr; }
+    }
+    .manual-book-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .manual-book-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--card-hover-shadow);
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+    .manual-book-cover {
+      width: 100%;
+      aspect-ratio: 176 / 250;
+      object-fit: cover;
+      display: block;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+    }
+    .manual-book-body {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 0.45rem;
+    }
+    .manual-book-body h3 {
+      font-size: 1rem;
+      margin: 0;
+      line-height: 1.38;
+    }
+    .manual-book-actions {
+      margin-top: auto;
+      padding-top: 0.65rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
     @media print {
       .navbar, .no-print, footer { display: none !important; }
       body { background: #fff !important; font-size: 13pt; }
@@ -60,6 +111,70 @@
         <button type="button" class="btn btn-emerald" onclick="window.print()">พิมพ์ / บันทึกเป็น PDF (A4)</button>
         <a href="farmer.html" class="btn btn-outline">เปิดแอปคำนวณปุ๋ย AI</a>
         <a href="bionplus.html" class="btn btn-outline">ตรวจรุ่นผลิต Bio-NPlus</a>
+      </div>
+    </section>
+
+    <!-- 3-Column Academic B5 PDF Manual Suite Showcase -->
+    <section class="card no-print" id="pdf-manual-suite">
+      <div class="card-header">
+        <div>
+          <h2>ชุดคู่มือวิชาการและปฏิบัติการฉบับสมบูรณ์ (Academic B5 PDF ดาวน์โหลดฟรี 3 เล่ม)</h2>
+          <p class="muted" style="margin:0;">จัดเรียงมาตรฐาน Academic B5 (176 × 250 มม.) ด้วย XeLaTeX + กรอบชัยพฤกษ์โมเดล • พร้อมหน้าปก 3D เฉพาะเล่ม, CIP/ISBN และดัชนีสองภาษา (รวม 86 หน้า)</p>
+        </div>
+        <span class="badge badge-green">RBRU Chaiyapruek Model</span>
+      </div>
+
+      <div class="manual-pdf-grid">
+        <!-- Manual 1 -->
+        <article class="manual-book-card">
+          <img class="manual-book-cover" src="assets/images/covers/cover_m1.png" alt="ปกคู่มือเล่มที่ 1 RBRU Bio-NPlus และ AI จัดการธาตุอาหารสวนทุเรียน">
+          <div class="manual-book-body">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+              <span class="badge badge-green">เล่มที่ 1 • 5B / PPP+P / KDA</span>
+              <span class="muted" style="font-size:0.82rem;">34 หน้า • 893 KB</span>
+            </div>
+            <h3>คู่มือปฏิบัติการการผลิตหัวเชื้อปุ๋ยชีวภาพ RBRU Bio-NPlus และการใช้ระบบ AI จัดการธาตุอาหารสวนทุเรียนเฉพาะแปลง</h3>
+            <div class="muted" style="font-size:0.83rem;">RBRU Bio-NPlus &amp; AI Site-Specific Durian Nutrient Management Manual</div>
+            <div class="manual-book-actions">
+              <a href="downloads/AcadServ2027_Manual_01_Farmer_BioNPlus.pdf" target="_blank" rel="noopener" class="btn btn-emerald btn-sm">เปิดอ่าน PDF</a>
+              <a href="downloads/AcadServ2027_Manual_01_Farmer_BioNPlus.pdf" download class="btn btn-outline btn-sm">ดาวน์โหลด PDF</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Manual 2 -->
+        <article class="manual-book-card">
+          <img class="manual-book-cover" src="assets/images/covers/cover_m2.png" alt="ปกคู่มือเล่มที่ 2 วิศวกรสังคมและการทดลองภาคสนาม RCBD สวนทุเรียน">
+          <div class="manual-book-body">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+              <span class="badge badge-amber">เล่มที่ 2 • ชัยพฤกษ์ 8 รูปแบบ</span>
+              <span class="muted" style="font-size:0.82rem;">26 หน้า • 819 KB</span>
+            </div>
+            <h3>คู่มือปฏิบัติการวิศวกรสังคมและการทดลองภาคสนาม RCBD สวนทุเรียนตามกรอบชัยพฤกษ์โมเดล</h3>
+            <div class="muted" style="font-size:0.83rem;">Social Engineer Field Operations &amp; RCBD Durian Trial Manual</div>
+            <div class="manual-book-actions">
+              <a href="downloads/AcadServ2027_Manual_02_SocialEngineer_RCBD.pdf" target="_blank" rel="noopener" class="btn btn-emerald btn-sm">เปิดอ่าน PDF</a>
+              <a href="downloads/AcadServ2027_Manual_02_SocialEngineer_RCBD.pdf" download class="btn btn-outline btn-sm">ดาวน์โหลด PDF</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Manual 3 -->
+        <article class="manual-book-card">
+          <img class="manual-book-cover" src="assets/images/covers/cover_m3.png" alt="ปกคู่มือเล่มที่ 3 ระบบบริการวิชาการดิจิทัล AcadServ2027 และ Admin CMS">
+          <div class="manual-book-body">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+              <span class="badge badge-blue">เล่มที่ 3 • Admin CMS &amp; SROI</span>
+              <span class="muted" style="font-size:0.82rem;">26 หน้า • 690 KB</span>
+            </div>
+            <h3>คู่มือการใช้งานระบบบริการวิชาการดิจิทัล AcadServ2027 (Admin CMS, AI Engine และชุดประเมินผล GVH/SROI)</h3>
+            <div class="muted" style="font-size:0.83rem;">AcadServ2027 Digital Academic Service Platform &amp; Admin CMS Operations Manual</div>
+            <div class="manual-book-actions">
+              <a href="downloads/AcadServ2027_Manual_03_AdminCMS_Ops.pdf" target="_blank" rel="noopener" class="btn btn-emerald btn-sm">เปิดอ่าน PDF</a>
+              <a href="downloads/AcadServ2027_Manual_03_AdminCMS_Ops.pdf" download class="btn btn-outline btn-sm">ดาวน์โหลด PDF</a>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 

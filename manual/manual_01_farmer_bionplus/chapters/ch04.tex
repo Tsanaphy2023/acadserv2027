@@ -1,0 +1,94 @@
+\chapter{แผนการจัดการธาตุอาหารทุเรียน 6 ระยะพัฒนาการและการประยุกต์ใช้ภาคสนาม}
+
+\noindent\chaiyapruekbadge{KDA Model}{Know -- Drills -- Action}
+\chaiyapruekbadge{LEQs Sphere}{BIOSPHERE \& PEDOSPHERE}
+
+\vspace{6pt}
+\begin{keyconcept}[ผลการเรียนรู้ที่คาดหวังของบทที่ 4]
+\begin{enumerate}
+  \item จำแนกระยะพัฒนาการของต้นทุเรียนทั้ง 6 ระยะ (\texttt{S1\_RECOVERY} ถึง \texttt{S6\_MATURITY}) และเลือกอัตราส่วนธาตุอาหาร $\text{N}:\text{P}_2\text{O}_5:\text{K}_2\text{O}$ ได้อย่างถูกต้องตามหลักสรีรวิทยาพืช
+  \item ปฏิบัติการราดโคนต้นด้วยปุ๋ยชีวภาพ \textbf{RBRU Bio-NPlus} ร่วมกับปุ๋ยเคมีอัตรา $-25\%$ โดยไม่เกิดผลกระทบจากสารเคมีกำจัดเชื้อราหรือสภาพแดดจัด
+  \item ประเมินการแตกใบอ่อน (\texttt{leaf\_flush\_score} ระดับ 0--5) และตรวจเฝ้าระวังอาการขาดไนโตรเจนด้วยค่า SPAD และสีใบอย่างเป็นระบบทุก 4 สัปดาห์
+\end{enumerate}
+\end{keyconcept}
+
+\section{เมทริกซ์ความต้องการธาตุอาหารทุเรียน 6 ระยะพัฒนาการ (S1--S6)}
+ต้นทุเรียนมีความต้องการสัดส่วนไนโตรเจน ฟอสฟอรัส และโพแทสเซียมแตกต่างกันอย่างชัดเจนในแต่ละระยะพัฒนาการ (กำกับหลักสรีรวิทยาโดย ผศ.ดร.ณมนรัก คำฉัตร ทีม LEQs BIOSPHERE) การใส่ปุ๋ยที่ตรงระยะร่วมกับ RBRU Bio-NPlus จะช่วยให้ต้นแตกใบอ่อนสมบูรณ์ สะสมอาหารได้เต็มที่ และลดการสูญเสียปุ๋ยเคมี ดังแสดงในตารางที่~\ref{tab:ch4-phenology} และวงจรพัฒนาการในภาพที่~\ref{fig:ch4-phenology-cycle}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{เมทริกซ์ความต้องการธาตุอาหารพื้นฐาน ($D_{0, s, X}$ ที่ $k_{\text{age}} = 1.00$) และแผนลดปุ๋ย $-25\%$ ทั้ง 6 ระยะ}
+\label{tab:ch4-phenology}
+\begin{tabularx}{\textwidth}{lXcccc}
+\toprule
+\textbf{รหัสระยะ} & \textbf{ระยะพัฒนาการของทุเรียน} & \textbf{$D_{0,N}$} & \textbf{$D_{0,P}$} & \textbf{$D_{0,K}$} & \textbf{สูตรหลัก} \\
+\midrule
+\texttt{S1\_RECOVERY}\index{S1\_RECOVERY} & ฟื้นฟูต้นหลังเก็บเกี่ยว (ใบอ่อนชุดที่ 1) & 450 & 150 & 150 & 15-15-15 + 46-0-0 \\
+\texttt{S2\_LEAF\_FLUSH}\index{S2\_LEAF\_FLUSH} & สะสมอาหารสร้างใบอ่อนชุดที่ 2--3 & 360 & 180 & 180 & 15-15-15 / 16-16-16 \\
+\texttt{S3\_PRE\_FLOWER}\index{S3\_PRE\_FLOWER} & สะสมอาหารเตรียมออกดอก (ชะลอ N) & 120 & 360 & 360 & 8-24-24 \\
+\texttt{S4\_FLOWER\_SET}\index{S4\_FLOWER\_SET} & ดอกบานถึงติดผลอ่อน (หางแย้--ไข่ไก่) & 150 & 150 & 150 & 15-15-15 (แบ่งใส่) \\
+\texttt{S5\_FRUIT\_DEV}\index{S5\_FRUIT\_DEV} & ขยายขนาดผลและพัฒนาเนื้อ & 240 & 240 & 480 & 12-12-17 / 0-0-50 \\
+\texttt{S6\_MATURITY}\index{S6\_MATURITY} & ก่อนเก็บเกี่ยว (เพิ่มความหวาน--เนื้อ) & 60 & 60 & 300 & 0-0-50 (งด/ลด N) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  scale=0.86, transform shape,
+  st/.style={rectangle, rounded corners=4pt, draw=chaiyapruekTeal, fill=chaiyapruekTeal!7!white, line width=0.95pt, minimum width=3.5cm, minimum height=1.0cm, align=center, font=\scriptsize},
+  arr/.style={-{Stealth[length=5pt]}, line width=1pt, chaiyapruekNavy}
+]
+  \node[st] (s1) at (0, 2.2) {\textbf{S1\_RECOVERY}\\ฟื้นฟูต้นหลังเก็บเกี่ยว (3:1:1)};
+  \node[st] (s2) at (4.8, 1.1) {\textbf{S2\_LEAF\_FLUSH}\\สร้างใบอ่อนชุด 2--3 (2:1:1)};
+  \node[st] (s3) at (4.8, -1.1) {\textbf{S3\_PRE\_FLOWER}\\สะสมอาหารออกดอก (1:3:3)};
+  \node[st] (s4) at (0, -2.2) {\textbf{S4\_FLOWER\_SET}\\ดอกบาน--ติดผลอ่อน (1:1:1)};
+  \node[st] (s5) at (-4.8, -1.1) {\textbf{S5\_FRUIT\_DEV}\\ขยายขนาดผล (1:1:2)};
+  \node[st] (s6) at (-4.8, 1.1) {\textbf{S6\_MATURITY}\\ก่อนเก็บเกี่ยว (เพิ่มหวาน)};
+
+  \node[circle, draw=chaiyapruekGold, fill=chaiyapruekAmberBg, line width=1.2pt, align=center, font=\scriptsize\bfseries, inner sep=6pt] (ctr) at (0, 0) {RBRU Bio-NPlus\\ลด N เคมี $-25\%$\\100 มล./น้ำ 20 ล./ต้น};
+
+  \draw[arr] (s1.east) to[bend left=14] (s2.north);
+  \draw[arr] (s2.south) -- (s3.north);
+  \draw[arr] (s3.south) to[bend left=14] (s4.east);
+  \draw[arr] (s4.west) to[bend left=14] (s5.south);
+  \draw[arr] (s5.north) -- (s6.south);
+  \draw[arr] (s6.north) to[bend left=14] (s1.west);
+\end{tikzpicture}
+\caption{วงจรการจัดการธาตุอาหารทุเรียนทั้ง 6 ระยะพัฒนาการร่วมกับปุ๋ยชีวภาพ RBRU Bio-NPlus}
+\label{fig:ch4-phenology-cycle}
+\end{figure}
+
+\section{แนวปฏิบัติภาคสนามในการราดโคนต้น RBRU Bio-NPlus}
+เพื่อให้แบคทีเรียสายพันธุ์ท้องถิ่น PND2-3 และ SND3-3 ตั้งตัวและเพิ่มจำนวนในเขตรากทุเรียนได้อย่างมีประสิทธิภาพ เกษตรกรต้องปฏิบัติตามข้อกำหนดภาคสนาม 5 ประการ ดังนี้
+\begin{enumerate}
+  \item \textbf{อัตราการเจือจางมาตรฐาน} ผสมปุ๋ยชีวภาพ RBRU Bio-NPlus ที่ผ่านเกณฑ์ QC อัตรา \textbf{100 มิลลิลิตร ต่อน้ำสะอาด 20 ลิตร ต่อต้น} ราดให้ทั่วบริเวณชายทรงพุ่ม
+  \item \textbf{ความชื้นและช่วงเวลา} รดน้ำให้ดินบริเวณชายทรงพุ่มมีความชื้นพอเหมาะก่อนราด และเลือกปฏิบัติงานในช่วงเช้าตรู่ (06:00--09:00 น.) หรือช่วงเย็น (16:00--18:00 น.) เพื่อหลีกเลี่ยงรังสีอัลตราไวโอเลตและอุณหภูมิดินสูง
+  \item \textbf{การเว้นระยะจากปูนและสารเคมี} ห้ามผสม Bio-NPlus ร่วมกับสารเคมีกำจัดเชื้อรา สารกำจัดแบคทีเรีย หรือปูนโดโลไมต์ในถังเดียวกัน ให้เว้นระยะห่างอย่างน้อย \textbf{7 วัน}
+  \item \textbf{ความถี่ในการใช้} ราดซ้ำทุก 4 สัปดาห์ตลอดช่วงฟื้นฟูต้นและสร้างใบอ่อน หรือสอดคล้องกับรอบการใส่ปุ๋ยเคมีที่ลดอัตราลง $25\%$
+  \item \textbf{การรักษาแหล่งคาร์บอนในดิน} คลุมโคนต้นด้วยเศษใบไม้แห้งหรือเสริมปุ๋ยหมักตามคำแนะนำของระบบ AI เพื่อรักษาค่า $\text{OM} \ge 2.0\%$
+\end{enumerate}
+
+\section{การติดตามการแตกใบอ่อนและเฝ้าระวังอาการขาดไนโตรเจน}
+ในระหว่างการทดลองและประยุกต์ใช้จริง 16 สัปดาห์ (W0, W4, W8, W12, W16) เกษตรกรและทีมวิศวกรสังคมร่วมกันประเมินสุขภาพต้นทุเรียนด้วยตัวชี้วัดภาคสนาม 2 รายการ ได้แก่
+\begin{itemize}
+  \item \textbf{ดัชนีการแตกใบอ่อน (\texttt{leaf\_flush\_score})} ประเมินรอบทรงพุ่ม 4 ทิศ ให้คะแนนระดับ $0 - 5$ ($0 =$ ไม่แตกใบอ่อน, $3 =$ แตกใบอ่อนปานกลาง $50-60\%$ ทรงพุ่ม, $5 =$ แตกใบอ่อนสมบูรณ์สม่ำเสมอเต็มทรงพุ่ม)
+  \item \textbf{การเฝ้าระวังภาวะขาดไนโตรเจน (\texttt{spad\_value} และ \texttt{n\_deficiency\_symptom})} ตรวจวัดความเขียวของใบแก่ชุดล่าสุดด้วยเครื่องวัดคลอโรฟิลล์ SPAD\index{SPAD}\index{อาการขาดไนโตรเจน} (ค่าปกติ $35 - 65$) ควบคู่กับการตรวจอาการใบเหลืองซีด หากพบ $\text{SPAD} < 35$ หรือค่าไนโตรเจนในใบ $\text{Leaf N} < 2.0\%$ ให้บันทึกแจ้งระบบทันทีเพื่อปรับลดสัดส่วนการลดปุ๋ยตาม Guardrail ด่านที่ 1
+\end{itemize}
+
+\begin{kdabox}[ปฏิบัติการเชิงรุก KDA Model ตรวจประเมินระยะพัฒนาการและใบอ่อนในสวน]
+\begin{itemize}
+  \item \textbf{Know} ทบทวนลักษณะใบอ่อนและเกณฑ์ให้คะแนน \texttt{leaf\_flush\_score} ระดับ 0--5 รวมถึงความแตกต่างระหว่างอาการใบเหลืองจากขาดไนโตรเจนกับอาการขาดธาตุรอง
+  \item \textbf{Drills} ฝึกให้คะแนนการแตกใบอ่อนและอ่านค่า SPAD บนต้นทุเรียนตัวอย่าง 4 ต้นร่วมกับทีม LEQs BIOSPHERE
+  \item \textbf{Action} บันทึกผลประเมินทุก 4 สัปดาห์ลงในเว็บแอป AcadServ2027 พร้อมภาพถ่ายยืนยันความสมบูรณ์ของทรงพุ่ม
+\end{itemize}
+\end{kdabox}
+
+\section{คำถามทบทวนความเข้าใจตามลำดับขั้นการคิด (Bloom's Taxonomy)}
+\begin{enumerate}
+  \item \textbf{[ระดับความเข้าใจ -- Understand]} เพราะเหตุใดในระยะสะสมอาหารเตรียมออกดอก (\texttt{S3\_PRE\_FLOWER}) จึงต้องลดสัดส่วนไนโตรเจนและเพิ่มฟอสฟอรัสกับโพแทสเซียมเป็น $1:3:3$
+  \item \textbf{[ระดับการประยุกต์ใช้ -- Apply]} เกษตรกรเพิ่งพ่นสารกำจัดเชื้อราและหว่านปูนโดโลไมต์ในสวนทุเรียนวันนี้ จะสามารถราดปุ๋ยชีวภาพ RBRU Bio-NPlus ได้เร็วที่สุดเมื่อใด และควรราดในช่วงเวลาใดของวัน
+  \item \textbf{[ระดับการวิเคราะห์และประเมินค่า -- Analyze/Evaluate]} หากต้นทุเรียนในแปลงลดปุ๋ยเคมี $-25\%$ ร่วมกับ Bio-NPlus มีคะแนน \texttt{leaf\_flush\_score = 4.5}, $\text{SPAD} = 46$ และ $\text{Leaf N} = 2.25\%$ จงประเมินว่าต้นทุเรียนเกิดภาวะขาดไนโตรเจนหรือไม่ พร้อมให้เหตุผลทางสรีรวิทยา
+\end{enumerate}

@@ -1,0 +1,60 @@
+\documentclass[11pt,openany]{book}
+\usepackage{../styles/rbru_acadserv_b5}
+
+\begin{document}
+
+% ===== 1. ปกคู่ผู้เขียนร่วม 3D Pixar/Ghibli (jct-cover) =====
+\makecoverjct[../figures/cover_m3_admin_cms.jpg]%
+  {ชุดคู่มือปฏิบัติการบริการวิชาการ มรภ.รำไพพรรณี ประจำปีงบประมาณ พ.ศ. 2570 $\cdot$ เล่มที่ 3}%
+  {คู่มือการใช้งานระบบบริการวิชาการดิจิทัล AcadServ2027}%
+  {ACADS2027 DIGITAL PLATFORM \& ADMIN CMS OPERATIONS MANUAL}%
+  {Admin Back-Office CMS, เอนจิน AI, ระบบความปลอดภัย PDPA และศูนย์ประเมินผล GVH/SROI}%
+  {สำหรับผู้ดูแลระบบ คณะทำงาน LEQs 6 ท่าน และภาคีเครือข่าย MOU (ทต.บ่อพลอย \& ทต.ช้างข้าม)}
+
+% ===== 2. หน้าข้อมูลทางบรรณานุกรม (CIP / ISBN) =====
+\frontmatter
+\makecippage%
+  {คู่มือการใช้งานระบบบริการวิชาการดิจิทัล AcadServ2027 (Admin CMS, AI Engine และชุดประเมินผล GVH/SROI)}%
+  {AcadServ2027 Digital Academic Service Platform \& Admin CMS Operations Manual}%
+  {978-616-xxx-xxx-3 (ฉบับอิเล็กทรอนิกส์)}%
+  {ผศ.ดร.ชีวะ ทัศนา และ ผศ.ดร.จิรภัทร จันทมาลี (ร่วมกับคณะทำงาน LEQs 6 ท่าน)}%
+  {RBRU-ACADS2027-M03}
+
+% ===== 3. คำนำ =====
+\chapter*{คำนำ}
+\addcontentsline{toc}{chapter}{คำนำ}
+\markboth{คำนำ}{คำนำ}
+
+คู่มือฉบับนี้เป็นเล่มที่ 3 ในชุดคู่มือปฏิบัติการของโครงการส่งเสริมการลดการใช้ปุ๋ยเคมีในสวนทุเรียนด้วยปุ๋ยชีวภาพจากแบคทีเรียตรึงไนโตรเจนอิสระสายพันธุ์ท้องถิ่น (\textbf{RBRU Bio-NPlus}) ร่วมกับระบบแนะนำการจัดการธาตุอาหารเฉพาะแปลงด้วยปัญญาประดิษฐ์ ประจำปีงบประมาณ พ.ศ. 2570 ของมหาวิทยาลัยราชภัฏรำไพพรรณี (งบประมาณฐานไดนามิก 280,000 บาท ระยะเวลาดำเนินงาน 25 พฤศจิกายน 2569 ถึง 6 สิงหาคม 2570)
+
+เนื้อหาในเล่มออกแบบขึ้นภายใต้กรอบการจัดการเรียนรู้เชิงรุก \textbf{ชัยพฤกษ์โมเดล (RBRU Chaiyapruek Model)} เพื่อให้ผู้ดูแลระบบ คณะทำงานสหวิทยาการทีม LEQs ทั้ง 6 ท่าน นักศึกษาวิศวกรสังคม 12 คน และผู้แทนภาคี MOU จากเทศบาลตำบลบ่อพลอย จ.ตราด และเทศบาลตำบลช้างข้าม จ.จันทบุรี สามารถบริหารจัดการระบบหลังบ้าน (Admin CMS), ดูแลความมั่นคงปลอดภัยและ PDPA บนเครื่องแม่ข่าย \texttt{https://aidar.rbru.ac.th/acadserv2027/}, ตรวจสอบเอนจินวิทยาศาสตร์ Pure-Python และส่งออกชุดข้อมูล 10 รายการเพื่อประกอบรายงานปิดโครงการได้อย่างครบถ้วนและโปร่งใส
+
+\vspace{1.2cm}
+\begin{flushright}
+\textbf{ผศ.ดร.ชีวะ ทัศนา และ ผศ.ดร.จิรภัทร จันทมาลี}\\
+คณะทำงานสหวิทยาการทีม LEQs มหาวิทยาลัยราชภัฏรำไพพรรณี\\
+ปีงบประมาณ พ.ศ. 2570
+\end{flushright}
+
+% ===== 4. สารบัญ =====
+\tableofcontents
+\listoftables
+\listoffigures
+
+% ===== 5. เนื้อหาหลัก บทที่ 1–4 =====
+\mainmatter
+\include{chapters/ch01}
+\include{chapters/ch02}
+\include{chapters/ch03}
+\include{chapters/ch04}
+
+% ===== 6. ส่วนท้ายเล่ม (อภิธานศัพท์ บรรณานุกรม และดัชนีสองภาษา) =====
+\backmatter
+\include{glossary}
+\include{references}
+
+\clearpage
+\addcontentsline{toc}{chapter}{ดัชนีคำค้น (Index)}
+\printindex
+
+\end{document}

@@ -1,0 +1,57 @@
+\chapter{เอนจินปัญญาประดิษฐ์ สถิติ RCBD ศูนย์ประเมินผล GVH/SROI และการส่งออก 10 ชุดข้อมูล}
+\index{Python Scientific Engine}\index{GVH}\index{SROI}\index{CSV Export}\index{IPCC Tier 1}
+
+\begin{keyconcept}[เป้าหมายการเรียนรู้และกรอบชัยพฤกษ์โมเดลประจำบทที่ 4]
+บทนี้สรุปการดำเนินงานและตรวจสอบความถูกต้องของเอนจินวิทยาศาสตร์ \textbf{Pure-Python} (\texttt{analytics\_py/cli.py}), ชุดทดสอบความเที่ยงตรงเชิงวิทยาศาสตร์ \textbf{Falsifiers F1--F7}, แดชบอร์ดผู้บริหาร (\texttt{public/impact.html}) และศูนย์ส่งออกชุดข้อมูลมาตรฐาน UTF-8 BOM CSV ครบทั้ง 10 รายการ ภายใต้แนวคิด \chaiyapruekbadge{PC 5P 1C}{การสังเคราะห์และส่งมอบผลงาน}
+\end{keyconcept}
+
+\section{การเชื่อมต่อเอนจินวิทยาศาสตร์ Pure-Python (\texttt{analytics\_py/cli.py})}
+\index{Hybrid Rule+ML}\index{RCBD ANOVA}\index{Falsifiers F1--F7}
+เอนจินคำนวณทางวิทยาศาสตร์ทั้งหมดเขียนด้วย Python 3 Standard Library ล้วน (Zero third-party dependencies) เพื่อให้สามารถรันบนเครื่องแม่ข่ายของมหาวิทยาลัยได้อย่างเสถียรโดยไม่ต้องติดตั้งแพ็กเกจภายนอก PHP เรียกใช้งานผ่าน \texttt{proc\_open} โดยส่งและรับข้อมูลรูปแบบ JSON ครบ 5 คำสั่งหลัก ดังตารางที่ \ref{tab:m3-py-cli}
+
+\begin{table}[htbp]
+\centering
+\caption{สรุปคำสั่งย่อยของเอนจินวิทยาศาสตร์ \texttt{analytics\_py/cli.py} และตัวทดสอบยืนยันความถูกต้อง}
+\label{tab:m3-py-cli}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{} l l X c @{}}
+\toprule
+\textbf{คำสั่งย่อย} & \textbf{โมดูล Python} & \textbf{หน้าที่การคำนวณและเกณฑ์ KPI หลัก} & \textbf{Falsifier} \\
+\midrule
+\texttt{recommend} & \texttt{nutrient\_engine.py} & คำนวณสูตรปุ๋ย AI 6 ระยะ (\texttt{S1--S6}) ลด N เคมี $\ge 25\%$, ต้นทุน $\ge 20\%$, 4 Guardrails ป้องกันขาด N/ดินกรด & F1, F2, F3 \\
+\texttt{qc} & \texttt{bionplus\_qc.py} & ตรวจเกณฑ์ F4 QC Bio-NPlus ($\ge 10^8$ CFU/mL, $\text{NH}_4^+ \ge 15$ mg/L, ไร้ปนเปื้อน, pH 5.5--7.8, 90 วัน) & F4 \\
+\texttt{anova} & \texttt{stats\_engine.py} & วิเคราะห์ Single-Site และ Combined RCBD ANOVA + DMRT ข้าม $K$ ชุมชน ($p < 0.05$, T2/T3 $>$ T1, ไร้ขาด N) & F5, F7 \\
+\texttt{prepost} & \texttt{stats\_engine.py} & วิเคราะห์ Paired $t$-test และ Hake's Normalized Gain $\langle g \rangle$ สำหรับคะแนน BCG ($\ge 85\%$) & F7 \\
+\texttt{impact} & \texttt{impact\_engine.py} & คำนวณ GVH ($\ge 15\%$), Live-Budget NPV SROI ($\ge 1.5\times$) + SHA-256 Hash และเสริม IPCC Tier 1 $\text{N}_2\text{O}$ & F6, F7 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{ศูนย์ประเมินผลกระทบสำหรับผู้บริหารและข้อจำกัดทางวิทยาศาสตร์}
+หน้าแดชบอร์ดผู้บริหาร (\texttt{public/impact.html}) แสดงผลลัพธ์สำคัญแบบเรียลไทม์จาก \texttt{GET /api/v1/impact/overview} ประกอบด้วย
+\begin{enumerate}
+    \item \textbf{ดัชนีความสุขมวลรวมหมู่บ้าน (GVH ตามแบบประเมิน ทปอ./CUPT):} จับคู่คะแนนก่อน--หลังของกลุ่มตัวอย่างไม่นับซ้ำ แสดงกราฟแท่งเปรียบเทียบรายชุมชน (บ้านบ่อพลอย จ.ตราด และบ้านช้างข้าม จ.จันทบุรี) เป้าหมายเพิ่มขึ้น $\ge 15\%$ (ข้อมูลตั้งต้นแสดงค่าเฉลี่ยเพิ่มขึ้น $+19.10\%$)
+    \item \textbf{ผลตอบแทนทางสังคมจากการลงทุน (Conservative NPV SROI):} คำนวณจากมูลค่าประหยัดปุ๋ยเคมีที่ยืนยันด้วยใบเสร็จร่วมกับมูลค่าหัวเชื้อที่วิสาหกิจชุมชนขยายได้เอง หัก Deadweight, Attribution, Displacement, Drop-off และคิดลดที่ $3.5\%$ หารด้วยยอดงบประมาณสด 280,000 บาท (ได้ $1.831\times \ge 1.50\times$) พร้อมรหัสตรวจสอบความสมบูรณ์ \textbf{SHA-256 Evidence Hash}
+    \item \textbf{ผลประโยชน์ร่วมด้านสิ่งแวดล้อมเสริม (IPCC Tier 1 $\text{N}_2\text{O}$/Carbon):} คำนวณการลดก๊าซเรือนกระจกจากการลดปุ๋ยไนโตรเจนเคมี ($9.1945\text{ kg CO}_2\text{e/kg N}$) เพื่อสนับสนุน SDG 13.3.1 โดยแยกแสดงชัดเจน \textbf{ไม่นำมารวมในตัวเศษของ SROI หลัก}
+    \item \textbf{แถบกำกับขอบเขตวิทยาศาสตร์:} ระบุชัดเจนว่าภายในกรอบเวลา 25 พฤศจิกายน 2569 ถึง 6 สิงหาคม 2570 \textbf{ไม่มี KPI ด้านผลผลิตหรือยอดขายทุเรียน} เนื่องจากทุเรียนเป็นไม้ยืนต้นที่ต้องใช้รอบการผลิตอย่างน้อย 1 ปีเต็ม
+\end{enumerate}
+
+\section{ศูนย์ส่งออกชุดข้อมูล 10 รายการ (Self-Service Export Center) และรายงานฉบับพิมพ์ A4}
+\index{UTF-8 BOM CSV}\index{Executive Final Report}
+ผู้ดูแลระบบและนักวิจัยสามารถส่งออกข้อมูลทุกระบบในรูปแบบไฟล์ CSV มาตรฐาน \textbf{UTF-8 BOM} (เปิดใน Microsoft Excel ภาษาไทยได้ทันทีโดยไม่เพี้ยน) ผ่าน Endpoint \texttt{GET /api/v1/analytics/summary?format=csv\&dataset=<name>} ครบทั้ง 10 ชุดข้อมูล ได้แก่ \texttt{budget}, \texttt{registrations}, \texttt{fertilizer\_logs}, \texttt{bionplus}, \texttt{checkins}, \texttt{form\_submissions}, \texttt{rcbd}, \texttt{training}, \texttt{gvh} (ปิดบัง PII), และ \texttt{sroi} พร้อมปุ่ม \textbf{พิมพ์ / บันทึกเป็นรายงานผู้บริหาร A4 (PDF)} สำหรับแนบรายงานปิดโครงการต่อมหาวิทยาลัยและภาคี MOU ทั้ง 2 เทศบาล
+
+\begin{pcprojectbox}[ปฏิบัติการ 5P 1C บทที่ 4 การรันชุดทดสอบ QA ก่อนปิดเบิกจ่าย 6 สิงหาคม 2570]
+ก่อนส่งมอบระบบและปิดเบิกจ่ายงบประมาณ 280,000 บาท ให้ทีมผู้ดูแลระบบรันชุดคำสั่งตรวจสอบคุณภาพครบทั้ง 3 ด่าน:
+\begin{enumerate}
+    \item \textbf{Python Scientific Falsifiers (13 Tests):} \texttt{python3 -m unittest discover -s analytics\_py/tests -v} ต้องผ่าน 13/13 (100\%)
+    \item \textbf{PHP Static Lint (18 Files):} ตรวจไวยากรณ์ไฟล์ใน \texttt{app/} และ \texttt{public/api/} ด้วย \texttt{php -l} ต้องมี 0 errors
+    \item \textbf{Frontend JS \& PWA Lint (13 Files):} ตรวจด้วย \texttt{node --check} บน \texttt{public/sw.js} และ \texttt{public/js/*.js} ต้องผ่าน 100\% และทดสอบเปิดไฟล์ CSV ทั้ง 10 ชุด
+\end{enumerate}
+\end{pcprojectbox}
+
+\section*{คำถามทบทวนและประเมินสมรรถนะประจำบทที่ 4 (Bloom's 3-Tier)}
+\begin{enumerate}
+    \item \textbf{(ความเข้าใจ --- Understand)} อธิบายความหมายของรหัส \textbf{SHA-256 Evidence Hash} ในผลลัพธ์ SROI และเหตุผลที่ต้องแยกการคำนวณ $\text{CO}_2\text{e}$ (IPCC Tier 1) ออกจากตัวเศษ SROI หลัก
+    \item \textbf{(การประยุกต์ --- Apply)} หากต้องการนำข้อมูลแปลงทดลอง RCBD ไปวิเคราะห์เพิ่มเติมในโปรแกรม R หรือ SPSS ควรเลือกส่งออกชุดข้อมูลใดและใช้ URL พารามิเตอร์ใด
+    \item \textbf{(การประเมินค่า --- Evaluate)} ประเมินความน่าเชื่อถือของระบบ AcadServ2027 เมื่อใช้ชุดทดสอบอัตโนมัติ Scientific Falsifiers F1--F7 ควบคู่กับการล็อกสิทธิ์ Read-Only ของผู้บริหารภาคี MOU
+\end{enumerate}

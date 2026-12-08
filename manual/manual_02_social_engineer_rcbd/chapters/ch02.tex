@@ -1,0 +1,67 @@
+\chapter{เครื่องมือวิศวกรสังคม 4 ประการและการเก็บข้อมูลภาคสนามดิจิทัล}
+\label{ch:social-tools}
+
+\begin{keyconcept}[เป้าหมายการเรียนรู้ประจำบทที่ 2 (CLOs)]
+\begin{enumerate}
+  \item ประยุกต์ใช้เครื่องมือวิศวกรสังคมครบทั้ง 4 ประการ (ฟ้าประทาน, นาฬิกาชีวิต, ไทม์ไลน์พัฒนาการ, แผนที่คน/ภาคี) เพื่อวิเคราะห์บริบทชุมชนชาวสวนทุเรียน
+  \item ปฏิบัติการเช็กชื่อภาคสนามด้วย GPS/QR e-Ticket และสร้างแบบสำรวจไดนามิกผ่านระบบ \texttt{AcadServ2027}
+  \item จัดการข้อมูลภาพถ่ายหลักฐานภาคสนาม ($\le 350\text{ KB}$) และคิวออฟไลน์ (Offline Sync Queue) ในพื้นที่สวนทุเรียนที่สัญญาณอินเทอร์เน็ตไม่เสถียร
+\end{enumerate}
+\end{keyconcept}
+
+\section{เครื่องมือวิศวกรสังคม 4 ประการในรูปแบบดิจิทัล}
+
+ในพอร์ทัลภาคสนามวิศวกรสังคม (\texttt{social.html})\index{เครื่องมือวิศวกรสังคม 4 ประการ} นักศึกษาเข้าสู่ระบบด้วยรหัสผู้ใช้และ \textbf{PIN 6 หลัก} (เช่น \texttt{se01} / \texttt{257011}) เพื่อบันทึกข้อมูลลงตาราง \texttt{as27\_social\_engineer\_records} ครบทั้ง 4 เครื่องมือ ดังนี้
+
+\begin{enumerate}
+  \item \textbf{ฟ้าประทาน (\texttt{fa\_prathan})}\index{ฟ้าประทาน} --- แผนผังวิเคราะห์ปัญหา-สาเหตุ-แนวทางแก้ปัญหา เช่น ต้นทุนปุ๋ยเคมีสูง ดินเสื่อมโทรมและเป็นกรดจัด ($\text{pH} < 5.5$) โดยเชื่อมโยงสู่แนวทางแก้ปัญหาด้วย \texttt{RBRU Bio-NPlus} และระบบ AI
+  \item \textbf{นาฬิกาชีวิต (\texttt{nalika\_chiwit})}\index{นาฬิกาชีวิต} --- บันทึกวิถีชีวิตเกษตรกรรอบ 24 ชั่วโมงและรอบฤดูกาลทุเรียน 12 เดือน เพื่อกำหนดเวลาจัดอบรมและช่วงเวลาฉีดพ่น/ราดปุ๋ยชีวภาพ (ช่วงเช้าหรือเย็นหลีกเลี่ยงแดดจัด)
+  \item \textbf{ไทม์ไลน์พัฒนาการ (\texttt{timeline\_phattana})}\index{ไทม์ไลน์พัฒนาการ} --- ติดตามลำดับเหตุการณ์การเปลี่ยนแปลงของชุมชน ตั้งแต่ระยะฐานข้อมูลเริ่มต้น (Baseline) $\rightarrow$ แปลงสาธิต RCBD 16 สัปดาห์ $\rightarrow$ การขยายเชื้อระดับวิสาหกิจชุมชน ($\ge 3$ รุ่น) $\rightarrow$ หลังปิดโครงการ
+  \item \textbf{แผนที่คนและภาคี (\texttt{phaenthi\_khon})}\index{แผนที่คน/ภาคี} --- ระบุความสัมพันธ์และบทบาทของเกษตรกรแกนนำ คณะกรรมการกลุ่มวิสาหกิจชุมชนผู้ปลูกทุเรียนแปลงใหญ่คุณภาพส่งออก ต.บ่อพลอย ผู้แทนเทศบาลตำบลบ่อพลอย เทศบาลตำบลช้างข้าม และคณาจารย์ LEQs
+\end{enumerate}
+
+\section{เวิร์กโฟลว์ปฏิบัติการภาคสนาม GPS/QR Check-in และ Dynamic Survey}
+
+นอกจากการบันทึก 4 เครื่องมือวิศวกรสังคมแล้ว นักศึกษายังปฏิบัติหน้าที่ภาคสนามผ่านหน้า \texttt{field-ops.html}\index{GPS/QR Check-in} เพื่อเช็กชื่อผู้เข้าร่วมด้วย QR e-Ticket และเก็บข้อมูลแบบสอบถามไดนามิก (\texttt{as27\_dynamic\_form\_templates} และ \texttt{as27\_dynamic\_form\_submissions})\index{Dynamic Survey Builder} ดังแสดงในรูปที่~\ref{fig:fieldops-flow}
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{0.96\linewidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=0.95cm,
+    box/.style={rectangle, rounded corners=4pt, draw=chaiyapruekNavy, fill=chaiyapruekNavy!5!white, line width=1pt, align=center, minimum width=2.8cm, minimum height=1.25cm, font=\scriptsize, inner sep=5pt},
+    arr/.style={-{Stealth[length=5pt]}, line width=1.1pt, chaiyapruekTeal}
+  ]
+    \node[box] (n1) {\textbf{1. ลงพื้นที่}\\เลือก \texttt{field\_events}\\เปิดโหมด PWA};
+    \node[box, right=of n1] (n2) {\textbf{2. เช็กชื่อ QR/GPS}\\สแกน QR e-Ticket\\เก็บพิกัด + \texttt{client\_uuid}};
+    \node[box, right=of n2] (n3) {\textbf{3. เก็บข้อมูล/ภาพ}\\4 เครื่องมือ / Survey\\บีบอัดภาพ $\le 350$ KB};
+    \node[box, right=of n3, draw=chaiyapruekEmerald, fill=chaiyapruekEmerald!8!white] (n4) {\textbf{4. ซิงค์ฐานข้อมูล}\\ออนไลน์ส่งทันที\\ออฟไลน์เก็บคิวซิงค์};
+    \draw[arr] (n1) -- (n2);
+    \draw[arr] (n2) -- (n3);
+    \draw[arr] (n3) -- (n4);
+  \end{tikzpicture}}
+  \caption{ขั้นตอนปฏิบัติการภาคสนามแบบ Offline-First บนระบบ AcadServ2027}
+  \label{fig:fieldops-flow}
+\end{figure}
+
+\begin{caekidbox}[กิจกรรมสืบเสาะภาคสนาม \chaiyapruekbadge{แคะ คิด ค้น คาย ครบ}{ลงพื้นที่ครั้งที่ 1--2}]
+\begin{enumerate}
+  \item \textbf{แคะ:} สัมภาษณ์เกษตรกร 10 รายต่อชุมชนด้วยเครื่องมือ ``ฟ้าประทาน'' และ ``นาฬิกาชีวิต'' เพื่อค้นหาจุดรั่วไหลของต้นทุนปุ๋ยเคมี
+  \item \textbf{คิด:} สังเคราะห์สาเหตุร่วมกับข้อมูลค่า pH และอินทรียวัตถุ (OM) ของดินในแปลง
+  \item \textbf{ค้น:} สร้างแบบสอบถามไดนามิกใน \texttt{field-ops.html} (Tab 2) เพื่อเก็บข้อมูลการใช้ปุ๋ยย้อนหลังและภาพถ่ายใบเสร็จ
+  \item \textbf{คาย:} นำเสนอแผนที่คน/ภาคีต่อผู้แทน ทต.บ่อพลอย และ ทต.ช้างข้าม
+  \item \textbf{ครบ:} ตรวจสอบความสมบูรณ์ของพิกัด GPS, ขนาดภาพ $\le 350\text{ KB}$ และซิงค์ข้อมูลขึ้นเซิร์ฟเวอร์ครบ 100\%
+\end{enumerate}
+\end{caekidbox}
+
+\section{มาตรฐานความปลอดภัยข้อมูลและ PDPA ภาคสนาม}
+
+นักศึกษาวิศวกรสังคมทุกคนต้องปฏิบัติตามหลักธรรมาภิบาลข้อมูล (PDPA)\index{PDPA} ได้แก่ (1) ชี้แจงวัตถุประสงค์และขอความยินยอมก่อนบันทึกภาพหรือข้อมูลเกษตรกร (2) ใช้รหัสผู้ตอบ (\texttt{respondent\_code}) แทนชื่อ-เบอร์โทรในชุดข้อมูลประเมินผล GVH และ (3) ไม่ส่งออกหรือเผยแพร่ข้อมูลส่วนบุคคลนอกระบบสิทธิ์ RBAC ที่ได้รับอนุญาต
+
+\section{คำถามทบทวนและแบบฝึกหัดตามระดับพุทธิพิสัย}
+
+\begin{enumerate}
+  \item \textbf{[ความเข้าใจ --- Understand]} เหตุใดระบบ \texttt{AcadServ2027} จึงกำหนดให้บีบอัดภาพถ่ายใบเสร็จและภาพภาคสนามฝั่งไคลเอนต์ไม่เกิน $350\text{ KB}$ และสร้างรหัส \texttt{client\_uuid} ทุกครั้งที่บันทึก
+  \item \textbf{[การประยุกต์ใช้ --- Apply]} ออกแบบคำถาม 5 ข้อใน Dynamic Survey Builder (\texttt{text}, \texttt{number}, \texttt{select}, \texttt{rating}, \texttt{textarea}) เพื่อติดตามความพึงพอใจของเกษตรกรหลังใช้ \texttt{RBRU Bio-NPlus} ครบ 8 สัปดาห์
+  \item \textbf{[การวิเคราะห์ --- Analyze]} เปรียบเทียบข้อมูลที่ได้จากเครื่องมือ ``นาฬิกาชีวิต'' กับ ``ไทม์ไลน์พัฒนาการ'' ว่าแต่ละเครื่องมือช่วยลดความเสี่ยงในการจัดอบรมเกษตรกร 2 รุ่นได้อย่างไร
+\end{enumerate}
