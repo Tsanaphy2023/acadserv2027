@@ -525,6 +525,23 @@ main, footer { position: relative; z-index: 1; }
 .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 1rem; }
 .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 0.9rem; }
 
+/* 6-Member LEQs Team Grid: Exact 3 columns (2 rows x 3 cols) on desktop */
+#leqs-team-grid, .team-grid, #team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+@media (max-width: 960px) {
+  #leqs-team-grid, .team-grid, #team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  #leqs-team-grid, .team-grid, #team-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .kpi-card {
   background: var(--surface-solid);
   border: 1px solid var(--border);

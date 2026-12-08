@@ -1,4 +1,4 @@
-const CACHE_NAME = 'acadserv2027-v7';
+const CACHE_NAME = 'acadserv2027-v8';
 const APP_SHELL = [
   './',
   './index.html',
@@ -12,7 +12,7 @@ const APP_SHELL = [
   './impact.html',
   './social.html',
   './admin.html',
-  './css/style.css',
+  './css/style.css?v=2',
   './js/ui-shell.js',
   './js/api.js',
   './js/public.js',
