@@ -88,9 +88,9 @@ final class Database
 
     private static function tableExistsMysql(PDO $pdo, string $table): bool
     {
-        $stmt = $pdo->prepare('SHOW TABLES LIKE :t');
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t');
         $stmt->execute([':t' => $table]);
-        return (bool) $stmt->fetchColumn();
+        return (int) $stmt->fetchColumn() > 0;
     }
 
     private static function bootstrapMysql(PDO $pdo): void
