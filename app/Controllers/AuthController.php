@@ -22,7 +22,7 @@ final class AuthController
         Auth::checkPinRateLimit($identifier);
 
         $pdo = Database::pdo();
-        $stmt = $pdo->prepare('SELECT id, username, full_name, role, phone, pin_hash, community_id, enterprise_id, is_enterprise_member FROM users WHERE (username = :id1 OR phone = :id2) AND is_active = 1 AND deleted_at IS NULL LIMIT 1');
+        $stmt = $pdo->prepare('SELECT id, username, full_name, role, phone, pin_hash, community_id, enterprise_id, is_enterprise_member FROM as27_users WHERE (username = :id1 OR phone = :id2) AND is_active = 1 AND deleted_at IS NULL LIMIT 1');
         $stmt->execute([':id1' => $identifier, ':id2' => $identifier]);
         $user = $stmt->fetch();
 
@@ -33,11 +33,11 @@ final class AuthController
 
         Auth::clearPinFailures($identifier);
 
-        $upd = $pdo->prepare('UPDATE users SET last_login_at = :now WHERE id = :id');
+        $upd = $pdo->prepare('UPDATE as27_users SET last_login_at = :now WHERE id = :id');
         $upd->execute([':now' => Database::now(), ':id' => (int) $user['id']]);
 
         $token = Auth::issueToken($user);
-        Auth::auditLog((int) $user['id'], 'pin_login', 'users', (string) $user['id']);
+        Auth::auditLog((int) $user['id'], 'pin_login', 'as27_users', (string) $user['id']);
 
         unset($user['pin_hash']);
         Response::ok([

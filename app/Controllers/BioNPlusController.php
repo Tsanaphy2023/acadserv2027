@@ -15,11 +15,11 @@ final class BioNPlusController
         $pdo = Database::pdo();
 
         $batches = $pdo->query("SELECT b.*, ce.name_th AS enterprise_name, u.full_name AS producer_name,
-            (SELECT COUNT(*) FROM bionplus_qc_tests q WHERE q.batch_id = b.id) AS qc_count,
-            (SELECT COALESCE(SUM(d.sets_issued), 0) FROM bionplus_distributions d WHERE d.batch_id = b.id) AS sets_distributed
-            FROM bionplus_batches b
-            LEFT JOIN community_enterprises ce ON b.enterprise_id = ce.id
-            LEFT JOIN users u ON b.produced_by = u.id
+            (SELECT COUNT(*) FROM as27_bionplus_qc_tests q WHERE q.batch_id = b.id) AS qc_count,
+            (SELECT COALESCE(SUM(d.sets_issued), 0) FROM as27_bionplus_distributions d WHERE d.batch_id = b.id) AS sets_distributed
+            FROM as27_bionplus_batches b
+            LEFT JOIN as27_community_enterprises ce ON b.enterprise_id = ce.id
+            LEFT JOIN as27_users u ON b.produced_by = u.id
             ORDER BY b.production_date DESC, b.id DESC")->fetchAll();
 
         $labSets = 0;
@@ -39,7 +39,7 @@ final class BioNPlusController
         }
         unset($b);
 
-        $qcCount = (int) $pdo->query('SELECT COUNT(*) FROM bionplus_qc_tests')->fetchColumn();
+        $qcCount = (int) $pdo->query('SELECT COUNT(*) FROM as27_bionplus_qc_tests')->fetchColumn();
 
         Response::ok([
             'summary' => [
@@ -88,7 +88,7 @@ final class BioNPlusController
         }
 
         $qrToken = bin2hex(random_bytes(16));
-        $ins = $pdo->prepare('INSERT INTO bionplus_batches (batch_code, qr_token, producer_type, enterprise_id, strain_formula, medium_type, sets_produced, volume_liters, production_date, expiry_date, qc_status, produced_by, notes) VALUES (:bc, :qr, :pt, :eid, :sf, :med, :sets, :vol, :pd, :ed, :qs, :pb, :notes)');
+        $ins = $pdo->prepare('INSERT INTO as27_bionplus_batches (batch_code, qr_token, producer_type, enterprise_id, strain_formula, medium_type, sets_produced, volume_liters, production_date, expiry_date, qc_status, produced_by, notes) VALUES (:bc, :qr, :pt, :eid, :sf, :med, :sets, :vol, :pd, :ed, :qs, :pb, :notes)');
         $ins->execute([
             ':bc' => $batchCode,
             ':qr' => $qrToken,
@@ -106,8 +106,8 @@ final class BioNPlusController
         ]);
 
         $newId = (int) $pdo->lastInsertId();
-        Auth::auditLog((int) $actor['id'], 'create', 'bionplus_batches', (string) $newId, ['batch_code' => $batchCode]);
-        $row = $pdo->query("SELECT * FROM bionplus_batches WHERE id = {$newId}")->fetch();
+        Auth::auditLog((int) $actor['id'], 'create', 'as27_bionplus_batches', (string) $newId, ['batch_code' => $batchCode]);
+        $row = $pdo->query("SELECT * FROM as27_bionplus_batches WHERE id = {$newId}")->fetch();
         $row['sets_count'] = (int) $row['sets_produced'];
         $row['produced_date'] = $row['production_date'];
         $row['qr_unlocked'] = false;
@@ -126,7 +126,7 @@ final class BioNPlusController
             Response::error('กรุณาระบุ batch_id ที่ต้องการตรวจสอบคุณภาพ QC', 422);
         }
 
-        $bStmt = $pdo->prepare('SELECT * FROM bionplus_batches WHERE id = :id');
+        $bStmt = $pdo->prepare('SELECT * FROM as27_bionplus_batches WHERE id = :id');
         $bStmt->execute([':id' => $batchId]);
         $batch = $bStmt->fetch();
         if (!$batch) {
@@ -160,7 +160,7 @@ final class BioNPlusController
             ? (string) ($in['tested_date'] ?? $in['test_date'])
             : date('Y-m-d');
 
-        $ins = $pdo->prepare('INSERT INTO bionplus_qc_tests (batch_id, test_code, test_date, viable_cfu_per_ml, ammonium_mg_l, contamination_free, biosafety_verified, shelf_life_days, ph_value, overall_pass, tester_id) VALUES (:bid, :tc, :td, :cfu, :nh4, :cf, :bs, :sl, :ph, :op, :tid)');
+        $ins = $pdo->prepare('INSERT INTO as27_bionplus_qc_tests (batch_id, test_code, test_date, viable_cfu_per_ml, ammonium_mg_l, contamination_free, biosafety_verified, shelf_life_days, ph_value, overall_pass, tester_id) VALUES (:bid, :tc, :td, :cfu, :nh4, :cf, :bs, :sl, :ph, :op, :tid)');
         $ins->execute([
             ':bid' => $batchId,
             ':tc' => $testCode,
@@ -176,12 +176,12 @@ final class BioNPlusController
         ]);
         $qcId = (int) $pdo->lastInsertId();
 
-        $upd = $pdo->prepare('UPDATE bionplus_batches SET qc_status = :qs WHERE id = :id');
+        $upd = $pdo->prepare('UPDATE as27_bionplus_batches SET qc_status = :qs WHERE id = :id');
         $upd->execute([':qs' => $qcStatus, ':id' => $batchId]);
 
-        Auth::auditLog((int) $actor['id'], 'qc_evaluate', 'bionplus_qc_tests', (string) $qcId, ['batch_id' => $batchId, 'qc_status' => $qcStatus]);
+        Auth::auditLog((int) $actor['id'], 'qc_evaluate', 'as27_bionplus_qc_tests', (string) $qcId, ['batch_id' => $batchId, 'qc_status' => $qcStatus]);
 
-        $qcRow = $pdo->query("SELECT * FROM bionplus_qc_tests WHERE id = {$qcId}")->fetch();
+        $qcRow = $pdo->query("SELECT * FROM as27_bionplus_qc_tests WHERE id = {$qcId}")->fetch();
         Response::ok([
             'qc_test' => $qcRow,
             'batch_qc_status' => $qcStatus,
@@ -195,11 +195,11 @@ final class BioNPlusController
     {
         $pdo = Database::pdo();
         $rows = $pdo->query("SELECT d.*, b.batch_code, b.qc_status, u.full_name AS recipient_name, u.community_id, c.name_th AS community_name, iu.full_name AS issuer_name
-            FROM bionplus_distributions d
-            LEFT JOIN bionplus_batches b ON d.batch_id = b.id
-            LEFT JOIN users u ON d.recipient_user_id = u.id
-            LEFT JOIN communities c ON u.community_id = c.id
-            LEFT JOIN users iu ON d.issued_by = iu.id
+            FROM as27_bionplus_distributions d
+            LEFT JOIN as27_bionplus_batches b ON d.batch_id = b.id
+            LEFT JOIN as27_users u ON d.recipient_user_id = u.id
+            LEFT JOIN as27_communities c ON u.community_id = c.id
+            LEFT JOIN as27_users iu ON d.issued_by = iu.id
             ORDER BY d.issued_date DESC, d.id DESC LIMIT 100")->fetchAll();
 
         foreach ($rows as &$r) {
@@ -227,7 +227,7 @@ final class BioNPlusController
         }
 
         // Strict F4 QC Gate enforcement
-        $bStmt = $pdo->prepare('SELECT * FROM bionplus_batches WHERE id = :id');
+        $bStmt = $pdo->prepare('SELECT * FROM as27_bionplus_batches WHERE id = :id');
         $bStmt->execute([':id' => $batchId]);
         $batch = $bStmt->fetch();
         if (!$batch) {
@@ -244,13 +244,13 @@ final class BioNPlusController
         // Resolve or create recipient user cleanly to preserve 3NF FK
         $recipientUserId = !empty($in['recipient_user_id']) ? (int) $in['recipient_user_id'] : 0;
         if ($recipientUserId <= 0 && $recipientName !== '') {
-            $uStmt = $pdo->prepare('SELECT id FROM users WHERE full_name = :fn LIMIT 1');
+            $uStmt = $pdo->prepare('SELECT id FROM as27_users WHERE full_name = :fn LIMIT 1');
             $uStmt->execute([':fn' => $recipientName]);
             $recipientUserId = (int) ($uStmt->fetchColumn() ?: 0);
 
             if ($recipientUserId <= 0) {
                 $uname = 'rcpt_' . substr(bin2hex(random_bytes(4)), 0, 8);
-                $insU = $pdo->prepare("INSERT INTO users (username, full_name, role, community_id, pdpa_consent_accepted) VALUES (:un, :fn, 'farmer', :cid, 1)");
+                $insU = $pdo->prepare("INSERT INTO as27_users (username, full_name, role, community_id, pdpa_consent_accepted) VALUES (:un, :fn, 'farmer', :cid, 1)");
                 $insU->execute([':un' => $uname, ':fn' => $recipientName, ':cid' => $communityId]);
                 $recipientUserId = (int) $pdo->lastInsertId();
             }
@@ -264,7 +264,7 @@ final class BioNPlusController
             ? (string) ($in['distributed_date'] ?? $in['issued_date'])
             : date('Y-m-d');
 
-        $ins = $pdo->prepare('INSERT INTO bionplus_distributions (batch_id, recipient_user_id, purpose, sets_issued, issued_date, issued_by) VALUES (:bid, :ruid, :purp, :sets, :dt, :ib)');
+        $ins = $pdo->prepare('INSERT INTO as27_bionplus_distributions (batch_id, recipient_user_id, purpose, sets_issued, issued_date, issued_by) VALUES (:bid, :ruid, :purp, :sets, :dt, :ib)');
         $ins->execute([
             ':bid' => $batchId,
             ':ruid' => $recipientUserId,
@@ -275,13 +275,13 @@ final class BioNPlusController
         ]);
 
         $newId = (int) $pdo->lastInsertId();
-        Auth::auditLog((int) $actor['id'], 'distribute', 'bionplus_distributions', (string) $newId, [
+        Auth::auditLog((int) $actor['id'], 'distribute', 'as27_bionplus_distributions', (string) $newId, [
             'batch_id' => $batchId,
             'sets_distributed' => $setsDistributed,
             'notes' => trim((string) ($in['notes'] ?? '')),
         ]);
 
-        $row = $pdo->query("SELECT d.*, b.batch_code, u.full_name AS recipient_name FROM bionplus_distributions d LEFT JOIN bionplus_batches b ON d.batch_id = b.id LEFT JOIN users u ON d.recipient_user_id = u.id WHERE d.id = {$newId}")->fetch();
+        $row = $pdo->query("SELECT d.*, b.batch_code, u.full_name AS recipient_name FROM as27_bionplus_distributions d LEFT JOIN as27_bionplus_batches b ON d.batch_id = b.id LEFT JOIN as27_users u ON d.recipient_user_id = u.id WHERE d.id = {$newId}")->fetch();
         $row['sets_distributed'] = (int) $row['sets_issued'];
         $row['distributed_date'] = $row['issued_date'];
         Response::ok($row, [], 201);

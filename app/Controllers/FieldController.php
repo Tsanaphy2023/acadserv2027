@@ -16,9 +16,9 @@ final class FieldController
         $pdo = Database::pdo();
 
         if (in_array($user['role'], ['pi_admin', 'researcher', 'executive_mou'], true)) {
-            $rows = $pdo->query('SELECT fl.*, p.plot_code, p.plot_name, u.full_name AS farmer_name FROM fertilizer_logs fl LEFT JOIN durian_plots p ON fl.plot_id = p.id LEFT JOIN users u ON fl.recorded_by = u.id ORDER BY fl.action_date DESC, fl.id DESC LIMIT 100')->fetchAll();
+            $rows = $pdo->query('SELECT fl.*, p.plot_code, p.plot_name, u.full_name AS farmer_name FROM as27_fertilizer_logs fl LEFT JOIN as27_durian_plots p ON fl.plot_id = p.id LEFT JOIN as27_users u ON fl.recorded_by = u.id ORDER BY fl.action_date DESC, fl.id DESC LIMIT 100')->fetchAll();
         } else {
-            $stmt = $pdo->prepare('SELECT fl.*, p.plot_code, p.plot_name FROM fertilizer_logs fl LEFT JOIN durian_plots p ON fl.plot_id = p.id WHERE fl.recorded_by = :uid OR p.farmer_id = :fid ORDER BY fl.action_date DESC, fl.id DESC LIMIT 100');
+            $stmt = $pdo->prepare('SELECT fl.*, p.plot_code, p.plot_name FROM as27_fertilizer_logs fl LEFT JOIN as27_durian_plots p ON fl.plot_id = p.id WHERE fl.recorded_by = :uid OR p.farmer_id = :fid ORDER BY fl.action_date DESC, fl.id DESC LIMIT 100');
             $stmt->execute([':uid' => (int) $user['id'], ':fid' => (int) $user['id']]);
             $rows = $stmt->fetchAll();
         }
@@ -34,7 +34,7 @@ final class FieldController
 
         $clientUuid = trim((string) ($in['client_uuid'] ?? ($_SERVER['HTTP_X_IDEMPOTENCY_KEY'] ?? '')));
         if ($clientUuid !== '') {
-            $dup = $pdo->prepare('SELECT * FROM fertilizer_logs WHERE client_uuid = :cu LIMIT 1');
+            $dup = $pdo->prepare('SELECT * FROM as27_fertilizer_logs WHERE client_uuid = :cu LIMIT 1');
             $dup->execute([':cu' => $clientUuid]);
             $existing = $dup->fetch();
             if ($existing) {
@@ -44,12 +44,12 @@ final class FieldController
 
         $plotId = (int) ($in['plot_id'] ?? 0);
         if ($plotId <= 0) {
-            $pStmt = $pdo->prepare('SELECT id FROM durian_plots WHERE farmer_id = :fid AND is_active = 1 LIMIT 1');
+            $pStmt = $pdo->prepare('SELECT id FROM as27_durian_plots WHERE farmer_id = :fid AND is_active = 1 LIMIT 1');
             $pStmt->execute([':fid' => (int) $user['id']]);
             $plotId = (int) ($pStmt->fetchColumn() ?: 0);
 
             if ($plotId <= 0) {
-                $pAny = $pdo->query('SELECT id FROM durian_plots WHERE is_active = 1 ORDER BY id ASC LIMIT 1')->fetchColumn();
+                $pAny = $pdo->query('SELECT id FROM as27_durian_plots WHERE is_active = 1 ORDER BY id ASC LIMIT 1')->fetchColumn();
                 $plotId = (int) ($pAny ?: 0);
             }
         }
@@ -76,7 +76,7 @@ final class FieldController
         $actionDate = preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawDate) ? $rawDate : date('Y-m-d');
         $isBio = (!empty($in['is_biofertilizer']) || (($in['fertilizer_type'] ?? '') === 'bio')) ? 1 : 0;
 
-        $ins = $pdo->prepare('INSERT INTO fertilizer_logs (plot_id, recommendation_id, log_type, action_date, fertilizer_name, is_biofertilizer, quantity_kg_or_l, n_element_kg, total_cost_thb, receipt_photo_path, recorded_by, client_uuid) VALUES (:pid, :rid, :lt, :ad, :fn, :bio, :qty, :nkg, :cost, :photo, :uid, :cu)');
+        $ins = $pdo->prepare('INSERT INTO as27_fertilizer_logs (plot_id, recommendation_id, log_type, action_date, fertilizer_name, is_biofertilizer, quantity_kg_or_l, n_element_kg, total_cost_thb, receipt_photo_path, recorded_by, client_uuid) VALUES (:pid, :rid, :lt, :ad, :fn, :bio, :qty, :nkg, :cost, :photo, :uid, :cu)');
         $ins->execute([
             ':pid' => $plotId,
             ':rid' => !empty($in['recommendation_id']) ? (int) $in['recommendation_id'] : null,
@@ -93,8 +93,8 @@ final class FieldController
         ]);
 
         $newId = (int) $pdo->lastInsertId();
-        Auth::auditLog((int) $user['id'], 'create', 'fertilizer_logs', (string) $newId);
-        $row = $pdo->query("SELECT * FROM fertilizer_logs WHERE id = {$newId}")->fetch();
+        Auth::auditLog((int) $user['id'], 'create', 'as27_fertilizer_logs', (string) $newId);
+        $row = $pdo->query("SELECT * FROM as27_fertilizer_logs WHERE id = {$newId}")->fetch();
         Response::ok($row, [], 201);
     }
 
@@ -103,7 +103,7 @@ final class FieldController
         $user = Auth::requireAuth();
         $pdo = Database::pdo();
 
-        $sql = 'SELECT se.*, u.full_name AS student_name, c.name_th AS community_name FROM social_engineer_records se LEFT JOIN users u ON se.student_id = u.id LEFT JOIN communities c ON se.community_id = c.id ORDER BY se.created_at DESC, se.id DESC LIMIT 100';
+        $sql = 'SELECT se.*, u.full_name AS student_name, c.name_th AS community_name FROM as27_social_engineer_records se LEFT JOIN as27_users u ON se.student_id = u.id LEFT JOIN as27_communities c ON se.community_id = c.id ORDER BY se.created_at DESC, se.id DESC LIMIT 100';
         $rows = $pdo->query($sql)->fetchAll();
         foreach ($rows as &$r) {
             $r['payload'] = json_decode((string) ($r['payload_json'] ?? '{}'), true) ?: [];
@@ -121,7 +121,7 @@ final class FieldController
 
         $clientUuid = trim((string) ($in['client_uuid'] ?? ($_SERVER['HTTP_X_IDEMPOTENCY_KEY'] ?? '')));
         if ($clientUuid !== '') {
-            $dup = $pdo->prepare('SELECT * FROM social_engineer_records WHERE client_uuid = :cu LIMIT 1');
+            $dup = $pdo->prepare('SELECT * FROM as27_social_engineer_records WHERE client_uuid = :cu LIMIT 1');
             $dup->execute([':cu' => $clientUuid]);
             $existing = $dup->fetch();
             if ($existing) {
@@ -157,7 +157,7 @@ final class FieldController
             }
         }
 
-        $ins = $pdo->prepare('INSERT INTO social_engineer_records (student_id, community_id, course_code, tool_type, title, payload_json, gps_lat, gps_lng, photo_paths_json, client_uuid) VALUES (:sid, :cid, :cc, :tt, :title, :pj, :lat, :lng, :pp, :cu)');
+        $ins = $pdo->prepare('INSERT INTO as27_social_engineer_records (student_id, community_id, course_code, tool_type, title, payload_json, gps_lat, gps_lng, photo_paths_json, client_uuid) VALUES (:sid, :cid, :cc, :tt, :title, :pj, :lat, :lng, :pp, :cu)');
         $ins->execute([
             ':sid' => (int) $user['id'],
             ':cid' => $communityId,
@@ -172,8 +172,8 @@ final class FieldController
         ]);
 
         $newId = (int) $pdo->lastInsertId();
-        Auth::auditLog((int) $user['id'], 'create', 'social_engineer_records', (string) $newId);
-        $row = $pdo->query("SELECT * FROM social_engineer_records WHERE id = {$newId}")->fetch();
+        Auth::auditLog((int) $user['id'], 'create', 'as27_social_engineer_records', (string) $newId);
+        $row = $pdo->query("SELECT * FROM as27_social_engineer_records WHERE id = {$newId}")->fetch();
         Response::ok($row, [], 201);
     }
 

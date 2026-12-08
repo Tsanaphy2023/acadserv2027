@@ -4,7 +4,7 @@
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
-CREATE TABLE IF NOT EXISTS project_settings (
+CREATE TABLE IF NOT EXISTS as27_project_settings (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     setting_key VARCHAR(80) NOT NULL UNIQUE,
     setting_group ENUM('project_meta','kpi_targets','pr_branding','system_rules') NOT NULL DEFAULT 'project_meta',
@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS project_settings (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS communities (
+CREATE TABLE IF NOT EXISTS as27_communities (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     code VARCHAR(30) NOT NULL UNIQUE,
     name_th VARCHAR(150) NOT NULL,
@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS communities (
     INDEX idx_comm_active (is_active, deleted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS community_enterprises (
+CREATE TABLE IF NOT EXISTS as27_community_enterprises (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     community_id INT UNSIGNED NOT NULL,
     name_th VARCHAR(200) NOT NULL,
@@ -46,10 +46,10 @@ CREATE TABLE IF NOT EXISTS community_enterprises (
     deleted_at DATETIME NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    CONSTRAINT fk_ce_community FOREIGN KEY (community_id) REFERENCES communities(id)
+    CONSTRAINT as27_fk_ce_community FOREIGN KEY (community_id) REFERENCES as27_communities(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS target_groups (
+CREATE TABLE IF NOT EXISTS as27_target_groups (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     group_code VARCHAR(40) NOT NULL UNIQUE,
     name_th VARCHAR(180) NOT NULL,
@@ -64,12 +64,12 @@ CREATE TABLE IF NOT EXISTS target_groups (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_tg_type_active (group_type, is_active, deleted_at),
-    CONSTRAINT fk_tg_comm FOREIGN KEY (community_id) REFERENCES communities(id),
-    CONSTRAINT fk_tg_ce FOREIGN KEY (enterprise_id) REFERENCES community_enterprises(id),
-    CONSTRAINT fk_tg_parent FOREIGN KEY (dedup_parent_group_id) REFERENCES target_groups(id) ON DELETE SET NULL
+    CONSTRAINT as27_fk_tg_comm FOREIGN KEY (community_id) REFERENCES as27_communities(id),
+    CONSTRAINT as27_fk_tg_ce FOREIGN KEY (enterprise_id) REFERENCES as27_community_enterprises(id),
+    CONSTRAINT as27_fk_tg_parent FOREIGN KEY (dedup_parent_group_id) REFERENCES as27_target_groups(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS users (
+CREATE TABLE IF NOT EXISTS as27_users (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(60) NOT NULL UNIQUE,
     full_name VARCHAR(150) NOT NULL,
@@ -93,12 +93,12 @@ CREATE TABLE IF NOT EXISTS users (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_users_role_comm (role, community_id, is_active),
     INDEX idx_users_enterprise (enterprise_id, is_enterprise_member),
-    CONSTRAINT fk_users_community FOREIGN KEY (community_id) REFERENCES communities(id),
-    CONSTRAINT fk_users_enterprise FOREIGN KEY (enterprise_id) REFERENCES community_enterprises(id),
-    CONSTRAINT fk_users_tgroup FOREIGN KEY (target_group_id) REFERENCES target_groups(id) ON DELETE SET NULL
+    CONSTRAINT as27_fk_users_community FOREIGN KEY (community_id) REFERENCES as27_communities(id),
+    CONSTRAINT as27_fk_users_enterprise FOREIGN KEY (enterprise_id) REFERENCES as27_community_enterprises(id),
+    CONSTRAINT as27_fk_users_tgroup FOREIGN KEY (target_group_id) REFERENCES as27_target_groups(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS user_sessions (
+CREATE TABLE IF NOT EXISTS as27_user_sessions (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
     token_hash CHAR(64) NOT NULL UNIQUE,
@@ -108,10 +108,10 @@ CREATE TABLE IF NOT EXISTS user_sessions (
     revoked_at DATETIME NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_sessions_user_exp (user_id, expires_at),
-    CONSTRAINT fk_sessions_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    CONSTRAINT as27_fk_sessions_user FOREIGN KEY (user_id) REFERENCES as27_users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS team_profiles (
+CREATE TABLE IF NOT EXISTS as27_team_profiles (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     slug VARCHAR(40) NOT NULL UNIQUE,
     user_id INT UNSIGNED NULL UNIQUE,
@@ -131,10 +131,10 @@ CREATE TABLE IF NOT EXISTS team_profiles (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_team_order_active (display_order, is_active, deleted_at),
-    CONSTRAINT fk_team_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+    CONSTRAINT as27_fk_team_user FOREIGN KEY (user_id) REFERENCES as27_users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS activities (
+CREATE TABLE IF NOT EXISTS as27_activities (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     activity_code VARCHAR(30) NOT NULL UNIQUE,
     activity_no TINYINT UNSIGNED NOT NULL DEFAULT 1,
@@ -158,11 +158,11 @@ CREATE TABLE IF NOT EXISTS activities (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_act_status_public (status, is_public, is_active),
-    CONSTRAINT fk_act_comm FOREIGN KEY (community_id) REFERENCES communities(id),
-    CONSTRAINT fk_act_creator FOREIGN KEY (created_by) REFERENCES users(id)
+    CONSTRAINT as27_fk_act_comm FOREIGN KEY (community_id) REFERENCES as27_communities(id),
+    CONSTRAINT as27_fk_act_creator FOREIGN KEY (created_by) REFERENCES as27_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS pr_announcements (
+CREATE TABLE IF NOT EXISTS as27_pr_announcements (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     slug VARCHAR(140) NOT NULL UNIQUE,
     activity_id INT UNSIGNED NULL,
@@ -181,11 +181,11 @@ CREATE TABLE IF NOT EXISTS pr_announcements (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_pr_status_pub (publish_status, published_at, is_active),
-    CONSTRAINT fk_pr_activity FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE SET NULL,
-    CONSTRAINT fk_pr_creator FOREIGN KEY (created_by) REFERENCES users(id)
+    CONSTRAINT as27_fk_pr_activity FOREIGN KEY (activity_id) REFERENCES as27_activities(id) ON DELETE SET NULL,
+    CONSTRAINT as27_fk_pr_creator FOREIGN KEY (created_by) REFERENCES as27_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS media_gallery (
+CREATE TABLE IF NOT EXISTS as27_media_gallery (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     announcement_id INT UNSIGNED NULL,
     activity_id INT UNSIGNED NULL,
@@ -198,12 +198,12 @@ CREATE TABLE IF NOT EXISTS media_gallery (
     uploaded_by INT UNSIGNED NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_media_ann_act (announcement_id, activity_id),
-    CONSTRAINT fk_media_ann FOREIGN KEY (announcement_id) REFERENCES pr_announcements(id) ON DELETE CASCADE,
-    CONSTRAINT fk_media_act FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE CASCADE,
-    CONSTRAINT fk_media_uploader FOREIGN KEY (uploaded_by) REFERENCES users(id)
+    CONSTRAINT as27_fk_media_ann FOREIGN KEY (announcement_id) REFERENCES as27_pr_announcements(id) ON DELETE CASCADE,
+    CONSTRAINT as27_fk_media_act FOREIGN KEY (activity_id) REFERENCES as27_activities(id) ON DELETE CASCADE,
+    CONSTRAINT as27_fk_media_uploader FOREIGN KEY (uploaded_by) REFERENCES as27_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS activity_registrations (
+CREATE TABLE IF NOT EXISTS as27_activity_registrations (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     activity_id INT UNSIGNED NOT NULL,
     user_id INT UNSIGNED NULL,
@@ -226,14 +226,14 @@ CREATE TABLE IF NOT EXISTS activity_registrations (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uq_act_dedup (activity_id, dedup_key),
     INDEX idx_reg_status (activity_id, status),
-    CONSTRAINT fk_reg_act FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE CASCADE,
-    CONSTRAINT fk_reg_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
-    CONSTRAINT fk_reg_comm FOREIGN KEY (community_id) REFERENCES communities(id),
-    CONSTRAINT fk_reg_tg FOREIGN KEY (target_group_id) REFERENCES target_groups(id) ON DELETE SET NULL,
-    CONSTRAINT fk_reg_approver FOREIGN KEY (approved_by) REFERENCES users(id)
+    CONSTRAINT as27_fk_reg_act FOREIGN KEY (activity_id) REFERENCES as27_activities(id) ON DELETE CASCADE,
+    CONSTRAINT as27_fk_reg_user FOREIGN KEY (user_id) REFERENCES as27_users(id) ON DELETE SET NULL,
+    CONSTRAINT as27_fk_reg_comm FOREIGN KEY (community_id) REFERENCES as27_communities(id),
+    CONSTRAINT as27_fk_reg_tg FOREIGN KEY (target_group_id) REFERENCES as27_target_groups(id) ON DELETE SET NULL,
+    CONSTRAINT as27_fk_reg_approver FOREIGN KEY (approved_by) REFERENCES as27_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS field_events (
+CREATE TABLE IF NOT EXISTS as27_field_events (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     activity_id INT UNSIGNED NULL,
     community_id INT UNSIGNED NOT NULL,
@@ -250,12 +250,12 @@ CREATE TABLE IF NOT EXISTS field_events (
     deleted_at DATETIME NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_fe_comm_date (community_id, event_date),
-    CONSTRAINT fk_fe_act FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE SET NULL,
-    CONSTRAINT fk_fe_comm FOREIGN KEY (community_id) REFERENCES communities(id),
-    CONSTRAINT fk_fe_lead FOREIGN KEY (lead_user_id) REFERENCES users(id)
+    CONSTRAINT as27_fk_fe_act FOREIGN KEY (activity_id) REFERENCES as27_activities(id) ON DELETE SET NULL,
+    CONSTRAINT as27_fk_fe_comm FOREIGN KEY (community_id) REFERENCES as27_communities(id),
+    CONSTRAINT as27_fk_fe_lead FOREIGN KEY (lead_user_id) REFERENCES as27_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS field_checkins (
+CREATE TABLE IF NOT EXISTS as27_field_checkins (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     field_event_id INT UNSIGNED NOT NULL,
     user_id INT UNSIGNED NULL,
@@ -268,12 +268,12 @@ CREATE TABLE IF NOT EXISTS field_checkins (
     checked_in_at DATETIME NOT NULL,
     client_uuid CHAR(36) NULL UNIQUE,
     INDEX idx_fchk_event (field_event_id, checked_in_at),
-    CONSTRAINT fk_fchk_event FOREIGN KEY (field_event_id) REFERENCES field_events(id) ON DELETE CASCADE,
-    CONSTRAINT fk_fchk_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
-    CONSTRAINT fk_fchk_reg FOREIGN KEY (registration_id) REFERENCES activity_registrations(id) ON DELETE SET NULL
+    CONSTRAINT as27_fk_fchk_event FOREIGN KEY (field_event_id) REFERENCES as27_field_events(id) ON DELETE CASCADE,
+    CONSTRAINT as27_fk_fchk_user FOREIGN KEY (user_id) REFERENCES as27_users(id) ON DELETE SET NULL,
+    CONSTRAINT as27_fk_fchk_reg FOREIGN KEY (registration_id) REFERENCES as27_activity_registrations(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS dynamic_form_templates (
+CREATE TABLE IF NOT EXISTS as27_dynamic_form_templates (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     form_code VARCHAR(40) NOT NULL UNIQUE,
     title_th VARCHAR(200) NOT NULL,
@@ -285,10 +285,10 @@ CREATE TABLE IF NOT EXISTS dynamic_form_templates (
     created_by INT UNSIGNED NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    CONSTRAINT fk_dft_creator FOREIGN KEY (created_by) REFERENCES users(id)
+    CONSTRAINT as27_fk_dft_creator FOREIGN KEY (created_by) REFERENCES as27_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS dynamic_form_submissions (
+CREATE TABLE IF NOT EXISTS as27_dynamic_form_submissions (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     template_id INT UNSIGNED NOT NULL,
     field_event_id INT UNSIGNED NULL,
@@ -302,14 +302,14 @@ CREATE TABLE IF NOT EXISTS dynamic_form_submissions (
     client_uuid CHAR(36) NULL UNIQUE,
     submitted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_dfs_tpl_comm (template_id, community_id),
-    CONSTRAINT fk_dfs_tpl FOREIGN KEY (template_id) REFERENCES dynamic_form_templates(id),
-    CONSTRAINT fk_dfs_fe FOREIGN KEY (field_event_id) REFERENCES field_events(id) ON DELETE SET NULL,
-    CONSTRAINT fk_dfs_comm FOREIGN KEY (community_id) REFERENCES communities(id),
-    CONSTRAINT fk_dfs_tg FOREIGN KEY (target_group_id) REFERENCES target_groups(id) ON DELETE SET NULL,
-    CONSTRAINT fk_dfs_user FOREIGN KEY (submitted_by) REFERENCES users(id)
+    CONSTRAINT as27_fk_dfs_tpl FOREIGN KEY (template_id) REFERENCES as27_dynamic_form_templates(id),
+    CONSTRAINT as27_fk_dfs_fe FOREIGN KEY (field_event_id) REFERENCES as27_field_events(id) ON DELETE SET NULL,
+    CONSTRAINT as27_fk_dfs_comm FOREIGN KEY (community_id) REFERENCES as27_communities(id),
+    CONSTRAINT as27_fk_dfs_tg FOREIGN KEY (target_group_id) REFERENCES as27_target_groups(id) ON DELETE SET NULL,
+    CONSTRAINT as27_fk_dfs_user FOREIGN KEY (submitted_by) REFERENCES as27_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS durian_plots (
+CREATE TABLE IF NOT EXISTS as27_durian_plots (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     plot_code VARCHAR(30) NOT NULL UNIQUE,
     farmer_id INT UNSIGNED NOT NULL,
@@ -331,11 +331,11 @@ CREATE TABLE IF NOT EXISTS durian_plots (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_plots_farmer (farmer_id),
     INDEX idx_plots_comm (community_id),
-    CONSTRAINT fk_plots_farmer FOREIGN KEY (farmer_id) REFERENCES users(id),
-    CONSTRAINT fk_plots_comm FOREIGN KEY (community_id) REFERENCES communities(id)
+    CONSTRAINT as27_fk_plots_farmer FOREIGN KEY (farmer_id) REFERENCES as27_users(id),
+    CONSTRAINT as27_fk_plots_comm FOREIGN KEY (community_id) REFERENCES as27_communities(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS soil_leaf_analyses (
+CREATE TABLE IF NOT EXISTS as27_soil_leaf_analyses (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     plot_id INT UNSIGNED NOT NULL,
     sample_code VARCHAR(40) NULL UNIQUE,
@@ -352,11 +352,11 @@ CREATE TABLE IF NOT EXISTS soil_leaf_analyses (
     client_uuid CHAR(36) NULL UNIQUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_soil_plot_date (plot_id, sampled_date),
-    CONSTRAINT fk_soil_plot FOREIGN KEY (plot_id) REFERENCES durian_plots(id) ON DELETE CASCADE,
-    CONSTRAINT fk_soil_recorder FOREIGN KEY (recorded_by) REFERENCES users(id)
+    CONSTRAINT as27_fk_soil_plot FOREIGN KEY (plot_id) REFERENCES as27_durian_plots(id) ON DELETE CASCADE,
+    CONSTRAINT as27_fk_soil_recorder FOREIGN KEY (recorded_by) REFERENCES as27_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS ai_recommendations (
+CREATE TABLE IF NOT EXISTS as27_ai_recommendations (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     plot_id INT UNSIGNED NULL,
     analysis_id INT UNSIGNED NULL,
@@ -376,11 +376,11 @@ CREATE TABLE IF NOT EXISTS ai_recommendations (
     input_snapshot_json LONGTEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_airec_plot_created (plot_id, created_at),
-    CONSTRAINT fk_airec_plot FOREIGN KEY (plot_id) REFERENCES durian_plots(id) ON DELETE SET NULL,
-    CONSTRAINT fk_airec_analysis FOREIGN KEY (analysis_id) REFERENCES soil_leaf_analyses(id) ON DELETE SET NULL
+    CONSTRAINT as27_fk_airec_plot FOREIGN KEY (plot_id) REFERENCES as27_durian_plots(id) ON DELETE SET NULL,
+    CONSTRAINT as27_fk_airec_analysis FOREIGN KEY (analysis_id) REFERENCES as27_soil_leaf_analyses(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS fertilizer_logs (
+CREATE TABLE IF NOT EXISTS as27_fertilizer_logs (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     plot_id INT UNSIGNED NOT NULL,
     recommendation_id INT UNSIGNED NULL,
@@ -399,13 +399,13 @@ CREATE TABLE IF NOT EXISTS fertilizer_logs (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_flog_plot_date (plot_id, action_date),
     INDEX idx_flog_verify (verified_by, log_type),
-    CONSTRAINT fk_flog_plot FOREIGN KEY (plot_id) REFERENCES durian_plots(id) ON DELETE CASCADE,
-    CONSTRAINT fk_flog_rec FOREIGN KEY (recommendation_id) REFERENCES ai_recommendations(id) ON DELETE SET NULL,
-    CONSTRAINT fk_flog_recorder FOREIGN KEY (recorded_by) REFERENCES users(id),
-    CONSTRAINT fk_flog_verifier FOREIGN KEY (verified_by) REFERENCES users(id)
+    CONSTRAINT as27_fk_flog_plot FOREIGN KEY (plot_id) REFERENCES as27_durian_plots(id) ON DELETE CASCADE,
+    CONSTRAINT as27_fk_flog_rec FOREIGN KEY (recommendation_id) REFERENCES as27_ai_recommendations(id) ON DELETE SET NULL,
+    CONSTRAINT as27_fk_flog_recorder FOREIGN KEY (recorded_by) REFERENCES as27_users(id),
+    CONSTRAINT as27_fk_flog_verifier FOREIGN KEY (verified_by) REFERENCES as27_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS bionplus_batches (
+CREATE TABLE IF NOT EXISTS as27_bionplus_batches (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     batch_code VARCHAR(40) NOT NULL UNIQUE,
     qr_token CHAR(32) NOT NULL UNIQUE,
@@ -422,11 +422,11 @@ CREATE TABLE IF NOT EXISTS bionplus_batches (
     notes TEXT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_batch_type_status (producer_type, qc_status),
-    CONSTRAINT fk_batch_enterprise FOREIGN KEY (enterprise_id) REFERENCES community_enterprises(id),
-    CONSTRAINT fk_batch_producer FOREIGN KEY (produced_by) REFERENCES users(id)
+    CONSTRAINT as27_fk_batch_enterprise FOREIGN KEY (enterprise_id) REFERENCES as27_community_enterprises(id),
+    CONSTRAINT as27_fk_batch_producer FOREIGN KEY (produced_by) REFERENCES as27_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS bionplus_qc_tests (
+CREATE TABLE IF NOT EXISTS as27_bionplus_qc_tests (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     batch_id INT UNSIGNED NOT NULL,
     test_code VARCHAR(40) NOT NULL UNIQUE,
@@ -442,11 +442,11 @@ CREATE TABLE IF NOT EXISTS bionplus_qc_tests (
     lab_report_path VARCHAR(255) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_qc_batch_pass (batch_id, overall_pass),
-    CONSTRAINT fk_qc_batch FOREIGN KEY (batch_id) REFERENCES bionplus_batches(id) ON DELETE CASCADE,
-    CONSTRAINT fk_qc_tester FOREIGN KEY (tester_id) REFERENCES users(id)
+    CONSTRAINT as27_fk_qc_batch FOREIGN KEY (batch_id) REFERENCES as27_bionplus_batches(id) ON DELETE CASCADE,
+    CONSTRAINT as27_fk_qc_tester FOREIGN KEY (tester_id) REFERENCES as27_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS bionplus_distributions (
+CREATE TABLE IF NOT EXISTS as27_bionplus_distributions (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     batch_id INT UNSIGNED NOT NULL,
     recipient_user_id INT UNSIGNED NOT NULL,
@@ -457,12 +457,12 @@ CREATE TABLE IF NOT EXISTS bionplus_distributions (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_dist_batch (batch_id),
     INDEX idx_dist_recipient (recipient_user_id),
-    CONSTRAINT fk_dist_batch FOREIGN KEY (batch_id) REFERENCES bionplus_batches(id),
-    CONSTRAINT fk_dist_recipient FOREIGN KEY (recipient_user_id) REFERENCES users(id),
-    CONSTRAINT fk_dist_issuer FOREIGN KEY (issued_by) REFERENCES users(id)
+    CONSTRAINT as27_fk_dist_batch FOREIGN KEY (batch_id) REFERENCES as27_bionplus_batches(id),
+    CONSTRAINT as27_fk_dist_recipient FOREIGN KEY (recipient_user_id) REFERENCES as27_users(id),
+    CONSTRAINT as27_fk_dist_issuer FOREIGN KEY (issued_by) REFERENCES as27_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS rcbd_trials (
+CREATE TABLE IF NOT EXISTS as27_rcbd_trials (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     trial_code VARCHAR(30) NOT NULL UNIQUE,
     community_id INT UNSIGNED NOT NULL,
@@ -473,12 +473,12 @@ CREATE TABLE IF NOT EXISTS rcbd_trials (
     lead_researcher_id INT UNSIGNED NOT NULL,
     status ENUM('planned','active','completed') NOT NULL DEFAULT 'planned',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_rcbd_comm FOREIGN KEY (community_id) REFERENCES communities(id),
-    CONSTRAINT fk_rcbd_plot FOREIGN KEY (plot_id) REFERENCES durian_plots(id),
-    CONSTRAINT fk_rcbd_lead FOREIGN KEY (lead_researcher_id) REFERENCES users(id)
+    CONSTRAINT as27_fk_rcbd_comm FOREIGN KEY (community_id) REFERENCES as27_communities(id),
+    CONSTRAINT as27_fk_rcbd_plot FOREIGN KEY (plot_id) REFERENCES as27_durian_plots(id),
+    CONSTRAINT as27_fk_rcbd_lead FOREIGN KEY (lead_researcher_id) REFERENCES as27_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS rcbd_plot_units (
+CREATE TABLE IF NOT EXISTS as27_rcbd_plot_units (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     trial_id INT UNSIGNED NOT NULL,
     block_rep TINYINT UNSIGNED NOT NULL,
@@ -487,10 +487,10 @@ CREATE TABLE IF NOT EXISTS rcbd_plot_units (
     gps_lat DECIMAL(10,7) NULL,
     gps_lng DECIMAL(10,7) NULL,
     UNIQUE KEY uq_rcbd_unit (trial_id, block_rep, treatment_code),
-    CONSTRAINT fk_unit_trial FOREIGN KEY (trial_id) REFERENCES rcbd_trials(id) ON DELETE CASCADE
+    CONSTRAINT as27_fk_unit_trial FOREIGN KEY (trial_id) REFERENCES as27_rcbd_trials(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS rcbd_measurements (
+CREATE TABLE IF NOT EXISTS as27_rcbd_measurements (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     unit_id INT UNSIGNED NOT NULL,
     week_no TINYINT UNSIGNED NOT NULL,
@@ -512,11 +512,11 @@ CREATE TABLE IF NOT EXISTS rcbd_measurements (
     client_uuid CHAR(36) NULL UNIQUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uq_unit_week (unit_id, week_no),
-    CONSTRAINT fk_meas_unit FOREIGN KEY (unit_id) REFERENCES rcbd_plot_units(id) ON DELETE CASCADE,
-    CONSTRAINT fk_meas_recorder FOREIGN KEY (recorded_by) REFERENCES users(id)
+    CONSTRAINT as27_fk_meas_unit FOREIGN KEY (unit_id) REFERENCES as27_rcbd_plot_units(id) ON DELETE CASCADE,
+    CONSTRAINT as27_fk_meas_recorder FOREIGN KEY (recorded_by) REFERENCES as27_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS rcbd_anova_results (
+CREATE TABLE IF NOT EXISTS as27_rcbd_anova_results (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     trial_id INT UNSIGNED NOT NULL,
     variable_name VARCHAR(60) NOT NULL,
@@ -528,10 +528,10 @@ CREATE TABLE IF NOT EXISTS rcbd_anova_results (
     t2_or_t3_beats_t1 TINYINT(1) NOT NULL DEFAULT 0,
     computed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_anova_trial_var (trial_id, variable_name, week_no),
-    CONSTRAINT fk_anova_trial FOREIGN KEY (trial_id) REFERENCES rcbd_trials(id) ON DELETE CASCADE
+    CONSTRAINT as27_fk_anova_trial FOREIGN KEY (trial_id) REFERENCES as27_rcbd_trials(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS training_cohorts (
+CREATE TABLE IF NOT EXISTS as27_training_cohorts (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     activity_id INT UNSIGNED NULL,
     cohort_code VARCHAR(30) NOT NULL UNIQUE,
@@ -543,11 +543,11 @@ CREATE TABLE IF NOT EXISTS training_cohorts (
     manuals_allocated INT UNSIGNED NOT NULL DEFAULT 50,
     starter_kits_allocated INT UNSIGNED NOT NULL DEFAULT 30,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_trn_act FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE SET NULL,
-    CONSTRAINT fk_trn_comm FOREIGN KEY (community_id) REFERENCES communities(id)
+    CONSTRAINT as27_fk_trn_act FOREIGN KEY (activity_id) REFERENCES as27_activities(id) ON DELETE SET NULL,
+    CONSTRAINT as27_fk_trn_comm FOREIGN KEY (community_id) REFERENCES as27_communities(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS training_enrollments (
+CREATE TABLE IF NOT EXISTS as27_training_enrollments (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     cohort_id INT UNSIGNED NOT NULL,
     farmer_id INT UNSIGNED NOT NULL,
@@ -558,12 +558,12 @@ CREATE TABLE IF NOT EXISTS training_enrollments (
     certificate_code VARCHAR(40) NULL UNIQUE,
     enrolled_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uq_cohort_farmer (cohort_id, farmer_id),
-    CONSTRAINT fk_enr_cohort FOREIGN KEY (cohort_id) REFERENCES training_cohorts(id) ON DELETE CASCADE,
-    CONSTRAINT fk_enr_farmer FOREIGN KEY (farmer_id) REFERENCES users(id),
-    CONSTRAINT fk_enr_reg FOREIGN KEY (registration_id) REFERENCES activity_registrations(id) ON DELETE SET NULL
+    CONSTRAINT as27_fk_enr_cohort FOREIGN KEY (cohort_id) REFERENCES as27_training_cohorts(id) ON DELETE CASCADE,
+    CONSTRAINT as27_fk_enr_farmer FOREIGN KEY (farmer_id) REFERENCES as27_users(id),
+    CONSTRAINT as27_fk_enr_reg FOREIGN KEY (registration_id) REFERENCES as27_activity_registrations(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS pre_post_assessments (
+CREATE TABLE IF NOT EXISTS as27_pre_post_assessments (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     enrollment_id INT UNSIGNED NOT NULL,
     assessment_type ENUM('pre','post') NOT NULL,
@@ -574,10 +574,10 @@ CREATE TABLE IF NOT EXISTS pre_post_assessments (
     answers_json LONGTEXT NULL,
     submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uq_enr_type (enrollment_id, assessment_type),
-    CONSTRAINT fk_assess_enr FOREIGN KEY (enrollment_id) REFERENCES training_enrollments(id) ON DELETE CASCADE
+    CONSTRAINT as27_fk_assess_enr FOREIGN KEY (enrollment_id) REFERENCES as27_training_enrollments(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS social_engineer_records (
+CREATE TABLE IF NOT EXISTS as27_social_engineer_records (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     student_id INT UNSIGNED NOT NULL,
     community_id INT UNSIGNED NOT NULL,
@@ -593,12 +593,12 @@ CREATE TABLE IF NOT EXISTS social_engineer_records (
     client_uuid CHAR(36) NULL UNIQUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_se_course_tool (course_code, tool_type),
-    CONSTRAINT fk_se_student FOREIGN KEY (student_id) REFERENCES users(id),
-    CONSTRAINT fk_se_comm FOREIGN KEY (community_id) REFERENCES communities(id),
-    CONSTRAINT fk_se_advisor FOREIGN KEY (verified_by) REFERENCES users(id)
+    CONSTRAINT as27_fk_se_student FOREIGN KEY (student_id) REFERENCES as27_users(id),
+    CONSTRAINT as27_fk_se_comm FOREIGN KEY (community_id) REFERENCES as27_communities(id),
+    CONSTRAINT as27_fk_se_advisor FOREIGN KEY (verified_by) REFERENCES as27_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS gvh_surveys (
+CREATE TABLE IF NOT EXISTS as27_gvh_surveys (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     farmer_id INT UNSIGNED NOT NULL,
     community_id INT UNSIGNED NOT NULL,
@@ -610,12 +610,12 @@ CREATE TABLE IF NOT EXISTS gvh_surveys (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uq_gvh_farmer_phase (farmer_id, phase),
     INDEX idx_gvh_comm_phase (community_id, phase),
-    CONSTRAINT fk_gvh_farmer FOREIGN KEY (farmer_id) REFERENCES users(id),
-    CONSTRAINT fk_gvh_comm FOREIGN KEY (community_id) REFERENCES communities(id),
-    CONSTRAINT fk_gvh_interviewer FOREIGN KEY (interviewer_id) REFERENCES users(id)
+    CONSTRAINT as27_fk_gvh_farmer FOREIGN KEY (farmer_id) REFERENCES as27_users(id),
+    CONSTRAINT as27_fk_gvh_comm FOREIGN KEY (community_id) REFERENCES as27_communities(id),
+    CONSTRAINT as27_fk_gvh_interviewer FOREIGN KEY (interviewer_id) REFERENCES as27_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS sroi_records (
+CREATE TABLE IF NOT EXISTS as27_sroi_records (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     eval_code VARCHAR(30) NOT NULL UNIQUE,
     total_investment_thb DECIMAL(12,2) NOT NULL,
@@ -632,10 +632,10 @@ CREATE TABLE IF NOT EXISTS sroi_records (
     evidence_hash CHAR(64) NULL,
     computed_by INT UNSIGNED NOT NULL,
     computed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_sroi_user FOREIGN KEY (computed_by) REFERENCES users(id)
+    CONSTRAINT as27_fk_sroi_user FOREIGN KEY (computed_by) REFERENCES as27_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS budget_tracking (
+CREATE TABLE IF NOT EXISTS as27_budget_tracking (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     line_code VARCHAR(25) NOT NULL UNIQUE,
     activity_no TINYINT UNSIGNED NOT NULL,
@@ -654,10 +654,10 @@ CREATE TABLE IF NOT EXISTS budget_tracking (
     updated_by INT UNSIGNED NULL,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_budget_act_q_active (activity_no, quarter, is_active, deleted_at),
-    CONSTRAINT fk_budget_user FOREIGN KEY (updated_by) REFERENCES users(id)
+    CONSTRAINT as27_fk_budget_user FOREIGN KEY (updated_by) REFERENCES as27_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS audit_logs (
+CREATE TABLE IF NOT EXISTS as27_audit_logs (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     actor_id INT UNSIGNED NULL,
     action VARCHAR(60) NOT NULL,

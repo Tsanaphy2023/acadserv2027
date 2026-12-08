@@ -48,7 +48,7 @@ final class AiController
         if ($payload['plot_id'] !== null && $user !== null) {
             try {
                 $pdo = Database::pdo();
-                $insA = $pdo->prepare('INSERT INTO soil_leaf_analyses (plot_id, source_type, sampled_date, soil_n_mg_kg, soil_p_mg_kg, soil_k_mg_kg, soil_om_pct, soil_ph, recorded_by) VALUES (:pid, :src, :dt, :n, :p, :k, :om, :ph, :uid)');
+                $insA = $pdo->prepare('INSERT INTO as27_soil_leaf_analyses (plot_id, source_type, sampled_date, soil_n_mg_kg, soil_p_mg_kg, soil_k_mg_kg, soil_om_pct, soil_ph, recorded_by) VALUES (:pid, :src, :dt, :n, :p, :k, :om, :ph, :uid)');
                 $insA->execute([
                     ':pid' => $payload['plot_id'],
                     ':src' => 'field_soil_kit',
@@ -62,7 +62,7 @@ final class AiController
                 ]);
                 $analysisId = (int) $pdo->lastInsertId();
 
-                $insR = $pdo->prepare('INSERT INTO ai_recommendations (plot_id, analysis_id, model_version, phenological_stage, rec_n_kg_per_tree, rec_p2o5_kg_per_tree, rec_k2o_kg_per_tree, rec_formula_text, bionplus_dosage_ml_per_tree, n_reduction_pct, est_cost_saving_pct, est_cost_saving_thb_per_rai, ph_om_advisory, guardrail_flags, confidence_score, input_snapshot_json) VALUES (:pid, :aid, :mv, :st, :rn, :rp, :rk, :ft, :bp, :nred, :csav, :cthb, :adv, :gf, :conf, :snap)');
+                $insR = $pdo->prepare('INSERT INTO as27_ai_recommendations (plot_id, analysis_id, model_version, phenological_stage, rec_n_kg_per_tree, rec_p2o5_kg_per_tree, rec_k2o_kg_per_tree, rec_formula_text, bionplus_dosage_ml_per_tree, n_reduction_pct, est_cost_saving_pct, est_cost_saving_thb_per_rai, ph_om_advisory, guardrail_flags, confidence_score, input_snapshot_json) VALUES (:pid, :aid, :mv, :st, :rn, :rp, :rk, :ft, :bp, :nred, :csav, :cthb, :adv, :gf, :conf, :snap)');
                 $insR->execute([
                     ':pid' => $payload['plot_id'],
                     ':aid' => $analysisId,

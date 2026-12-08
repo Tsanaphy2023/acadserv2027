@@ -13,55 +13,55 @@ final class AdminCmsController
 {
     private const RESOURCE_MAP = [
         'settings' => [
-            'table' => 'project_settings',
+            'table' => 'as27_project_settings',
             'soft_delete' => false,
             'fields' => ['setting_key', 'setting_group', 'value_text', 'value_json', 'description_th'],
             'order' => 'id ASC',
         ],
         'communities' => [
-            'table' => 'communities',
+            'table' => 'as27_communities',
             'soft_delete' => true,
             'fields' => ['code', 'name_th', 'moo', 'subdistrict', 'district', 'province', 'mou_partner_name', 'mou_signed_date', 'target_farmers', 'center_lat', 'center_lng', 'is_active'],
             'order' => 'id ASC',
         ],
         'target-groups' => [
-            'table' => 'target_groups',
+            'table' => 'as27_target_groups',
             'soft_delete' => true,
             'fields' => ['group_code', 'name_th', 'group_type', 'community_id', 'enterprise_id', 'course_code', 'target_count', 'dedup_parent_group_id', 'is_active'],
             'order' => 'id ASC',
         ],
         'team' => [
-            'table' => 'team_profiles',
+            'table' => 'as27_team_profiles',
             'soft_delete' => true,
             'fields' => ['slug', 'user_id', 'name_th', 'name_en', 'project_role', 'leqs_sphere', 'department', 'faculty', 'accent_color', 'photo_path', 'bio', 'research_areas_json', 'display_order', 'is_active'],
             'order' => 'display_order ASC, id ASC',
         ],
         'activities' => [
-            'table' => 'activities',
+            'table' => 'as27_activities',
             'soft_delete' => true,
             'fields' => ['activity_code', 'activity_no', 'title_th', 'description_th', 'community_id', 'start_datetime', 'end_datetime', 'venue', 'capacity', 'waitlist_enabled', 'qr_checkin_token', 'is_public', 'status', 'is_active'],
             'order' => 'start_datetime ASC, id ASC',
         ],
         'announcements' => [
-            'table' => 'pr_announcements',
+            'table' => 'as27_pr_announcements',
             'soft_delete' => true,
             'fields' => ['slug', 'activity_id', 'title_th', 'summary_th', 'body_html', 'category', 'cover_image_path', 'qr_share_token', 'publish_status', 'published_at', 'is_pinned', 'is_active'],
             'order' => 'is_pinned DESC, id DESC',
         ],
         'budget' => [
-            'table' => 'budget_tracking',
+            'table' => 'as27_budget_tracking',
             'soft_delete' => true,
             'fields' => ['line_code', 'activity_no', 'quarter', 'item_name', 'unit_qty', 'unit_price', 'unit_label', 'planned_amount', 'disbursed_amount', 'disburse_date', 'voucher_ref', 'status', 'is_active'],
             'order' => 'activity_no ASC, quarter ASC, id ASC',
         ],
         'registrations' => [
-            'table' => 'activity_registrations',
+            'table' => 'as27_activity_registrations',
             'soft_delete' => true,
             'fields' => ['activity_id', 'user_id', 'applicant_name', 'phone', 'community_id', 'target_group_id', 'is_enterprise_member', 'status', 'notes', 'checked_in_at', 'is_active'],
             'order' => 'id DESC',
         ],
         'users' => [
-            'table' => 'users',
+            'table' => 'as27_users',
             'soft_delete' => true,
             'fields' => ['username', 'full_name', 'role', 'phone', 'email', 'community_id', 'enterprise_id', 'target_group_id', 'is_enterprise_member', 'student_id', 'student_major', 'is_active'],
             'order' => 'id ASC',
@@ -140,7 +140,7 @@ final class AdminCmsController
             $in = Response::jsonInput();
             $targetId = $id !== null && $id !== '' ? (int) $id : (int) ($in['id'] ?? 0);
             if ($targetId <= 0 && $resource === 'settings' && !empty($in['setting_key'])) {
-                $stmt = $pdo->prepare('UPDATE project_settings SET value_text = :vt, updated_by = :ub, updated_at = :now WHERE setting_key = :sk');
+                $stmt = $pdo->prepare('UPDATE as27_project_settings SET value_text = :vt, updated_by = :ub, updated_at = :now WHERE setting_key = :sk');
                 $stmt->execute([
                     ':vt' => (string) ($in['value_text'] ?? ''),
                     ':ub' => (int) $actor['id'],
@@ -239,12 +239,12 @@ final class AdminCmsController
 
         $synced = 0;
         foreach ($canonical as $m) {
-            $check = $pdo->prepare('SELECT id FROM team_profiles WHERE slug = :slug');
+            $check = $pdo->prepare('SELECT id FROM as27_team_profiles WHERE slug = :slug');
             $check->execute([':slug' => $m['slug']]);
             $existingId = $check->fetchColumn();
 
             if ($existingId) {
-                $upd = $pdo->prepare('UPDATE team_profiles SET name_th = :nth, name_en = :nen, project_role = :pr, leqs_sphere = :sp, department = :dept, accent_color = :ac, photo_path = :pp, bio = :bio, research_areas_json = :ra, display_order = :ord, is_active = 1, deleted_at = NULL, updated_at = :now WHERE slug = :slug');
+                $upd = $pdo->prepare('UPDATE as27_team_profiles SET name_th = :nth, name_en = :nen, project_role = :pr, leqs_sphere = :sp, department = :dept, accent_color = :ac, photo_path = :pp, bio = :bio, research_areas_json = :ra, display_order = :ord, is_active = 1, deleted_at = NULL, updated_at = :now WHERE slug = :slug');
                 $upd->execute([
                     ':nth' => $m['name_th'],
                     ':nen' => $m['name_en'],
@@ -260,7 +260,7 @@ final class AdminCmsController
                     ':slug' => $m['slug'],
                 ]);
             } else {
-                $ins = $pdo->prepare('INSERT INTO team_profiles (slug, name_th, name_en, project_role, leqs_sphere, department, accent_color, photo_path, bio, research_areas_json, display_order, is_active) VALUES (:slug, :nth, :nen, :pr, :sp, :dept, :ac, :pp, :bio, :ra, :ord, 1)');
+                $ins = $pdo->prepare('INSERT INTO as27_team_profiles (slug, name_th, name_en, project_role, leqs_sphere, department, accent_color, photo_path, bio, research_areas_json, display_order, is_active) VALUES (:slug, :nth, :nen, :pr, :sp, :dept, :ac, :pp, :bio, :ra, :ord, 1)');
                 $ins->execute([
                     ':slug' => $m['slug'],
                     ':nth' => $m['name_th'],
@@ -278,8 +278,8 @@ final class AdminCmsController
             $synced++;
         }
 
-        Auth::auditLog((int) $actor['id'], 'import_leqs_team', 'team_profiles', null, ['source' => $source, 'count' => $synced]);
-        $rows = $pdo->query('SELECT * FROM team_profiles WHERE is_active = 1 AND deleted_at IS NULL ORDER BY display_order ASC')->fetchAll();
+        Auth::auditLog((int) $actor['id'], 'import_leqs_team', 'as27_team_profiles', null, ['source' => $source, 'count' => $synced]);
+        $rows = $pdo->query('SELECT * FROM as27_team_profiles WHERE is_active = 1 AND deleted_at IS NULL ORDER BY display_order ASC')->fetchAll();
         Response::ok(['synced_count' => $synced, 'source' => $source, 'team' => $rows]);
     }
 

@@ -26,24 +26,24 @@ final class RcbdController
         $pdo = Database::pdo();
 
         $trials = $pdo->query("SELECT t.*, c.name_th AS community_name, c.province, p.plot_code, p.plot_name,
-            (SELECT COUNT(*) FROM rcbd_plot_units u WHERE u.trial_id = t.id) AS plot_units_count,
-            (SELECT COUNT(*) FROM rcbd_measurements m INNER JOIN rcbd_plot_units u ON m.unit_id = u.id WHERE u.trial_id = t.id) AS measurements_count
-            FROM rcbd_trials t
-            LEFT JOIN communities c ON t.community_id = c.id
-            LEFT JOIN durian_plots p ON t.plot_id = p.id
+            (SELECT COUNT(*) FROM as27_rcbd_plot_units u WHERE u.trial_id = t.id) AS plot_units_count,
+            (SELECT COUNT(*) FROM as27_rcbd_measurements m INNER JOIN as27_rcbd_plot_units u ON m.unit_id = u.id WHERE u.trial_id = t.id) AS measurements_count
+            FROM as27_rcbd_trials t
+            LEFT JOIN as27_communities c ON t.community_id = c.id
+            LEFT JOIN as27_durian_plots p ON t.plot_id = p.id
             ORDER BY t.id ASC")->fetchAll();
 
         $units = $pdo->query("SELECT u.id, u.trial_id, u.block_rep, u.block_rep AS replicate_no, u.treatment_code, u.tree_tag, t.trial_code, c.name_th AS community_name
-            FROM rcbd_plot_units u
-            LEFT JOIN rcbd_trials t ON u.trial_id = t.id
-            LEFT JOIN communities c ON t.community_id = c.id
+            FROM as27_rcbd_plot_units u
+            LEFT JOIN as27_rcbd_trials t ON u.trial_id = t.id
+            LEFT JOIN as27_communities c ON t.community_id = c.id
             ORDER BY u.trial_id ASC, u.block_rep ASC, u.treatment_code ASC")->fetchAll();
 
-        $activeTrials = (int) $pdo->query("SELECT COUNT(*) FROM rcbd_trials WHERE status IN ('active','completed')")->fetchColumn();
+        $activeTrials = (int) $pdo->query("SELECT COUNT(*) FROM as27_rcbd_trials WHERE status IN ('active','completed')")->fetchColumn();
         $totalUnits = count($units);
-        $measCount = (int) $pdo->query('SELECT COUNT(*) FROM rcbd_measurements')->fetchColumn();
-        $labCount = (int) $pdo->query("SELECT COUNT(*) FROM rcbd_measurements WHERE lab_sample_code IS NOT NULL AND lab_sample_code != ''")->fetchColumn();
-        $nDefCount = (int) $pdo->query('SELECT COUNT(*) FROM rcbd_measurements WHERE n_deficiency_symptom = 1')->fetchColumn();
+        $measCount = (int) $pdo->query('SELECT COUNT(*) FROM as27_rcbd_measurements')->fetchColumn();
+        $labCount = (int) $pdo->query("SELECT COUNT(*) FROM as27_rcbd_measurements WHERE lab_sample_code IS NOT NULL AND lab_sample_code != ''")->fetchColumn();
+        $nDefCount = (int) $pdo->query('SELECT COUNT(*) FROM as27_rcbd_measurements WHERE n_deficiency_symptom = 1')->fetchColumn();
 
         Response::ok([
             'trials' => $trials,
@@ -79,10 +79,10 @@ final class RcbdController
 
         $sql = "SELECT m.*, u.trial_id, u.treatment_code, u.block_rep, u.block_rep AS replicate_no, u.tree_tag,
             t.trial_code, t.community_id, c.name_th AS community_name
-            FROM rcbd_measurements m
-            INNER JOIN rcbd_plot_units u ON m.unit_id = u.id
-            INNER JOIN rcbd_trials t ON u.trial_id = t.id
-            LEFT JOIN communities c ON t.community_id = c.id";
+            FROM as27_rcbd_measurements m
+            INNER JOIN as27_rcbd_plot_units u ON m.unit_id = u.id
+            INNER JOIN as27_rcbd_trials t ON u.trial_id = t.id
+            LEFT JOIN as27_communities c ON t.community_id = c.id";
         if ($where !== []) {
             $sql .= ' WHERE ' . implode(' AND ', $where);
         }
@@ -141,12 +141,12 @@ final class RcbdController
         ];
 
         // Upsert by (unit_id, week_no)
-        $chk = $pdo->prepare('SELECT id FROM rcbd_measurements WHERE unit_id = :uid AND week_no = :wk LIMIT 1');
+        $chk = $pdo->prepare('SELECT id FROM as27_rcbd_measurements WHERE unit_id = :uid AND week_no = :wk LIMIT 1');
         $chk->execute([':uid' => $unitId, ':wk' => $weekNo]);
         $existingId = (int) ($chk->fetchColumn() ?: 0);
 
         if ($existingId > 0) {
-            $upd = $pdo->prepare('UPDATE rcbd_measurements SET measured_date=:dt, soil_avail_n=:n, soil_ext_p=:p, soil_exch_k=:k, soil_om_pct=:om, soil_ph=:ph, leaf_n_pct=:ln, rhizosphere_cfu_log10=:cfu, leaf_flush_score=:lf, spad_value=:spad, n_deficiency_symptom=:ndef, chem_fert_cost_per_rai=:cost, lab_sample_code=:lab, recorded_by=:rec WHERE id=:id');
+            $upd = $pdo->prepare('UPDATE as27_rcbd_measurements SET measured_date=:dt, soil_avail_n=:n, soil_ext_p=:p, soil_exch_k=:k, soil_om_pct=:om, soil_ph=:ph, leaf_n_pct=:ln, rhizosphere_cfu_log10=:cfu, leaf_flush_score=:lf, spad_value=:spad, n_deficiency_symptom=:ndef, chem_fert_cost_per_rai=:cost, lab_sample_code=:lab, recorded_by=:rec WHERE id=:id');
             $updParams = $fields;
             unset($updParams[':uid'], $updParams[':wk']);
             $updParams[':id'] = $existingId;
@@ -154,14 +154,14 @@ final class RcbdController
             $id = $existingId;
             $status = 200;
         } else {
-            $ins = $pdo->prepare('INSERT INTO rcbd_measurements (unit_id, week_no, measured_date, soil_avail_n, soil_ext_p, soil_exch_k, soil_om_pct, soil_ph, leaf_n_pct, rhizosphere_cfu_log10, leaf_flush_score, spad_value, n_deficiency_symptom, chem_fert_cost_per_rai, lab_sample_code, recorded_by) VALUES (:uid, :wk, :dt, :n, :p, :k, :om, :ph, :ln, :cfu, :lf, :spad, :ndef, :cost, :lab, :rec)');
+            $ins = $pdo->prepare('INSERT INTO as27_rcbd_measurements (unit_id, week_no, measured_date, soil_avail_n, soil_ext_p, soil_exch_k, soil_om_pct, soil_ph, leaf_n_pct, rhizosphere_cfu_log10, leaf_flush_score, spad_value, n_deficiency_symptom, chem_fert_cost_per_rai, lab_sample_code, recorded_by) VALUES (:uid, :wk, :dt, :n, :p, :k, :om, :ph, :ln, :cfu, :lf, :spad, :ndef, :cost, :lab, :rec)');
             $ins->execute($fields);
             $id = (int) $pdo->lastInsertId();
             $status = 201;
         }
 
-        Auth::auditLog((int) $actor['id'], 'upsert_rcbd', 'rcbd_measurements', (string) $id, ['unit_id' => $unitId, 'week_no' => $weekNo]);
-        $row = $pdo->query("SELECT * FROM rcbd_measurements WHERE id = {$id}")->fetch();
+        Auth::auditLog((int) $actor['id'], 'upsert_rcbd', 'as27_rcbd_measurements', (string) $id, ['unit_id' => $unitId, 'week_no' => $weekNo]);
+        $row = $pdo->query("SELECT * FROM as27_rcbd_measurements WHERE id = {$id}")->fetch();
         $row['plot_unit_id'] = (int) $row['unit_id'];
         $row['is_lab_sample'] = !empty($row['lab_sample_code']) ? 1 : 0;
         Response::ok($row, [], $status);
@@ -181,9 +181,9 @@ final class RcbdController
         }
 
         $sql = "SELECT t.trial_code AS site, u.block_rep AS block, u.treatment_code AS treatment, m.{$metric} AS value, m.n_deficiency_symptom
-            FROM rcbd_measurements m
-            INNER JOIN rcbd_plot_units u ON m.unit_id = u.id
-            INNER JOIN rcbd_trials t ON u.trial_id = t.id
+            FROM as27_rcbd_measurements m
+            INNER JOIN as27_rcbd_plot_units u ON m.unit_id = u.id
+            INNER JOIN as27_rcbd_trials t ON u.trial_id = t.id
             WHERE m.week_no = :wk AND m.{$metric} IS NOT NULL";
         $params = [':wk' => $weekNo];
         if ($trialId !== null && $trialId > 0) {
@@ -230,7 +230,7 @@ final class RcbdController
             'n_deficiency_count' => (int) ($result['n_deficiency_count'] ?? 0),
             'summary_th' => (string) ($result['summary_th'] ?? ''),
         ];
-        $ins = $pdo->prepare('INSERT INTO rcbd_anova_results (trial_id, variable_name, week_no, f_statistic, p_value, cv_pct, dmrt_groups_json, t2_or_t3_beats_t1) VALUES (:tid, :var, :wk, :f, :p, :cv, :dmrt, :beats)');
+        $ins = $pdo->prepare('INSERT INTO as27_rcbd_anova_results (trial_id, variable_name, week_no, f_statistic, p_value, cv_pct, dmrt_groups_json, t2_or_t3_beats_t1) VALUES (:tid, :var, :wk, :f, :p, :cv, :dmrt, :beats)');
         $ins->execute([
             ':tid' => $saveTrialId,
             ':var' => $metric,
@@ -243,14 +243,14 @@ final class RcbdController
         ]);
         $result['anova_result_id'] = (int) $pdo->lastInsertId();
 
-        Auth::auditLog((int) $actor['id'], 'run_anova', 'rcbd_anova_results', (string) $result['anova_result_id'], ['mode' => $mode, 'metric' => $metric, 'week_no' => $weekNo]);
+        Auth::auditLog((int) $actor['id'], 'run_anova', 'as27_rcbd_anova_results', (string) $result['anova_result_id'], ['mode' => $mode, 'metric' => $metric, 'week_no' => $weekNo]);
         Response::ok($result, [], 201);
     }
 
     public static function anovaHistory(): never
     {
         $pdo = Database::pdo();
-        $rows = $pdo->query('SELECT r.*, t.trial_code, c.name_th AS community_name FROM rcbd_anova_results r LEFT JOIN rcbd_trials t ON r.trial_id = t.id LEFT JOIN communities c ON t.community_id = c.id ORDER BY r.computed_at DESC, r.id DESC LIMIT 30')->fetchAll();
+        $rows = $pdo->query('SELECT r.*, t.trial_code, c.name_th AS community_name FROM as27_rcbd_anova_results r LEFT JOIN as27_rcbd_trials t ON r.trial_id = t.id LEFT JOIN as27_communities c ON t.community_id = c.id ORDER BY r.computed_at DESC, r.id DESC LIMIT 30')->fetchAll();
 
         foreach ($rows as &$r) {
             $decoded = json_decode((string) ($r['dmrt_groups_json'] ?? '{}'), true) ?: [];

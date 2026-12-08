@@ -34,7 +34,7 @@ final class Database
                     PDO::ATTR_EMULATE_PREPARES => false,
                     PDO::ATTR_TIMEOUT => 2,
                 ]);
-                if (!self::tableExistsMysql($pdo, 'budget_tracking')) {
+                if (!self::tableExistsMysql($pdo, 'as27_budget_tracking')) {
                     self::bootstrapMysql($pdo);
                 }
                 self::$pdo = $pdo;
@@ -64,7 +64,7 @@ final class Database
         $pdo->exec('PRAGMA foreign_keys = ON;');
         $pdo->exec('PRAGMA journal_mode = WAL;');
 
-        if ($needsBootstrap || !self::tableExistsSqlite($pdo, 'budget_tracking')) {
+        if ($needsBootstrap || !self::tableExistsSqlite($pdo, 'as27_budget_tracking')) {
             self::bootstrapSqlite($pdo);
         }
 

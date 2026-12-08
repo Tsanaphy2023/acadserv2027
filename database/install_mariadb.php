@@ -51,6 +51,6 @@ foreach (['schema_mysql.sql', 'seed_mysql.sql'] as $file) {
     $pdo->exec($sql);
 }
 
-$budget = (float) $pdo->query('SELECT COALESCE(SUM(planned_amount), 0) FROM budget_tracking WHERE is_active = 1 AND deleted_at IS NULL')->fetchColumn();
-$team = (int) $pdo->query('SELECT COUNT(*) FROM team_profiles WHERE is_active = 1 AND deleted_at IS NULL')->fetchColumn();
+$budget = (float) $pdo->query('SELECT COALESCE(SUM(planned_amount), 0) FROM as27_budget_tracking WHERE is_active = 1 AND deleted_at IS NULL')->fetchColumn();
+$team = (int) $pdo->query('SELECT COUNT(*) FROM as27_team_profiles WHERE is_active = 1 AND deleted_at IS NULL')->fetchColumn();
 echo "[OK] MariaDB bootstrap complete! Active Budget = " . number_format($budget, 2) . " THB | LEQs Team = {$team} members.\n";

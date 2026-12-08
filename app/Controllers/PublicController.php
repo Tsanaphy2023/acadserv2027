@@ -14,7 +14,7 @@ final class PublicController
         $pdo = Database::pdo();
 
         // 1. Project settings
-        $settingsRows = $pdo->query('SELECT setting_key, setting_group, value_text, description_th FROM project_settings ORDER BY id ASC')->fetchAll();
+        $settingsRows = $pdo->query('SELECT setting_key, setting_group, value_text, description_th FROM as27_project_settings ORDER BY id ASC')->fetchAll();
         $settingsMap = [];
         $kpis = [];
         foreach ($settingsRows as $r) {
@@ -25,7 +25,7 @@ final class PublicController
         }
 
         // 2. Dynamic Budget Summary (from live active rows in budget_tracking)
-        $budgetRows = $pdo->query('SELECT activity_no, quarter, planned_amount, disbursed_amount FROM budget_tracking WHERE is_active = 1 AND deleted_at IS NULL')->fetchAll();
+        $budgetRows = $pdo->query('SELECT activity_no, quarter, planned_amount, disbursed_amount FROM as27_budget_tracking WHERE is_active = 1 AND deleted_at IS NULL')->fetchAll();
         $totalBudget = 0.0;
         $totalDisbursed = 0.0;
         $quarters = ['Q1' => 0.0, 'Q2' => 0.0, 'Q3' => 0.0, 'Q4' => 0.0];
@@ -45,12 +45,12 @@ final class PublicController
         ksort($byActivity);
 
         // 3. Active communities, target groups, announcements, activities
-        $communities = $pdo->query('SELECT id, code, name_th, moo, subdistrict, district, province, mou_partner_name, target_farmers, center_lat, center_lng FROM communities WHERE is_active = 1 AND deleted_at IS NULL ORDER BY id ASC')->fetchAll();
-        $targetGroups = $pdo->query('SELECT id, group_code, name_th, group_type, community_id, enterprise_id, course_code, target_count, dedup_parent_group_id FROM target_groups WHERE is_active = 1 AND deleted_at IS NULL ORDER BY id ASC')->fetchAll();
-        $announcements = $pdo->query("SELECT id, slug, activity_id, title_th, summary_th, body_html, category, cover_image_path, qr_share_token, published_at, is_pinned FROM pr_announcements WHERE is_active = 1 AND deleted_at IS NULL AND publish_status = 'published' ORDER BY is_pinned DESC, published_at DESC, id DESC")->fetchAll();
+        $communities = $pdo->query('SELECT id, code, name_th, moo, subdistrict, district, province, mou_partner_name, target_farmers, center_lat, center_lng FROM as27_communities WHERE is_active = 1 AND deleted_at IS NULL ORDER BY id ASC')->fetchAll();
+        $targetGroups = $pdo->query('SELECT id, group_code, name_th, group_type, community_id, enterprise_id, course_code, target_count, dedup_parent_group_id FROM as27_target_groups WHERE is_active = 1 AND deleted_at IS NULL ORDER BY id ASC')->fetchAll();
+        $announcements = $pdo->query("SELECT id, slug, activity_id, title_th, summary_th, body_html, category, cover_image_path, qr_share_token, published_at, is_pinned FROM as27_pr_announcements WHERE is_active = 1 AND deleted_at IS NULL AND publish_status = 'published' ORDER BY is_pinned DESC, published_at DESC, id DESC")->fetchAll();
         $activities = $pdo->query("SELECT a.id, a.activity_code, a.activity_no, a.title_th, a.description_th, a.community_id, a.start_datetime, a.end_datetime, a.venue, a.capacity, a.waitlist_enabled, a.status,
-            (SELECT COUNT(*) FROM activity_registrations r WHERE r.activity_id = a.id AND r.is_active = 1 AND r.deleted_at IS NULL AND r.status IN ('approved','pending')) AS registered_count
-            FROM activities a WHERE a.is_active = 1 AND a.deleted_at IS NULL AND a.is_public = 1 ORDER BY a.start_datetime ASC, a.id ASC")->fetchAll();
+            (SELECT COUNT(*) FROM as27_activity_registrations r WHERE r.activity_id = a.id AND r.is_active = 1 AND r.deleted_at IS NULL AND r.status IN ('approved','pending')) AS registered_count
+            FROM as27_activities a WHERE a.is_active = 1 AND a.deleted_at IS NULL AND a.is_public = 1 ORDER BY a.start_datetime ASC, a.id ASC")->fetchAll();
 
         Response::ok([
             'project_settings' => $settingsMap,
@@ -71,7 +71,7 @@ final class PublicController
     public static function team(): never
     {
         $pdo = Database::pdo();
-        $rows = $pdo->query('SELECT id, slug, user_id, name_th, name_en, project_role, leqs_sphere, department, faculty, accent_color, photo_path, bio, research_areas_json, display_order FROM team_profiles WHERE is_active = 1 AND deleted_at IS NULL ORDER BY display_order ASC, id ASC')->fetchAll();
+        $rows = $pdo->query('SELECT id, slug, user_id, name_th, name_en, project_role, leqs_sphere, department, faculty, accent_color, photo_path, bio, research_areas_json, display_order FROM as27_team_profiles WHERE is_active = 1 AND deleted_at IS NULL ORDER BY display_order ASC, id ASC')->fetchAll();
 
         foreach ($rows as &$row) {
             $decoded = json_decode((string) ($row['research_areas_json'] ?? '[]'), true);
@@ -98,7 +98,7 @@ final class PublicController
         }
 
         $pdo = Database::pdo();
-        $actStmt = $pdo->prepare('SELECT id, title_th, capacity, waitlist_enabled FROM activities WHERE id = :id AND is_active = 1 AND deleted_at IS NULL');
+        $actStmt = $pdo->prepare('SELECT id, title_th, capacity, waitlist_enabled FROM as27_activities WHERE id = :id AND is_active = 1 AND deleted_at IS NULL');
         $actStmt->execute([':id' => $activityId]);
         $activity = $actStmt->fetch();
         if (!$activity) {
@@ -109,7 +109,7 @@ final class PublicController
         $dedupWarning = null;
 
         // Check duplicate in same activity
-        $dupStmt = $pdo->prepare('SELECT id, status, qr_ticket_token FROM activity_registrations WHERE activity_id = :aid AND dedup_key = :dk AND is_active = 1 AND deleted_at IS NULL');
+        $dupStmt = $pdo->prepare('SELECT id, status, qr_ticket_token FROM as27_activity_registrations WHERE activity_id = :aid AND dedup_key = :dk AND is_active = 1 AND deleted_at IS NULL');
         $dupStmt->execute([':aid' => $activityId, ':dk' => $dedupKey]);
         $existing = $dupStmt->fetch();
         if ($existing) {
@@ -127,13 +127,13 @@ final class PublicController
         }
 
         // Check capacity vs waitlist
-        $cntStmt = $pdo->prepare("SELECT COUNT(*) FROM activity_registrations WHERE activity_id = :aid AND is_active = 1 AND deleted_at IS NULL AND status IN ('approved','pending')");
+        $cntStmt = $pdo->prepare("SELECT COUNT(*) FROM as27_activity_registrations WHERE activity_id = :aid AND is_active = 1 AND deleted_at IS NULL AND status IN ('approved','pending')");
         $cntStmt->execute([':aid' => $activityId]);
         $currentCount = (int) $cntStmt->fetchColumn();
         $status = ($currentCount >= (int) $activity['capacity']) ? 'waitlisted' : 'approved';
 
         $qrToken = bin2hex(random_bytes(16));
-        $ins = $pdo->prepare('INSERT INTO activity_registrations (activity_id, applicant_name, phone, community_id, target_group_id, is_enterprise_member, dedup_key, status, qr_ticket_token, notes, pdpa_consent_accepted, created_at) VALUES (:aid, :name, :phone, :cid, :tgid, :ent, :dk, :st, :qr, :notes, 1, :now)');
+        $ins = $pdo->prepare('INSERT INTO as27_activity_registrations (activity_id, applicant_name, phone, community_id, target_group_id, is_enterprise_member, dedup_key, status, qr_ticket_token, notes, pdpa_consent_accepted, created_at) VALUES (:aid, :name, :phone, :cid, :tgid, :ent, :dk, :st, :qr, :notes, 1, :now)');
         $ins->execute([
             ':aid' => $activityId,
             ':name' => $fullName,

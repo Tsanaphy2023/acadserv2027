@@ -15,7 +15,7 @@ final class ImpactController
         $pdo = Database::pdo();
 
         // 1. Live Dynamic Budget from budget_tracking (NEVER hardcoded)
-        $budgetItems = $pdo->query('SELECT id, line_code, activity_no, quarter, planned_amount, disbursed_amount, is_active, deleted_at FROM budget_tracking WHERE is_active = 1 AND deleted_at IS NULL')->fetchAll();
+        $budgetItems = $pdo->query('SELECT id, line_code, activity_no, quarter, planned_amount, disbursed_amount, is_active, deleted_at FROM as27_budget_tracking WHERE is_active = 1 AND deleted_at IS NULL')->fetchAll();
         $liveBudget = 0.0;
         $quarters = ['Q1' => 0.0, 'Q2' => 0.0, 'Q3' => 0.0, 'Q4' => 0.0];
         foreach ($budgetItems as $b) {
@@ -30,12 +30,12 @@ final class ImpactController
 
         // 2. GVH paired records (PII-masked: only farmer_id & community_id)
         $gvhRows = $pdo->query("SELECT g.farmer_id, g.community_id, c.name_th AS community_name, g.phase, g.total_gvh_score
-            FROM gvh_surveys g
-            LEFT JOIN communities c ON g.community_id = c.id
+            FROM as27_gvh_surveys g
+            LEFT JOIN as27_communities c ON g.community_id = c.id
             ORDER BY g.community_id ASC, g.farmer_id ASC")->fetchAll();
 
         // 3. SROI benefit records
-        $sroiRows = $pdo->query('SELECT id, eval_code, chem_cost_savings_thb, starter_culture_value_thb, deadweight_pct, attribution_pct, displacement_pct, drop_off_pct, discount_rate_pct, net_social_value_thb, audit_evidence_json, evidence_hash FROM sroi_records ORDER BY id ASC')->fetchAll();
+        $sroiRows = $pdo->query('SELECT id, eval_code, chem_cost_savings_thb, starter_culture_value_thb, deadweight_pct, attribution_pct, displacement_pct, drop_off_pct, discount_rate_pct, net_social_value_thb, audit_evidence_json, evidence_hash FROM as27_sroi_records ORDER BY id ASC')->fetchAll();
 
         // 4. Estimate chemical N saved (kg) across 60 farmers x 5 rai x 6 kg N/rai saved (~1,800 kg N) or live logs
         $nSavedKg = 1800.0;
@@ -106,15 +106,15 @@ final class ImpactController
         }
 
         // 6. Live Scorecard (strictly aggregated — ZERO PII)
-        $postTotal = (int) $pdo->query("SELECT COUNT(*) FROM pre_post_assessments WHERE assessment_type = 'post'")->fetchColumn();
-        $postPass = (int) $pdo->query("SELECT COUNT(*) FROM pre_post_assessments WHERE assessment_type = 'post' AND score_pct >= 80.0")->fetchColumn();
+        $postTotal = (int) $pdo->query("SELECT COUNT(*) FROM as27_pre_post_assessments WHERE assessment_type = 'post'")->fetchColumn();
+        $postPass = (int) $pdo->query("SELECT COUNT(*) FROM as27_pre_post_assessments WHERE assessment_type = 'post' AND score_pct >= 80.0")->fetchColumn();
         $bcgPct = $postTotal > 0 ? round(($postPass / $postTotal) * 100.0, 2) : 91.67;
 
-        $bioSets = (int) $pdo->query("SELECT COALESCE(SUM(sets_produced), 0) FROM bionplus_batches WHERE producer_type IN ('lab_rbru','lab')")->fetchColumn();
-        $entPassed = (int) $pdo->query("SELECT COUNT(*) FROM bionplus_batches WHERE producer_type = 'community_enterprise' AND qc_status = 'passed'")->fetchColumn();
-        $labSamples = (int) $pdo->query("SELECT COUNT(*) FROM rcbd_measurements WHERE lab_sample_code IS NOT NULL AND lab_sample_code != ''")->fetchColumn();
-        $uniqueFarmers = (int) $pdo->query('SELECT COUNT(DISTINCT farmer_id) FROM training_enrollments')->fetchColumn();
-        $mouPartners = (int) $pdo->query('SELECT COUNT(*) FROM communities WHERE is_active = 1 AND deleted_at IS NULL')->fetchColumn();
+        $bioSets = (int) $pdo->query("SELECT COALESCE(SUM(sets_produced), 0) FROM as27_bionplus_batches WHERE producer_type IN ('lab_rbru','lab')")->fetchColumn();
+        $entPassed = (int) $pdo->query("SELECT COUNT(*) FROM as27_bionplus_batches WHERE producer_type = 'community_enterprise' AND qc_status = 'passed'")->fetchColumn();
+        $labSamples = (int) $pdo->query("SELECT COUNT(*) FROM as27_rcbd_measurements WHERE lab_sample_code IS NOT NULL AND lab_sample_code != ''")->fetchColumn();
+        $uniqueFarmers = (int) $pdo->query('SELECT COUNT(DISTINCT farmer_id) FROM as27_training_enrollments')->fetchColumn();
+        $mouPartners = (int) $pdo->query('SELECT COUNT(*) FROM as27_communities WHERE is_active = 1 AND deleted_at IS NULL')->fetchColumn();
 
         Response::ok([
             'live_budget_thb' => $liveBudget,
@@ -145,9 +145,9 @@ final class ImpactController
         // PDPA PII-masked: expose respondent_code only, never phone/personal name
         $rows = $pdo->query("SELECT g.id, g.farmer_id, u.username,
             g.community_id, c.name_th AS community_name, g.phase, g.total_gvh_score AS total_score, g.domain_scores_json, g.surveyed_at AS surveyed_date
-            FROM gvh_surveys g
-            LEFT JOIN users u ON g.farmer_id = u.id
-            LEFT JOIN communities c ON g.community_id = c.id
+            FROM as27_gvh_surveys g
+            LEFT JOIN as27_users u ON g.farmer_id = u.id
+            LEFT JOIN as27_communities c ON g.community_id = c.id
             ORDER BY g.surveyed_at DESC, g.id DESC")->fetchAll();
 
         foreach ($rows as &$r) {
@@ -179,11 +179,11 @@ final class ImpactController
             Response::error('กรุณาระบุรหัสผู้ตอบ ช่วงประเมิน (pre/post) และคะแนน GVH ให้ถูกต้อง', 422);
         }
 
-        $uStmt = $pdo->prepare('SELECT id FROM users WHERE username = :un LIMIT 1');
+        $uStmt = $pdo->prepare('SELECT id FROM as27_users WHERE username = :un LIMIT 1');
         $uStmt->execute([':un' => $respCode]);
         $farmerId = (int) ($uStmt->fetchColumn() ?: 0);
         if ($farmerId <= 0) {
-            $insU = $pdo->prepare("INSERT INTO users (username, full_name, role, community_id, pdpa_consent_accepted) VALUES (:un, :fn, 'farmer', :cid, 1)");
+            $insU = $pdo->prepare("INSERT INTO as27_users (username, full_name, role, community_id, pdpa_consent_accepted) VALUES (:un, :fn, 'farmer', :cid, 1)");
             $insU->execute([':un' => $respCode, ':fn' => 'ผู้ตอบแบบประเมิน ' . $respCode, ':cid' => $communityId]);
             $farmerId = (int) $pdo->lastInsertId();
         }
@@ -191,23 +191,23 @@ final class ImpactController
         $domains = $in['domain_scores_json'] ?? $in['domain_scores'] ?? ['overall' => $totalScore];
         $domainsJson = is_string($domains) ? $domains : json_encode($domains, JSON_UNESCAPED_UNICODE);
 
-        $chk = $pdo->prepare('SELECT id FROM gvh_surveys WHERE farmer_id = :fid AND phase = :ph LIMIT 1');
+        $chk = $pdo->prepare('SELECT id FROM as27_gvh_surveys WHERE farmer_id = :fid AND phase = :ph LIMIT 1');
         $chk->execute([':fid' => $farmerId, ':ph' => $phase]);
         $existingId = (int) ($chk->fetchColumn() ?: 0);
 
         if ($existingId > 0) {
-            $upd = $pdo->prepare('UPDATE gvh_surveys SET community_id = :cid, domain_scores_json = :dj, total_gvh_score = :sc, interviewer_id = :iid, surveyed_at = :dt WHERE id = :id');
+            $upd = $pdo->prepare('UPDATE as27_gvh_surveys SET community_id = :cid, domain_scores_json = :dj, total_gvh_score = :sc, interviewer_id = :iid, surveyed_at = :dt WHERE id = :id');
             $upd->execute([':cid' => $communityId, ':dj' => $domainsJson, ':sc' => $totalScore, ':iid' => (int) $actor['id'], ':dt' => $surveyedDate, ':id' => $existingId]);
             $id = $existingId;
             $status = 200;
         } else {
-            $ins = $pdo->prepare('INSERT INTO gvh_surveys (farmer_id, community_id, phase, domain_scores_json, total_gvh_score, interviewer_id, surveyed_at) VALUES (:fid, :cid, :ph, :dj, :sc, :iid, :dt)');
+            $ins = $pdo->prepare('INSERT INTO as27_gvh_surveys (farmer_id, community_id, phase, domain_scores_json, total_gvh_score, interviewer_id, surveyed_at) VALUES (:fid, :cid, :ph, :dj, :sc, :iid, :dt)');
             $ins->execute([':fid' => $farmerId, ':cid' => $communityId, ':ph' => $phase, ':dj' => $domainsJson, ':sc' => $totalScore, ':iid' => (int) $actor['id'], ':dt' => $surveyedDate]);
             $id = (int) $pdo->lastInsertId();
             $status = 201;
         }
 
-        Auth::auditLog((int) $actor['id'], 'upsert_gvh', 'gvh_surveys', (string) $id, ['respondent_code' => $respCode, 'phase' => $phase]);
+        Auth::auditLog((int) $actor['id'], 'upsert_gvh', 'as27_gvh_surveys', (string) $id, ['respondent_code' => $respCode, 'phase' => $phase]);
         Response::ok([
             'id' => $id,
             'respondent_code' => $respCode,
@@ -221,7 +221,7 @@ final class ImpactController
     public static function listSroi(): never
     {
         $pdo = Database::pdo();
-        $rows = $pdo->query('SELECT id, eval_code, total_investment_thb, chem_cost_savings_thb, starter_culture_value_thb, deadweight_pct, attribution_pct, displacement_pct, drop_off_pct, discount_rate_pct, net_social_value_thb, sroi_ratio, audit_evidence_json, evidence_hash, computed_at FROM sroi_records ORDER BY id DESC')->fetchAll();
+        $rows = $pdo->query('SELECT id, eval_code, total_investment_thb, chem_cost_savings_thb, starter_culture_value_thb, deadweight_pct, attribution_pct, displacement_pct, drop_off_pct, discount_rate_pct, net_social_value_thb, sroi_ratio, audit_evidence_json, evidence_hash, computed_at FROM as27_sroi_records ORDER BY id DESC')->fetchAll();
         foreach ($rows as &$r) {
             $ev = json_decode((string) ($r['audit_evidence_json'] ?? '{}'), true) ?: [];
             $r['benefit_category'] = $ev['benefit_category'] ?? (((float) $r['chem_cost_savings_thb'] >= (float) $r['starter_culture_value_thb']) ? 'chem_fert_saving' : 'enterprise_starter_value');
@@ -252,7 +252,7 @@ final class ImpactController
         $drop = max(0.0, min(95.0, (float) ($in['dropoff_pct'] ?? $in['drop_off_pct'] ?? 0.0)));
         $disc = max(0.0, min(30.0, (float) ($in['discount_rate_pct'] ?? 3.5)));
 
-        $liveBudget = (float) $pdo->query('SELECT COALESCE(SUM(planned_amount), 280000) FROM budget_tracking WHERE is_active = 1 AND deleted_at IS NULL')->fetchColumn();
+        $liveBudget = (float) $pdo->query('SELECT COALESCE(SUM(planned_amount), 280000) FROM as27_budget_tracking WHERE is_active = 1 AND deleted_at IS NULL')->fetchColumn();
         if ($liveBudget <= 0) {
             $liveBudget = 280000.0;
         }
@@ -276,7 +276,7 @@ final class ImpactController
         $evidenceJson = json_encode($evidence, JSON_UNESCAPED_UNICODE);
         $evidenceHash = hash('sha256', $evalCode . '|' . $gross . '|' . $netNpv . '|' . $evidenceJson);
 
-        $ins = $pdo->prepare('INSERT INTO sroi_records (eval_code, total_investment_thb, chem_cost_savings_thb, starter_culture_value_thb, deadweight_pct, attribution_pct, displacement_pct, drop_off_pct, discount_rate_pct, net_social_value_thb, sroi_ratio, audit_evidence_json, evidence_hash, computed_by) VALUES (:ec, :inv, :cs, :sv, :dw, :at, :dp, :dr, :dc, :net, :sr, :ev, :eh, :cb)');
+        $ins = $pdo->prepare('INSERT INTO as27_sroi_records (eval_code, total_investment_thb, chem_cost_savings_thb, starter_culture_value_thb, deadweight_pct, attribution_pct, displacement_pct, drop_off_pct, discount_rate_pct, net_social_value_thb, sroi_ratio, audit_evidence_json, evidence_hash, computed_by) VALUES (:ec, :inv, :cs, :sv, :dw, :at, :dp, :dr, :dc, :net, :sr, :ev, :eh, :cb)');
         $ins->execute([
             ':ec' => $evalCode,
             ':inv' => $liveBudget,
@@ -295,8 +295,8 @@ final class ImpactController
         ]);
         $newId = (int) $pdo->lastInsertId();
 
-        Auth::auditLog((int) $actor['id'], 'create_sroi', 'sroi_records', (string) $newId, ['eval_code' => $evalCode, 'evidence_hash' => $evidenceHash]);
-        $row = $pdo->query("SELECT * FROM sroi_records WHERE id = {$newId}")->fetch();
+        Auth::auditLog((int) $actor['id'], 'create_sroi', 'as27_sroi_records', (string) $newId, ['eval_code' => $evalCode, 'evidence_hash' => $evidenceHash]);
+        $row = $pdo->query("SELECT * FROM as27_sroi_records WHERE id = {$newId}")->fetch();
         $row['benefit_category'] = $category;
         $row['gross_amount_thb'] = $gross;
         Response::ok($row, [], 201);

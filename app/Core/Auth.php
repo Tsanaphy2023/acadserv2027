@@ -24,7 +24,7 @@ final class Auth
         // Record session hash
         try {
             $pdo = Database::pdo();
-            $stmt = $pdo->prepare('INSERT INTO user_sessions (user_id, token_hash, device_info, ip_address, expires_at) VALUES (:uid, :th, :dev, :ip, :exp)');
+            $stmt = $pdo->prepare('INSERT INTO as27_user_sessions (user_id, token_hash, device_info, ip_address, expires_at) VALUES (:uid, :th, :dev, :ip, :exp)');
             $stmt->execute([
                 ':uid' => (int) $user['id'],
                 ':th' => hash('sha256', $token),
@@ -63,7 +63,7 @@ final class Auth
         }
 
         $pdo = Database::pdo();
-        $stmt = $pdo->prepare('SELECT id, username, full_name, role, phone, community_id, enterprise_id, is_enterprise_member, student_id, student_major FROM users WHERE id = :id AND is_active = 1 AND deleted_at IS NULL');
+        $stmt = $pdo->prepare('SELECT id, username, full_name, role, phone, community_id, enterprise_id, is_enterprise_member, student_id, student_major FROM as27_users WHERE id = :id AND is_active = 1 AND deleted_at IS NULL');
         $stmt->execute([':id' => (int) $claims['sub']]);
         $user = $stmt->fetch();
         return $user ?: null;
@@ -91,7 +91,7 @@ final class Auth
     {
         try {
             $pdo = Database::pdo();
-            $stmt = $pdo->prepare('INSERT INTO audit_logs (actor_id, action, target_table, target_id, ip_address, meta_json) VALUES (:actor, :act, :tbl, :tid, :ip, :meta)');
+            $stmt = $pdo->prepare('INSERT INTO as27_audit_logs (actor_id, action, target_table, target_id, ip_address, meta_json) VALUES (:actor, :act, :tbl, :tid, :ip, :meta)');
             $stmt->execute([
                 ':actor' => $actorId,
                 ':act' => $action,

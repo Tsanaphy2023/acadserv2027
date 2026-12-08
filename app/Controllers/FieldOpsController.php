@@ -14,10 +14,10 @@ final class FieldOpsController
     {
         $pdo = Database::pdo();
         $rows = $pdo->query("SELECT e.*, c.name_th AS community_name, a.title_th AS activity_title,
-            (SELECT COUNT(*) FROM field_checkins fc WHERE fc.field_event_id = e.id) AS checkin_count
-            FROM field_events e
-            LEFT JOIN communities c ON e.community_id = c.id
-            LEFT JOIN activities a ON e.activity_id = a.id
+            (SELECT COUNT(*) FROM as27_field_checkins fc WHERE fc.field_event_id = e.id) AS checkin_count
+            FROM as27_field_events e
+            LEFT JOIN as27_communities c ON e.community_id = c.id
+            LEFT JOIN as27_activities a ON e.activity_id = a.id
             WHERE e.is_active = 1 AND e.deleted_at IS NULL
             ORDER BY e.event_date DESC, e.id DESC")->fetchAll();
 
@@ -47,7 +47,7 @@ final class FieldOpsController
         }
 
         $qrToken = bin2hex(random_bytes(16));
-        $ins = $pdo->prepare('INSERT INTO field_events (activity_id, community_id, title_th, event_date, venue, gps_lat, gps_lng, qr_checkin_token, lead_user_id, status) VALUES (:aid, :cid, :title, :dt, :venue, :lat, :lng, :qr, :lead, :st)');
+        $ins = $pdo->prepare('INSERT INTO as27_field_events (activity_id, community_id, title_th, event_date, venue, gps_lat, gps_lng, qr_checkin_token, lead_user_id, status) VALUES (:aid, :cid, :title, :dt, :venue, :lat, :lng, :qr, :lead, :st)');
         $ins->execute([
             ':aid' => !empty($in['activity_id']) ? (int) $in['activity_id'] : null,
             ':cid' => $communityId,
@@ -62,8 +62,8 @@ final class FieldOpsController
         ]);
 
         $newId = (int) $pdo->lastInsertId();
-        Auth::auditLog((int) $actor['id'], 'create', 'field_events', (string) $newId);
-        $row = $pdo->query("SELECT * FROM field_events WHERE id = {$newId}")->fetch();
+        Auth::auditLog((int) $actor['id'], 'create', 'as27_field_events', (string) $newId);
+        $row = $pdo->query("SELECT * FROM as27_field_events WHERE id = {$newId}")->fetch();
         $row['title'] = $row['title_th'];
         $row['location_name'] = $row['venue'];
         Response::ok($row, [], 201);
@@ -78,10 +78,10 @@ final class FieldOpsController
             COALESCE(r.applicant_name, u.full_name, 'ผู้เข้าร่วมภาคสนาม') AS full_name,
             COALESCE(r.phone, u.phone, '') AS phone,
             r.qr_ticket_token
-            FROM field_checkins fc
-            LEFT JOIN field_events e ON fc.field_event_id = e.id
-            LEFT JOIN activity_registrations r ON fc.registration_id = r.id
-            LEFT JOIN users u ON fc.user_id = u.id";
+            FROM as27_field_checkins fc
+            LEFT JOIN as27_field_events e ON fc.field_event_id = e.id
+            LEFT JOIN as27_activity_registrations r ON fc.registration_id = r.id
+            LEFT JOIN as27_users u ON fc.user_id = u.id";
         if ($eventId > 0) {
             $stmt = $pdo->prepare($sql . ' WHERE fc.field_event_id = :eid ORDER BY fc.checked_in_at DESC, fc.id DESC');
             $stmt->execute([':eid' => $eventId]);
@@ -106,7 +106,7 @@ final class FieldOpsController
 
         $clientUuid = trim((string) ($in['client_uuid'] ?? ($_SERVER['HTTP_X_IDEMPOTENCY_KEY'] ?? '')));
         if ($clientUuid !== '') {
-            $dup = $pdo->prepare('SELECT * FROM field_checkins WHERE client_uuid = :cu LIMIT 1');
+            $dup = $pdo->prepare('SELECT * FROM as27_field_checkins WHERE client_uuid = :cu LIMIT 1');
             $dup->execute([':cu' => $clientUuid]);
             $existing = $dup->fetch();
             if ($existing) {
@@ -122,7 +122,7 @@ final class FieldOpsController
         $userId = null;
 
         if ($qrToken !== '') {
-            $rStmt = $pdo->prepare('SELECT id, user_id, applicant_name, phone FROM activity_registrations WHERE qr_ticket_token = :qr AND is_active = 1 AND deleted_at IS NULL LIMIT 1');
+            $rStmt = $pdo->prepare('SELECT id, user_id, applicant_name, phone FROM as27_activity_registrations WHERE qr_ticket_token = :qr AND is_active = 1 AND deleted_at IS NULL LIMIT 1');
             $rStmt->execute([':qr' => $qrToken]);
             $reg = $rStmt->fetch();
             if (!$reg) {
@@ -134,7 +134,7 @@ final class FieldOpsController
             $phone = (string) $reg['phone'];
 
             // Prevent duplicate check-in for same event + registration
-            $dupReg = $pdo->prepare('SELECT * FROM field_checkins WHERE field_event_id = :eid AND registration_id = :rid LIMIT 1');
+            $dupReg = $pdo->prepare('SELECT * FROM as27_field_checkins WHERE field_event_id = :eid AND registration_id = :rid LIMIT 1');
             $dupReg->execute([':eid' => $eventId, ':rid' => $registrationId]);
             $existingReg = $dupReg->fetch();
             if ($existingReg) {
@@ -146,13 +146,13 @@ final class FieldOpsController
         } elseif ($fullName !== '') {
             // Manual check-in: resolve or create lightweight farmer record
             if ($phone !== '') {
-                $uStmt = $pdo->prepare('SELECT id FROM users WHERE phone = :ph LIMIT 1');
+                $uStmt = $pdo->prepare('SELECT id FROM as27_users WHERE phone = :ph LIMIT 1');
                 $uStmt->execute([':ph' => $phone]);
                 $userId = (int) ($uStmt->fetchColumn() ?: 0);
             }
             if (!$userId) {
                 $uname = 'chk_' . substr(bin2hex(random_bytes(4)), 0, 8);
-                $insU = $pdo->prepare("INSERT INTO users (username, full_name, role, phone, pdpa_consent_accepted) VALUES (:un, :fn, 'farmer', :ph, 1)");
+                $insU = $pdo->prepare("INSERT INTO as27_users (username, full_name, role, phone, pdpa_consent_accepted) VALUES (:un, :fn, 'farmer', :ph, 1)");
                 $insU->execute([':un' => $uname, ':fn' => $fullName, ':ph' => $phone !== '' ? $phone : null]);
                 $userId = (int) $pdo->lastInsertId();
             }
@@ -168,7 +168,7 @@ final class FieldOpsController
         };
 
         $now = Database::now();
-        $ins = $pdo->prepare('INSERT INTO field_checkins (field_event_id, user_id, registration_id, checkin_method, gps_lat, gps_lng, checked_in_by, checked_in_at, client_uuid) VALUES (:eid, :uid, :rid, :m, :lat, :lng, :cby, :cat, :cu)');
+        $ins = $pdo->prepare('INSERT INTO as27_field_checkins (field_event_id, user_id, registration_id, checkin_method, gps_lat, gps_lng, checked_in_by, checked_in_at, client_uuid) VALUES (:eid, :uid, :rid, :m, :lat, :lng, :cby, :cat, :cu)');
         $ins->execute([
             ':eid' => $eventId,
             ':uid' => $userId,
@@ -183,12 +183,12 @@ final class FieldOpsController
         $newId = (int) $pdo->lastInsertId();
 
         if ($registrationId !== null) {
-            $updR = $pdo->prepare('UPDATE activity_registrations SET checked_in_at = :now WHERE id = :id');
+            $updR = $pdo->prepare('UPDATE as27_activity_registrations SET checked_in_at = :now WHERE id = :id');
             $updR->execute([':now' => $now, ':id' => $registrationId]);
         }
 
-        Auth::auditLog($actor ? (int) $actor['id'] : null, 'checkin', 'field_checkins', (string) $newId, ['event_id' => $eventId]);
-        $row = $pdo->query("SELECT * FROM field_checkins WHERE id = {$newId}")->fetch();
+        Auth::auditLog($actor ? (int) $actor['id'] : null, 'checkin', 'as27_field_checkins', (string) $newId, ['event_id' => $eventId]);
+        $row = $pdo->query("SELECT * FROM as27_field_checkins WHERE id = {$newId}")->fetch();
         $row['full_name'] = $fullName;
         $row['phone'] = $phone;
         $row['qr_ticket_token'] = $qrToken !== '' ? $qrToken : null;
@@ -199,8 +199,8 @@ final class FieldOpsController
     {
         $pdo = Database::pdo();
         $rows = $pdo->query("SELECT t.*,
-            (SELECT COUNT(*) FROM dynamic_form_submissions s WHERE s.template_id = t.id) AS submission_count
-            FROM dynamic_form_templates t
+            (SELECT COUNT(*) FROM as27_dynamic_form_submissions s WHERE s.template_id = t.id) AS submission_count
+            FROM as27_dynamic_form_templates t
             WHERE t.is_active = 1 AND t.deleted_at IS NULL
             ORDER BY t.id DESC")->fetchAll();
 
@@ -253,7 +253,7 @@ final class FieldOpsController
             'fields' => $rawSchema,
         ];
 
-        $ins = $pdo->prepare('INSERT INTO dynamic_form_templates (form_code, title_th, module_type, schema_json, version, is_active, created_by) VALUES (:fc, :title, :mt, :sj, 1, 1, :cb)');
+        $ins = $pdo->prepare('INSERT INTO as27_dynamic_form_templates (form_code, title_th, module_type, schema_json, version, is_active, created_by) VALUES (:fc, :title, :mt, :sj, 1, 1, :cb)');
         $ins->execute([
             ':fc' => $formCode,
             ':title' => $title,
@@ -263,8 +263,8 @@ final class FieldOpsController
         ]);
 
         $newId = (int) $pdo->lastInsertId();
-        Auth::auditLog((int) $actor['id'], 'create', 'dynamic_form_templates', (string) $newId);
-        $row = $pdo->query("SELECT * FROM dynamic_form_templates WHERE id = {$newId}")->fetch();
+        Auth::auditLog((int) $actor['id'], 'create', 'as27_dynamic_form_templates', (string) $newId);
+        $row = $pdo->query("SELECT * FROM as27_dynamic_form_templates WHERE id = {$newId}")->fetch();
         $row['title'] = $row['title_th'];
         $row['fields'] = $rawSchema;
         $row['description'] = $storedPayload['description'];
@@ -275,9 +275,9 @@ final class FieldOpsController
     {
         $actor = Auth::requireRole(['pi_admin', 'researcher', 'social_engineer']);
         $pdo = Database::pdo();
-        $stmt = $pdo->prepare('UPDATE dynamic_form_templates SET is_active = 0, deleted_at = :now WHERE id = :id');
+        $stmt = $pdo->prepare('UPDATE as27_dynamic_form_templates SET is_active = 0, deleted_at = :now WHERE id = :id');
         $stmt->execute([':now' => Database::now(), ':id' => $id]);
-        Auth::auditLog((int) $actor['id'], 'soft_delete', 'dynamic_form_templates', (string) $id);
+        Auth::auditLog((int) $actor['id'], 'soft_delete', 'as27_dynamic_form_templates', (string) $id);
         Response::ok(['deleted_id' => $id, 'soft_deleted' => true]);
     }
 
@@ -287,10 +287,10 @@ final class FieldOpsController
         $templateId = isset($_GET['template_id']) && $_GET['template_id'] !== '' ? (int) $_GET['template_id'] : 0;
 
         $sql = "SELECT s.*, t.title_th AS template_title, c.name_th AS community_name, u.full_name AS submitter_name
-            FROM dynamic_form_submissions s
-            LEFT JOIN dynamic_form_templates t ON s.template_id = t.id
-            LEFT JOIN communities c ON s.community_id = c.id
-            LEFT JOIN users u ON s.submitted_by = u.id";
+            FROM as27_dynamic_form_submissions s
+            LEFT JOIN as27_dynamic_form_templates t ON s.template_id = t.id
+            LEFT JOIN as27_communities c ON s.community_id = c.id
+            LEFT JOIN as27_users u ON s.submitted_by = u.id";
         if ($templateId > 0) {
             $stmt = $pdo->prepare($sql . ' WHERE s.template_id = :tid ORDER BY s.submitted_at DESC, s.id DESC');
             $stmt->execute([':tid' => $templateId]);
@@ -323,7 +323,7 @@ final class FieldOpsController
 
         $clientUuid = trim((string) ($in['client_uuid'] ?? ($_SERVER['HTTP_X_IDEMPOTENCY_KEY'] ?? '')));
         if ($clientUuid !== '') {
-            $dup = $pdo->prepare('SELECT * FROM dynamic_form_submissions WHERE client_uuid = :cu LIMIT 1');
+            $dup = $pdo->prepare('SELECT * FROM as27_dynamic_form_submissions WHERE client_uuid = :cu LIMIT 1');
             $dup->execute([':cu' => $clientUuid]);
             $existing = $dup->fetch();
             if ($existing) {
@@ -352,7 +352,7 @@ final class FieldOpsController
             'answers' => $answers,
         ];
 
-        $ins = $pdo->prepare('INSERT INTO dynamic_form_submissions (template_id, field_event_id, community_id, submitted_by, payload_json, gps_lat, gps_lng, photo_paths_json, client_uuid, submitted_at) VALUES (:tid, :feid, :cid, :sb, :pj, :lat, :lng, :pp, :cu, :sat)');
+        $ins = $pdo->prepare('INSERT INTO as27_dynamic_form_submissions (template_id, field_event_id, community_id, submitted_by, payload_json, gps_lat, gps_lng, photo_paths_json, client_uuid, submitted_at) VALUES (:tid, :feid, :cid, :sb, :pj, :lat, :lng, :pp, :cu, :sat)');
         $ins->execute([
             ':tid' => $templateId,
             ':feid' => !empty($in['field_event_id']) ? (int) $in['field_event_id'] : null,
@@ -367,8 +367,8 @@ final class FieldOpsController
         ]);
 
         $newId = (int) $pdo->lastInsertId();
-        Auth::auditLog($actor ? (int) $actor['id'] : null, 'submit_form', 'dynamic_form_submissions', (string) $newId, ['template_id' => $templateId]);
-        $row = $pdo->query("SELECT * FROM dynamic_form_submissions WHERE id = {$newId}")->fetch();
+        Auth::auditLog($actor ? (int) $actor['id'] : null, 'submit_form', 'as27_dynamic_form_submissions', (string) $newId, ['template_id' => $templateId]);
+        $row = $pdo->query("SELECT * FROM as27_dynamic_form_submissions WHERE id = {$newId}")->fetch();
         $row['respondent_name'] = $respondentName;
         $row['answers'] = $answers;
         Response::ok($row, [], 201);

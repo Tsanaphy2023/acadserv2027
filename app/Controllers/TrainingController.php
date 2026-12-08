@@ -138,21 +138,21 @@ final class TrainingController
         $pdo = Database::pdo();
 
         $cohorts = $pdo->query("SELECT tc.*, c.name_th AS community_name, c.province,
-            (SELECT COUNT(*) FROM training_enrollments te WHERE te.cohort_id = tc.id) AS enrolled_count,
-            (SELECT COUNT(*) FROM training_enrollments te WHERE te.cohort_id = tc.id AND te.starter_kit_received = 1) AS kits_issued_count,
-            (SELECT COUNT(*) FROM training_enrollments te WHERE te.cohort_id = tc.id AND te.manual_received = 1) AS manuals_issued_count
-            FROM training_cohorts tc
-            LEFT JOIN communities c ON tc.community_id = c.id
+            (SELECT COUNT(*) FROM as27_training_enrollments te WHERE te.cohort_id = tc.id) AS enrolled_count,
+            (SELECT COUNT(*) FROM as27_training_enrollments te WHERE te.cohort_id = tc.id AND te.starter_kit_received = 1) AS kits_issued_count,
+            (SELECT COUNT(*) FROM as27_training_enrollments te WHERE te.cohort_id = tc.id AND te.manual_received = 1) AS manuals_issued_count
+            FROM as27_training_cohorts tc
+            LEFT JOIN as27_communities c ON tc.community_id = c.id
             ORDER BY tc.training_date ASC, tc.id ASC")->fetchAll();
 
-        $uniqueFarmers = (int) $pdo->query('SELECT COUNT(DISTINCT farmer_id) FROM training_enrollments')->fetchColumn();
-        $entIncluded = (int) $pdo->query('SELECT COUNT(DISTINCT te.farmer_id) FROM training_enrollments te INNER JOIN users u ON te.farmer_id = u.id WHERE u.is_enterprise_member = 1')->fetchColumn();
-        $kitsIssued = (int) $pdo->query('SELECT COUNT(*) FROM training_enrollments WHERE starter_kit_received = 1')->fetchColumn();
-        $manualsDist = (int) $pdo->query('SELECT COUNT(*) FROM training_enrollments WHERE manual_received = 1')->fetchColumn();
+        $uniqueFarmers = (int) $pdo->query('SELECT COUNT(DISTINCT farmer_id) FROM as27_training_enrollments')->fetchColumn();
+        $entIncluded = (int) $pdo->query('SELECT COUNT(DISTINCT te.farmer_id) FROM as27_training_enrollments te INNER JOIN as27_users u ON te.farmer_id = u.id WHERE u.is_enterprise_member = 1')->fetchColumn();
+        $kitsIssued = (int) $pdo->query('SELECT COUNT(*) FROM as27_training_enrollments WHERE starter_kit_received = 1')->fetchColumn();
+        $manualsDist = (int) $pdo->query('SELECT COUNT(*) FROM as27_training_enrollments WHERE manual_received = 1')->fetchColumn();
 
         // BCG post-test pass rate (score_pct >= 80)
-        $postTotal = (int) $pdo->query("SELECT COUNT(*) FROM pre_post_assessments WHERE assessment_type = 'post'")->fetchColumn();
-        $postPassed = (int) $pdo->query("SELECT COUNT(*) FROM pre_post_assessments WHERE assessment_type = 'post' AND score_pct >= 80.0")->fetchColumn();
+        $postTotal = (int) $pdo->query("SELECT COUNT(*) FROM as27_pre_post_assessments WHERE assessment_type = 'post'")->fetchColumn();
+        $postPassed = (int) $pdo->query("SELECT COUNT(*) FROM as27_pre_post_assessments WHERE assessment_type = 'post' AND score_pct >= 80.0")->fetchColumn();
         $bcgPassRate = $postTotal > 0 ? round(($postPassed / $postTotal) * 100.0, 2) : 0.0;
 
         Response::ok([
@@ -179,12 +179,12 @@ final class TrainingController
 
         $sql = "SELECT te.*, tc.cohort_code, tc.title_th AS cohort_title,
             u.full_name, u.phone, u.community_id, u.is_enterprise_member, c.name_th AS community_name,
-            (SELECT a.score_pct FROM pre_post_assessments a WHERE a.enrollment_id = te.id AND a.assessment_type = 'pre' ORDER BY a.id DESC LIMIT 1) AS pre_score_pct,
-            (SELECT a.score_pct FROM pre_post_assessments a WHERE a.enrollment_id = te.id AND a.assessment_type = 'post' ORDER BY a.id DESC LIMIT 1) AS post_score_pct
-            FROM training_enrollments te
-            INNER JOIN training_cohorts tc ON te.cohort_id = tc.id
-            INNER JOIN users u ON te.farmer_id = u.id
-            LEFT JOIN communities c ON u.community_id = c.id";
+            (SELECT a.score_pct FROM as27_pre_post_assessments a WHERE a.enrollment_id = te.id AND a.assessment_type = 'pre' ORDER BY a.id DESC LIMIT 1) AS pre_score_pct,
+            (SELECT a.score_pct FROM as27_pre_post_assessments a WHERE a.enrollment_id = te.id AND a.assessment_type = 'post' ORDER BY a.id DESC LIMIT 1) AS post_score_pct
+            FROM as27_training_enrollments te
+            INNER JOIN as27_training_cohorts tc ON te.cohort_id = tc.id
+            INNER JOIN as27_users u ON te.farmer_id = u.id
+            LEFT JOIN as27_communities c ON u.community_id = c.id";
         if ($cohortId > 0) {
             $stmt = $pdo->prepare($sql . ' WHERE te.cohort_id = :cid ORDER BY te.id DESC');
             $stmt->execute([':cid' => $cohortId]);
@@ -228,17 +228,17 @@ final class TrainingController
         }
 
         // Auto-deduplicate farmer by phone so enterprise households are NEVER double-counted
-        $uStmt = $pdo->prepare('SELECT id, is_enterprise_member FROM users WHERE phone = :ph OR username = :un LIMIT 1');
+        $uStmt = $pdo->prepare('SELECT id, is_enterprise_member FROM as27_users WHERE phone = :ph OR username = :un LIMIT 1');
         $uStmt->execute([':ph' => $phone, ':un' => $phone]);
         $user = $uStmt->fetch();
 
         if ($user) {
             $farmerId = (int) $user['id'];
             if ($isEnterprise === 1 && (int) $user['is_enterprise_member'] === 0) {
-                $pdo->prepare('UPDATE users SET is_enterprise_member = 1, enterprise_id = 1 WHERE id = :id')->execute([':id' => $farmerId]);
+                $pdo->prepare('UPDATE as27_users SET is_enterprise_member = 1, enterprise_id = 1 WHERE id = :id')->execute([':id' => $farmerId]);
             }
         } else {
-            $insU = $pdo->prepare("INSERT INTO users (username, full_name, role, phone, community_id, enterprise_id, is_enterprise_member, pdpa_consent_accepted) VALUES (:un, :fn, 'farmer', :ph, :cid, :eid, :ent, 1)");
+            $insU = $pdo->prepare("INSERT INTO as27_users (username, full_name, role, phone, community_id, enterprise_id, is_enterprise_member, pdpa_consent_accepted) VALUES (:un, :fn, 'farmer', :ph, :cid, :eid, :ent, 1)");
             $insU->execute([
                 ':un' => $phone,
                 ':fn' => $fullName,
@@ -251,7 +251,7 @@ final class TrainingController
         }
 
         // Check existing enrollment in same cohort
-        $dupStmt = $pdo->prepare('SELECT * FROM training_enrollments WHERE cohort_id = :cid AND farmer_id = :fid LIMIT 1');
+        $dupStmt = $pdo->prepare('SELECT * FROM as27_training_enrollments WHERE cohort_id = :cid AND farmer_id = :fid LIMIT 1');
         $dupStmt->execute([':cid' => $cohortId, ':fid' => $farmerId]);
         $existing = $dupStmt->fetch();
         if ($existing) {
@@ -262,7 +262,7 @@ final class TrainingController
             Response::ok($existing, ['deduplicated' => true, 'message' => 'เกษตรกรรายนี้ลงทะเบียนในรุ่นอบรมนี้แล้ว ระบบป้องกันการนับซ้ำอัตโนมัติ']);
         }
 
-        $ins = $pdo->prepare('INSERT INTO training_enrollments (cohort_id, farmer_id, attended, starter_kit_received, manual_received) VALUES (:cid, :fid, 1, :kit, :man)');
+        $ins = $pdo->prepare('INSERT INTO as27_training_enrollments (cohort_id, farmer_id, attended, starter_kit_received, manual_received) VALUES (:cid, :fid, 1, :kit, :man)');
         $ins->execute([
             ':cid' => $cohortId,
             ':fid' => $farmerId,
@@ -271,8 +271,8 @@ final class TrainingController
         ]);
         $newId = (int) $pdo->lastInsertId();
 
-        Auth::auditLog((int) $actor['id'], 'enroll_training', 'training_enrollments', (string) $newId, ['cohort_id' => $cohortId, 'farmer_id' => $farmerId]);
-        $row = $pdo->query("SELECT * FROM training_enrollments WHERE id = {$newId}")->fetch();
+        Auth::auditLog((int) $actor['id'], 'enroll_training', 'as27_training_enrollments', (string) $newId, ['cohort_id' => $cohortId, 'farmer_id' => $farmerId]);
+        $row = $pdo->query("SELECT * FROM as27_training_enrollments WHERE id = {$newId}")->fetch();
         $row['full_name'] = $fullName;
         $row['phone'] = $phone;
         $row['is_enterprise_member'] = $isEnterprise;
@@ -306,7 +306,7 @@ final class TrainingController
             Response::error('กรุณาระบุ enrollment_id และ phase (pre หรือ post) ให้ถูกต้อง', 422);
         }
 
-        $enrStmt = $pdo->prepare('SELECT * FROM training_enrollments WHERE id = :id LIMIT 1');
+        $enrStmt = $pdo->prepare('SELECT * FROM as27_training_enrollments WHERE id = :id LIMIT 1');
         $enrStmt->execute([':id' => $enrollmentId]);
         $enrollment = $enrStmt->fetch();
         if (!$enrollment) {
@@ -334,13 +334,13 @@ final class TrainingController
         $bcgFlag = $passedBcg ? 1 : 0;
 
         // Upsert into pre_post_assessments by (enrollment_id, assessment_type)
-        $chk = $pdo->prepare('SELECT id FROM pre_post_assessments WHERE enrollment_id = :eid AND assessment_type = :at LIMIT 1');
+        $chk = $pdo->prepare('SELECT id FROM as27_pre_post_assessments WHERE enrollment_id = :eid AND assessment_type = :at LIMIT 1');
         $chk->execute([':eid' => $enrollmentId, ':at' => $phase]);
         $existingId = (int) ($chk->fetchColumn() ?: 0);
 
         $ansJson = json_encode($answers, JSON_UNESCAPED_UNICODE);
         if ($existingId > 0) {
-            $upd = $pdo->prepare('UPDATE pre_post_assessments SET score_raw = :sr, max_score = :ms, score_pct = :sp, bcg_passed = :bp, answers_json = :aj, submitted_at = :now WHERE id = :id');
+            $upd = $pdo->prepare('UPDATE as27_pre_post_assessments SET score_raw = :sr, max_score = :ms, score_pct = :sp, bcg_passed = :bp, answers_json = :aj, submitted_at = :now WHERE id = :id');
             $upd->execute([
                 ':sr' => $correct,
                 ':ms' => $totalQ,
@@ -352,7 +352,7 @@ final class TrainingController
             ]);
             $assessId = $existingId;
         } else {
-            $ins = $pdo->prepare('INSERT INTO pre_post_assessments (enrollment_id, assessment_type, score_raw, max_score, score_pct, bcg_passed, answers_json, submitted_at) VALUES (:eid, :at, :sr, :ms, :sp, :bp, :aj, :now)');
+            $ins = $pdo->prepare('INSERT INTO as27_pre_post_assessments (enrollment_id, assessment_type, score_raw, max_score, score_pct, bcg_passed, answers_json, submitted_at) VALUES (:eid, :at, :sr, :ms, :sp, :bp, :aj, :now)');
             $ins->execute([
                 ':eid' => $enrollmentId,
                 ':at' => $phase,
@@ -370,10 +370,10 @@ final class TrainingController
         $certCode = $enrollment['certificate_code'];
         if ($phase === 'post' && $passedBcg && empty($certCode)) {
             $certCode = sprintf('RBRU-BCG-2570-%04d', $enrollmentId);
-            $pdo->prepare('UPDATE training_enrollments SET certificate_code = :cc WHERE id = :id')->execute([':cc' => $certCode, ':id' => $enrollmentId]);
+            $pdo->prepare('UPDATE as27_training_enrollments SET certificate_code = :cc WHERE id = :id')->execute([':cc' => $certCode, ':id' => $enrollmentId]);
         }
 
-        $assessRow = $pdo->query("SELECT * FROM pre_post_assessments WHERE id = {$assessId}")->fetch();
+        $assessRow = $pdo->query("SELECT * FROM as27_pre_post_assessments WHERE id = {$assessId}")->fetch();
         Response::ok([
             'assessment' => $assessRow,
             'score_pct' => $scorePct,
@@ -393,8 +393,8 @@ final class TrainingController
         $sql = "SELECT te.farmer_id AS user_id,
             MAX(CASE WHEN a.assessment_type = 'pre' THEN a.score_pct END) AS pre,
             MAX(CASE WHEN a.assessment_type = 'post' THEN a.score_pct END) AS post
-            FROM training_enrollments te
-            INNER JOIN pre_post_assessments a ON a.enrollment_id = te.id";
+            FROM as27_training_enrollments te
+            INNER JOIN as27_pre_post_assessments a ON a.enrollment_id = te.id";
         $params = [];
         if ($cohortId > 0) {
             $sql .= ' WHERE te.cohort_id = :cid';

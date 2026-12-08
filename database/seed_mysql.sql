@@ -1,7 +1,7 @@
 -- AcadServ2027 Initial Seed Data - MySQL 8.0 / MariaDB 10.4+
 SET NAMES utf8mb4;
 
-INSERT IGNORE INTO project_settings (setting_key, setting_group, value_text, description_th) VALUES
+INSERT IGNORE INTO as27_project_settings (setting_key, setting_group, value_text, description_th) VALUES
 ('project_title', 'project_meta', 'โครงการส่งเสริมการลดการใช้ปุ๋ยเคมีในสวนทุเรียนด้วยปุ๋ยชีวภาพจากแบคทีเรียตรึงไนโตรเจนอิสระสายพันธุ์ท้องถิ่นร่วมกับระบบแนะนำการจัดการธาตุอาหารเฉพาะแปลงด้วยปัญญาประดิษฐ์ เพื่อยกระดับเศรษฐกิจชุมชนชาวสวนผลไม้', 'ชื่อโครงการบริการวิชาการ'),
 ('fiscal_year', 'project_meta', '2570', 'ปีงบประมาณ พ.ศ.'),
 ('timeline_label', 'project_meta', '25 พฤศจิกายน 2569 – 6 สิงหาคม 2570', 'ระยะเวลาดำเนินงานโครงการ'),
@@ -15,14 +15,14 @@ INSERT IGNORE INTO project_settings (setting_key, setting_group, value_text, des
 ('kpi_enterprise_batches', 'kpi_targets', '3', 'จำนวนรุ่นขยายเชื้อวิสาหกิจชุมชนผ่าน QC (รุ่น)'),
 ('no_durian_yield_kpi', 'system_rules', 'true', 'ไม่มีตัวชี้วัดผลผลิต/ยอดขายทุเรียนภายในรอบ 8.5 เดือน');
 
-INSERT IGNORE INTO communities (id, code, name_th, moo, subdistrict, district, province, mou_partner_name, target_farmers, center_lat, center_lng) VALUES
+INSERT IGNORE INTO as27_communities (id, code, name_th, moo, subdistrict, district, province, mou_partner_name, target_farmers, center_lat, center_lng) VALUES
 (1, 'BO_PHLOI_TRAT', 'บ้านบ่อพลอย', 'หมู่ 3', 'ต.บ่อพลอย', 'อ.บ่อไร่', 'จ.ตราด', 'เทศบาลตำบลบ่อพลอย', 30, 12.5736110, 102.5672220),
 (2, 'CHANG_KHAM_CHAN', 'บ้านช้างข้าม', 'หมู่ 1', 'ต.ช้างข้าม', 'อ.นายายอาม', 'จ.จันทบุรี', 'เทศบาลตำบลช้างข้าม', 30, 12.7341670, 101.8744440);
 
-INSERT IGNORE INTO community_enterprises (id, community_id, name_th, target_households, target_bionplus_batches) VALUES
+INSERT IGNORE INTO as27_community_enterprises (id, community_id, name_th, target_households, target_bionplus_batches) VALUES
 (1, 1, 'กลุ่มวิสาหกิจชุมชนผู้ปลูกทุเรียนแปลงใหญ่คุณภาพส่งออก ต.บ่อพลอย', 15, 3);
 
-INSERT IGNORE INTO target_groups (id, group_code, name_th, group_type, community_id, enterprise_id, course_code, target_count, dedup_parent_group_id) VALUES
+INSERT IGNORE INTO as27_target_groups (id, group_code, name_th, group_type, community_id, enterprise_id, course_code, target_count, dedup_parent_group_id) VALUES
 (1, 'GRP-FARMER-TRAT', 'เกษตรกรชาวสวนทุเรียน ต.บ่อพลอย จ.ตราด', 'farmer', 1, NULL, NULL, 30, NULL),
 (2, 'GRP-CE-TRAT', 'สมาชิกกลุ่มวิสาหกิจชุมชนผู้ปลูกทุเรียนแปลงใหญ่ฯ ต.บ่อพลอย (ไม่นับซ้ำ)', 'community_enterprise', 1, 1, NULL, 15, 1),
 (3, 'GRP-FARMER-CHAN', 'เกษตรกรชาวสวนทุเรียน ต.ช้างข้าม จ.จันทบุรี', 'farmer', 2, NULL, NULL, 30, NULL),
@@ -30,7 +30,7 @@ INSERT IGNORE INTO target_groups (id, group_code, name_th, group_type, community
 (5, 'GRP-SE-4104601', 'นักศึกษาวิศวกรสังคม วิชา 4104601 จุลชีววิทยาสิ่งแวดล้อม', 'integrated_course', 2, NULL, '4104601', 4, NULL),
 (6, 'GRP-SE-4014973', 'นักศึกษาวิศวกรสังคม วิชา 4014973 ฟิสิกส์และเทคโนโลยีเพื่อการเกษตร', 'integrated_course', 1, NULL, '4014973', 4, NULL);
 
-INSERT IGNORE INTO users (id, username, full_name, role, phone, pin_hash, community_id, enterprise_id, target_group_id, is_enterprise_member, student_id, student_major, pdpa_consent_accepted) VALUES
+INSERT IGNORE INTO as27_users (id, username, full_name, role, phone, pin_hash, community_id, enterprise_id, target_group_id, is_enterprise_member, student_id, student_major, pdpa_consent_accepted) VALUES
 (1, 'jirapat', 'ผศ.ดร.จิรภัทร จันทมาลี', 'pi_admin', '0837861113', '$2y$10$olm07ZpzBpfodyWti1SnzeWr2iN4LgBa9MsrCTxI5NLhDPIA4jJZq', 1, NULL, NULL, 0, NULL, NULL, 1),
 (2, 'chewa', 'ผศ.ดร.ชีวะ ทัศนา', 'pi_admin', '0937422654', '$2y$10$l0ZwGyyTfT7lKTuSA0uUGuf/A0TBWXt9Zl85MF9k7jhYd.7Djthni', 1, NULL, NULL, 0, NULL, NULL, 1),
 (3, 'nantaporn', 'รศ.ดร.นันทพร มูลรังษี', 'researcher', '0800000003', '$2y$10$l0ZwGyyTfT7lKTuSA0uUGuf/A0TBWXt9Zl85MF9k7jhYd.7Djthni', 2, NULL, NULL, 0, NULL, NULL, 1),
@@ -40,7 +40,7 @@ INSERT IGNORE INTO users (id, username, full_name, role, phone, pin_hash, commun
 (7, 'se01', 'นายวิศวกร รำไพพรรณี (นศ.วิศวกรสังคม)', 'social_engineer', '0800000001', '$2y$10$IE9oVZTwQlIiDMj/iLW0Pu6Dh11QbtX4ZMhba8cl.BwbcmWpbBkJi', 1, NULL, 4, 0, '6611410001', 'จุลชีววิทยา', 1),
 (8, 'farmer01', 'นายสมชาย ชาวสวนทุเรียน (ต.บ่อพลอย)', 'farmer', '0811111111', '$2y$10$stlsGifVXRsEvCj6HfRXt...eyvwdcyDL.g3mIunMzvjkf410tj.S', 1, 1, 2, 1, NULL, NULL, 1);
 
-INSERT IGNORE INTO team_profiles (id, slug, user_id, name_th, name_en, project_role, leqs_sphere, department, accent_color, photo_path, bio, research_areas_json, display_order) VALUES
+INSERT IGNORE INTO as27_team_profiles (id, slug, user_id, name_th, name_en, project_role, leqs_sphere, department, accent_color, photo_path, bio, research_areas_json, display_order) VALUES
 (1, 'jirapat', 1, 'ผศ.ดร.จิรภัทร จันทมาลี', 'Asst. Prof. Dr. Jirapat Chantamalee', 'หัวหน้าโครงการ (PI) — ปุ๋ยชีวภาพ RBRU Bio-NPlus และแปลงทดลอง RCBD', 'PEDOSPHERE', 'สาขาวิชาจุลชีววิทยา', '#f97316', 'assets/images/team/speaker_jiraporn.png', 'ผู้เชี่ยวชาญด้านจุลชีววิทยาดินและสิ่งแวดล้อม หัวหน้าโครงการวิจัยและพัฒนาหัวเชื้อแบคทีเรียตรึงไนโตรเจนอิสระสายพันธุ์ท้องถิ่น Pseudomonas vlassakiae PND2-3 และ Alcaligenes nematophilus SND3-3', '["ปฐพีวิทยาและจุลชีววิทยาดิน","การผลิตและควบคุมคุณภาพ RBRU Bio-NPlus","แปลงสาธิต RCBD สวนทุเรียน"]', 1),
 (2, 'chewa', 2, 'ผศ.ดร.ชีวะ ทัศนา', 'Asst. Prof. Dr. Chewa Thassana', 'ผู้ร่วมรับผิดชอบ & สถาปนิกเกษตรแม่นยำ/AI — ระบบ AI แนะนำปุ๋ยและ Admin CMS', 'EDGE xAIoT', 'สาขาวิชาฟิสิกส์', '#10b981', 'assets/images/team/speaker_chewa.png', 'สถาปนิกระบบเกษตรดิจิทัลและปัญญาประดิษฐ์ รับผิดชอบระบบ AI แนะนำการจัดการธาตุอาหารเฉพาะแปลง แพลตฟอร์มเว็บแอปพลิเคชัน Admin CMS สถิติ ANOVA/DMRT และการประเมินผล GVH/SROI', '["AI แนะนำธาตุอาหารเฉพาะแปลง","Edge xAIoT & Smart Farming","สถิติ ANOVA/DMRT & ประเมินผล GVH/SROI"]', 2),
 (3, 'nantaporn', 3, 'รศ.ดร.นันทพร มูลรังษี', 'Assoc. Prof. Dr. Nantaporn Moonrungsee', 'หัวหน้าทีมวิจัย LEQs × xAI & ผู้เชี่ยวชาญเคมีวิเคราะห์ดิน-ใบ', 'HYDROSPHERE', 'สาขาวิชาเคมีประยุกต์', '#f59e0b', 'assets/images/team/speaker_nantaporn.png', 'หัวหน้าชุดโครงการวิจัย LEQs × xAI ผู้เชี่ยวชาญเคมีวิเคราะห์ การตรวจวิเคราะห์ธาตุอาหารดินและใบ (N, P, K, OM, pH) 48 ตัวอย่าง และโปรโตคอลสอบเทียบชุดทดสอบเชิงสีสมาร์ตโฟน', '["เคมีวิเคราะห์ดินและใบ (N, P, K, OM, pH)","ชุดทดสอบเชิงสีสมาร์ตโฟน","การสอบเทียบเซนเซอร์และคุณภาพห้องแล็บ"]', 3),
@@ -48,7 +48,7 @@ INSERT IGNORE INTO team_profiles (id, slug, user_id, name_th, name_en, project_r
 (5, 'atthakorn', 5, 'ผศ.อรรถกร คำฉัตร', 'Asst. Prof. Atthakorn Khamchat', 'ผู้ร่วมวิจัยและวิทยากรด้านสิ่งแวดล้อม & Climate Change', 'CLIMATE & CARBON', 'สาขาวิชาวิทยาศาสตร์สิ่งแวดล้อม', '#06b6d4', 'assets/images/team/speaker_attaporn.png', 'ผู้เชี่ยวชาญด้านวิทยาศาสตร์สิ่งแวดล้อมและการเปลี่ยนแปลงสภาพภูมิอากาศ ประเมินผลกระทบสิ่งแวดล้อม (SDG 13/15) การลดก๊าซเรือนกระจก (N2O) และเชื่อมโยงแนวทาง LESS/T-VER', '["ผลกระทบสิ่งแวดล้อม SDG 13 & 15","ประเมินการลดก๊าซ N2O","แนวทาง LESS และ T-VER ชุมชน"]', 5),
 (6, 'niphat', 6, 'รศ.ดร.นิภัทร เปี่ยมอรุณ', 'Assoc. Prof. Dr. Niphat Piam-arun', 'ผู้ร่วมวิจัยและวิทยากรด้านบรรยากาศ เคมีประยุกต์ & คาร์บอนฟุตพริ้นท์', 'ATMOSPHERE', 'สาขาวิชาเคมีประยุกต์', '#a855f7', 'assets/images/team/speaker_niphat.png', 'ผู้เชี่ยวชาญด้านบรรยากาศ เคมีประยุกต์ และคาร์บอนฟุตพริ้นท์ ประเมินคาร์บอนฟุตพริ้นท์จากการลดปุ๋ยไนโตรเจนเคมีและวิเคราะห์สภาพอากาศจุลภาค/VPD ในแปลงสาธิตทุเรียน', '["คาร์บอนฟุตพริ้นท์จากการลดปุ๋ยเคมี","สภาพอากาศจุลภาคและ VPD ในสวนทุเรียน","เคมีบรรยากาศประยุกต์"]', 6);
 
-INSERT IGNORE INTO budget_tracking (line_code, activity_no, quarter, item_name, unit_qty, unit_price, unit_label, planned_amount, disbursed_amount, status) VALUES
+INSERT IGNORE INTO as27_budget_tracking (line_code, activity_no, quarter, item_name, unit_qty, unit_price, unit_label, planned_amount, disbursed_amount, status) VALUES
 ('ACT1-Q1-DEV', 1, 'Q1', 'พัฒนาระบบเว็บแอปพลิเคชัน AI แนะนำปุ๋ยเฉพาะแปลง', 1, 15000, 'ระบบ', 15000.00, 15000.00, 'disbursed'),
 ('ACT1-Q1-KIT', 1, 'Q1', 'ชุดทดสอบดินภาคสนาม (Soil Test Kit) และอุปกรณ์ดิจิทัล', 1, 25000, 'ชุด', 25000.00, 12500.00, 'in_progress'),
 ('ACT2-Q1-LAB', 2, 'Q1', 'ค่าจ้างผู้ช่วยปฏิบัติการผลิตเชื้อ Bio-NPlus (1 คน x 4 เดือน)', 4, 6250, 'เดือน', 25000.00, 6250.00, 'in_progress'),
@@ -69,46 +69,46 @@ INSERT IGNORE INTO budget_tracking (line_code, activity_no, quarter, item_name, 
 ('ACT5-Q4-RPT', 5, 'Q4', 'จัดทำรายงานฉบับสมบูรณ์และเผยแพร่ผลงานวิชาการ', 1, 11000, 'เล่ม', 11000.00, 0.00, 'planned'),
 ('ACT5-Q4-TRP', 5, 'Q4', 'ค่าเดินทางลงพื้นที่ติดตามหลังสิ้นสุดกิจกรรม 2 ครั้ง', 2, 2500, 'ครั้ง', 5000.00, 0.00, 'planned');
 
-INSERT IGNORE INTO activities (id, activity_code, activity_no, title_th, description_th, community_id, start_datetime, end_datetime, venue, capacity, qr_checkin_token, status, created_by) VALUES
+INSERT IGNORE INTO as27_activities (id, activity_code, activity_no, title_th, description_th, community_id, start_datetime, end_datetime, venue, capacity, qr_checkin_token, status, created_by) VALUES
 (1, 'ACT4-TRAT-01', 4, 'อบรมเชิงปฏิบัติการรุ่นที่ 1: ปุ๋ยชีวภาพ RBRU Bio-NPlus & AI จัดการปุ๋ยทุเรียน (ต.บ่อพลอย จ.ตราด)', 'ถ่ายทอดองค์ความรู้การลดปุ๋ยเคมี >=25% ด้วย Bio-NPlus การขยายเชื้อในวิสาหกิจชุมชน และการใช้เว็บแอป AI เฉพาะแปลง พร้อมรับชุดฝึกปฏิบัติและคู่มือ QR', 1, '2027-05-15 08:30:00', '2027-05-15 16:30:00', 'ศาลาประชาคมหมู่ 3 บ้านบ่อพลอย / ทต.บ่อพลอย จ.ตราด', 30, 'qr_act4_trat_01_2570acadserv0001', 'open', 1),
 (2, 'ACT4-CHAN-02', 4, 'อบรมเชิงปฏิบัติการรุ่นที่ 2: ปุ๋ยชีวภาพ RBRU Bio-NPlus & AI จัดการปุ๋ยทุเรียน (ต.ช้างข้าม จ.จันทบุรี)', 'ถ่ายทอดองค์ความรู้การลดปุ๋ยเคมี >=25% ด้วย Bio-NPlus และการใช้เว็บแอป AI เฉพาะแปลง พร้อมรับชุดฝึกปฏิบัติและคู่มือ QR', 2, '2027-05-22 08:30:00', '2027-05-22 16:30:00', 'หอประชุมเทศบาลตำบลช้างข้าม อ.นายายอาม จ.จันทบุรี', 30, 'qr_act4_chan_02_2570acadserv0002', 'open', 1);
 
-INSERT IGNORE INTO pr_announcements (id, slug, activity_id, title_th, summary_th, body_html, category, qr_share_token, publish_status, published_at, is_pinned, created_by) VALUES
+INSERT IGNORE INTO as27_pr_announcements (id, slug, activity_id, title_th, summary_th, body_html, category, qr_share_token, publish_status, published_at, is_pinned, created_by) VALUES
 (1, 'open-registration-bionplus-2570', 1, 'เปิดรับสมัครเกษตรกรชาวสวนทุเรียน จ.ตราด และ จ.จันทบุรี เข้าร่วมโครงการ RBRU Bio-NPlus × AI ประจำปี 2570', 'รับจำนวนจำกัด 60 ราย (ต.บ่อพลอย 30 ราย และ ต.ช้างข้าม 30 ราย) ฟรี! รับชุดปุ๋ยชีวภาพ Bio-NPlus ชุดตรวจดิน และใช้งานแอป AI ลดต้นทุนปุ๋ยเคมี >=20%', '<p>คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี ร่วมกับทีมวิจัย LEQs × xAI และภาคี MOU (ทต.บ่อพลอย และ ทต.ช้างข้าม) เปิดรับสมัครเกษตรกรชาวสวนทุเรียนเข้าร่วมโครงการบริการวิชาการ ประจำปีงบประมาณ 2570</p>', 'event', 'qr_pr_ann_01_2570acadserv0000001', 'published', '2026-12-01 09:00:00', 1, 1),
 (2, 'launch-ai-nutrient-app-2570', NULL, 'เปิดตัวเว็บแอปพลิเคชัน AI แนะนำการจัดการธาตุอาหารทุเรียนเฉพาะแปลง ใช้งานได้แม้ออฟไลน์ในสวน', 'ป้อนค่าวิเคราะห์ดิน N-P-K-OM-pH และระยะทุเรียน S1–S6 รับสูตรปุ๋ยลดไนโตรเจนเคมี >=25% คู่กับปุ๋ยชีวภาพ RBRU Bio-NPlus ทันที', '<p>พัฒนาโดย ผศ.ดร.ชีวะ ทัศนา และทีมวิศวกรสังคม รองรับการเข้าใช้งานง่ายด้วยรหัส PIN 6 หลัก พร้อมระบบบันทึกใบเสร็จปุ๋ยเพื่อคำนวณความคุ้มค่า SROI</p>', 'news', 'qr_pr_ann_02_2570acadserv0000002', 'published', '2026-12-05 10:00:00', 0, 2);
 
-INSERT IGNORE INTO durian_plots (id, plot_code, farmer_id, community_id, plot_name, area_rai, tree_count, avg_tree_age_years, cultivar, phenological_stage, baseline_chem_n_kg_per_rai, baseline_chem_cost_per_rai, gps_lat, gps_lng) VALUES
+INSERT IGNORE INTO as27_durian_plots (id, plot_code, farmer_id, community_id, plot_name, area_rai, tree_count, avg_tree_age_years, cultivar, phenological_stage, baseline_chem_n_kg_per_rai, baseline_chem_cost_per_rai, gps_lat, gps_lng) VALUES
 (1, 'BP-001', 8, 1, 'แปลงทุเรียนหมอนทองบ้านบ่อพลอย 1', 5.00, 100, 8.0, 'หมอนทอง', 'S1_RECOVERY', 24.00, 6800.00, 12.5742000, 102.5681000);
 
-INSERT IGNORE INTO fertilizer_logs (id, plot_id, log_type, action_date, fertilizer_name, is_biofertilizer, quantity_kg_or_l, n_element_kg, total_cost_thb, recorded_by) VALUES
+INSERT IGNORE INTO as27_fertilizer_logs (id, plot_id, log_type, action_date, fertilizer_name, is_biofertilizer, quantity_kg_or_l, n_element_kg, total_cost_thb, recorded_by) VALUES
 (1, 1, 'purchase', '2026-12-02', 'ปุ๋ยสูตร 15-15-15 (ลดอัตราตามคำแนะนำ AI)', 0, 150.00, 22.500, 3600.00, 8),
 (2, 1, 'application', '2026-12-04', 'RBRU Bio-NPlus (PND2-3 + SND3-3)', 1, 20.00, 0.000, 0.00, 8);
 
-INSERT IGNORE INTO social_engineer_records (id, student_id, community_id, course_code, tool_type, title, payload_json, gps_lat, gps_lng) VALUES
+INSERT IGNORE INTO as27_social_engineer_records (id, student_id, community_id, course_code, tool_type, title, payload_json, gps_lat, gps_lng) VALUES
 (1, 7, 1, '4103701', 'fa_prathan', 'แผนที่บริบทสวนทุเรียนและแหล่งน้ำ บ้านบ่อพลอย หมู่ 3', '{"summary":"สำรวจพิกัดแปลงสาธิตและจุดขยายเชื้อวิสาหกิจชุมชน ต.บ่อพลอย","key_findings":["ดินมีค่า pH ค่อนข้างกรด 5.2","เกษตรกรใช้ปุ๋ยเคมีไนโตรเจนสูงเฉลี่ย 6,800 บาท/ไร่/ปี"]}', 12.5738000, 102.5675000);
 
-INSERT IGNORE INTO bionplus_batches (id, batch_code, qr_token, producer_type, enterprise_id, strain_formula, medium_type, sets_produced, volume_liters, production_date, expiry_date, qc_status, produced_by, notes) VALUES
+INSERT IGNORE INTO as27_bionplus_batches (id, batch_code, qr_token, producer_type, enterprise_id, strain_formula, medium_type, sets_produced, volume_liters, production_date, expiry_date, qc_status, produced_by, notes) VALUES
 (1, 'BNP-LAB-7001', 'qr_bnp_lab_7001_2570acadserv0001', 'lab_rbru', NULL, 'consortium_pnd23_snd33', 'Modified Molasses Medium', 60, 60.0, '2026-12-01', '2027-03-01', 'passed', 1, 'รุ่นผลิตนำร่องห้องปฏิบัติการจุลชีววิทยา มรภ.รำไพพรรณี ผ่านเกณฑ์ QC ครบถ้วน'),
 (2, 'BNP-CE-7001', 'qr_bnp_ce_7001_2570acadserv00002', 'community_enterprise', 1, 'consortium_pnd23_snd33', 'Modified Molasses Medium', 40, 40.0, '2026-12-06', '2027-03-06', 'pending', 1, 'รุ่นขยายเชื้อที่ 1 กลุ่มวิสาหกิจชุมชนฯ ต.บ่อพลอย รอผลตรวจ QC');
 
-INSERT IGNORE INTO bionplus_qc_tests (id, batch_id, test_code, test_date, viable_cfu_per_ml, ammonium_mg_l, contamination_free, biosafety_verified, shelf_life_days, ph_value, overall_pass, tester_id) VALUES
+INSERT IGNORE INTO as27_bionplus_qc_tests (id, batch_id, test_code, test_date, viable_cfu_per_ml, ammonium_mg_l, contamination_free, biosafety_verified, shelf_life_days, ph_value, overall_pass, tester_id) VALUES
 (1, 1, 'QC-BNP-LAB-7001-01', '2026-12-03', 180000000.0, 24.5, 1, 1, 90, 6.8, 1, 1);
 
-INSERT IGNORE INTO field_events (id, activity_id, community_id, title_th, event_date, venue, gps_lat, gps_lng, qr_checkin_token, lead_user_id, status) VALUES
+INSERT IGNORE INTO as27_field_events (id, activity_id, community_id, title_th, event_date, venue, gps_lat, gps_lng, qr_checkin_token, lead_user_id, status) VALUES
 (1, 1, 1, 'ลงพื้นที่เก็บตัวอย่างดินและสาธิตการใช้ปุ๋ยชีวภาพ Bio-NPlus บ้านบ่อพลอย หมู่ 3', '2026-12-15', 'ศาลาประชาคมหมู่ 3 บ้านบ่อพลอย อ.บ่อไร่ จ.ตราด', 12.5736110, 102.5672220, 'qr_fe_bophloi_01_2570acadserv001', 1, 'ongoing');
 
-INSERT IGNORE INTO dynamic_form_templates (id, form_code, title_th, module_type, schema_json, version, is_active, created_by) VALUES
+INSERT IGNORE INTO as27_dynamic_form_templates (id, form_code, title_th, module_type, schema_json, version, is_active, created_by) VALUES
 (1, 'FRM-SOIL-2570-01', 'แบบสำรวจสภาพสวนทุเรียนและความพร้อมลดปุ๋ยเคมีภาคสนาม', 'soil_leaf', '{"description":"เก็บข้อมูลพื้นฐานแปลงสวนทุเรียนและความพึงพอใจการใช้ระบบ AI ร่วมกับ RBRU Bio-NPlus","community_id":1,"is_published":true,"fields":[{"id":"orchard_age","label":"อายุต้นทุเรียนเฉลี่ย (ปี)","type":"number","required":true},{"id":"fertilizer_habit","label":"สูตรปุ๋ยเคมีหลักที่ใช้ประจำ","type":"select","required":true,"options":["15-15-15","25-7-7","8-24-24","ผสมใช้เอง"]},{"id":"readiness_score","label":"ความพร้อมลดปุ๋ยเคมี 25% ร่วมกับ Bio-NPlus (1-5)","type":"rating","required":true},{"id":"field_notes","label":"ปัญหา/ข้อเสนอแนะเพิ่มเติมในแปลง","type":"textarea","required":false}]}', 1, 1, 2);
 
 -- Sprint 3 RCBD Seed Data (2 sites x 4 treatments x 4 reps = 32 units; W0-W16 longitudinal; 48 lab samples)
-INSERT IGNORE INTO durian_plots (id, plot_code, farmer_id, community_id, plot_name, area_rai, tree_count, avg_tree_age_years, cultivar, phenological_stage, baseline_chem_n_kg_per_rai, baseline_chem_cost_per_rai, gps_lat, gps_lng) VALUES
+INSERT IGNORE INTO as27_durian_plots (id, plot_code, farmer_id, community_id, plot_name, area_rai, tree_count, avg_tree_age_years, cultivar, phenological_stage, baseline_chem_n_kg_per_rai, baseline_chem_cost_per_rai, gps_lat, gps_lng) VALUES
 (2, 'CK-001', 8, 2, 'แปลงสาธิตทุเรียนหมอนทองบ้านช้างข้าม 1', 4.50, 90, 7.5, 'หมอนทอง', 'S1_RECOVERY', 23.50, 6600.00, 12.7345000, 101.8749000);
 
-INSERT IGNORE INTO rcbd_trials (id, trial_code, community_id, plot_id, start_date, end_date, duration_weeks, lead_researcher_id, status) VALUES
+INSERT IGNORE INTO as27_rcbd_trials (id, trial_code, community_id, plot_id, start_date, end_date, duration_weeks, lead_researcher_id, status) VALUES
 (1, 'RCBD-TRAT-70', 1, 1, '2026-12-01', '2027-03-23', 16, 1, 'active'),
 (2, 'RCBD-CHAN-70', 2, 2, '2026-12-08', '2027-03-30', 16, 1, 'active');
 
-INSERT IGNORE INTO rcbd_plot_units (id, trial_id, block_rep, treatment_code, tree_tag, gps_lat, gps_lng) VALUES
+INSERT IGNORE INTO as27_rcbd_plot_units (id, trial_id, block_rep, treatment_code, tree_tag, gps_lat, gps_lng) VALUES
 (1, 1, 1, 'T1', 'BP-B1-T1', 12.5737, 102.5672),
 (2, 1, 1, 'T2', 'BP-B1-T2', 12.57373, 102.5673),
 (3, 1, 1, 'T3', 'BP-B1-T3', 12.57376, 102.5674),
@@ -142,7 +142,7 @@ INSERT IGNORE INTO rcbd_plot_units (id, trial_id, block_rep, treatment_code, tre
 (31, 2, 4, 'T3', 'CK-B4-T3', 12.73466, 101.8746),
 (32, 2, 4, 'T4', 'CK-B4-T4', 12.73469, 101.8747);
 
-INSERT IGNORE INTO rcbd_measurements (unit_id, week_no, measured_date, soil_avail_n, soil_ext_p, soil_exch_k, soil_om_pct, soil_ph, leaf_n_pct, rhizosphere_cfu_log10, leaf_flush_score, spad_value, n_deficiency_symptom, chem_fert_cost_per_rai, lab_sample_code, recorded_by) VALUES
+INSERT IGNORE INTO as27_rcbd_measurements (unit_id, week_no, measured_date, soil_avail_n, soil_ext_p, soil_exch_k, soil_om_pct, soil_ph, leaf_n_pct, rhizosphere_cfu_log10, leaf_flush_score, spad_value, n_deficiency_symptom, chem_fert_cost_per_rai, lab_sample_code, recorded_by) VALUES
 (1, 0, '2026-12-01', 21.12, 17.66, 91.19, 1.79, 5.4, 2.0, 5.2, 2, 40.23, 0, 1700.0, 'LAB-70-01', 1),
 (1, 4, '2026-12-29', 21.88, 17.96, 92.19, 1.8, 5.41, 2.01, 5.23, 2, 40.55, 0, 2975.0, NULL, 1),
 (1, 8, '2027-01-26', 22.62, 18.26, 93.19, 1.81, 5.43, 2.03, 5.26, 2, 40.88, 0, 4250.0, NULL, 1),
@@ -257,11 +257,11 @@ INSERT IGNORE INTO rcbd_measurements (unit_id, week_no, measured_date, soil_avai
 (32, 16, '2027-03-23', 30.88, 21.34, 102.81, 2.03, 5.65, 2.26, 6.73, 4, 44.47, 0, 5100.0, 'LAB-70-48', 1);
 
 -- Sprint 4 Training LMS Seed Data (2 Cohorts, 12 Deduplicated Farmers: 6 Trat incl. 3 Enterprise + 6 Chanthaburi, Pre/Post ~55% -> ~89%)
-INSERT IGNORE INTO training_cohorts (id, activity_id, cohort_code, community_id, title_th, training_date, venue, target_participants, manuals_allocated, starter_kits_allocated) VALUES
+INSERT IGNORE INTO as27_training_cohorts (id, activity_id, cohort_code, community_id, title_th, training_date, venue, target_participants, manuals_allocated, starter_kits_allocated) VALUES
 (1, 1, 'TRN-TRAT-01', 1, 'รุ่นที่ 1: ปุ๋ยชีวภาพ RBRU Bio-NPlus & AI จัดการปุ๋ยทุเรียน ต.บ่อพลอย จ.ตราด (วิทยากรหลัก 2 ท่าน + พี่เลี้ยง LEQs 4 ท่าน)', '2027-05-15', 'ศาลาประชาคมหมู่ 3 บ้านบ่อพลอย / ทต.บ่อพลอย จ.ตราด', 30, 50, 30),
 (2, 2, 'TRN-CHAN-02', 2, 'รุ่นที่ 2: ปุ๋ยชีวภาพ RBRU Bio-NPlus & AI จัดการปุ๋ยทุเรียน ต.ช้างข้าม จ.จันทบุรี (วิทยากรหลัก 2 ท่าน + พี่เลี้ยง LEQs 4 ท่าน)', '2027-05-22', 'หอประชุมเทศบาลตำบลช้างข้าม อ.นายายอาม จ.จันทบุรี', 30, 50, 30);
 
-INSERT IGNORE INTO users (id, username, full_name, role, phone, pin_hash, community_id, enterprise_id, target_group_id, is_enterprise_member, pdpa_consent_accepted) VALUES
+INSERT IGNORE INTO as27_users (id, username, full_name, role, phone, pin_hash, community_id, enterprise_id, target_group_id, is_enterprise_member, pdpa_consent_accepted) VALUES
 (9, 'farmer02', 'นางสมศรี ใจดี (ต.บ่อพลอย)', 'farmer', '0811111112', '$2y$10$stlsGifVXRsEvCj6HfRXt...eyvwdcyDL.g3mIunMzvjkf410tj.S', 1, 1, 2, 1, 1),
 (10, 'farmer03', 'นายประเสริฐ สวนทอง (ต.บ่อพลอย)', 'farmer', '0811111113', '$2y$10$stlsGifVXRsEvCj6HfRXt...eyvwdcyDL.g3mIunMzvjkf410tj.S', 1, 1, 2, 1, 1),
 (11, 'farmer04', 'นายวิชัย ทุเรียนงาม (ต.บ่อพลอย)', 'farmer', '0811111114', '$2y$10$stlsGifVXRsEvCj6HfRXt...eyvwdcyDL.g3mIunMzvjkf410tj.S', 1, NULL, 1, 0, 1),
@@ -274,7 +274,7 @@ INSERT IGNORE INTO users (id, username, full_name, role, phone, pin_hash, commun
 (18, 'farmer11', 'นายอำนาจ เกษตรอินทรีย์ (จ.จันทบุรี)', 'farmer', '0822222225', '$2y$10$stlsGifVXRsEvCj6HfRXt...eyvwdcyDL.g3mIunMzvjkf410tj.S', 2, NULL, 3, 0, 1),
 (19, 'farmer12', 'นางสาวกัลยา รักษ์ดิน (จ.จันทบุรี)', 'farmer', '0822222226', '$2y$10$stlsGifVXRsEvCj6HfRXt...eyvwdcyDL.g3mIunMzvjkf410tj.S', 2, NULL, 3, 0, 1);
 
-INSERT IGNORE INTO training_enrollments (id, cohort_id, farmer_id, attended, starter_kit_received, manual_received, certificate_code) VALUES
+INSERT IGNORE INTO as27_training_enrollments (id, cohort_id, farmer_id, attended, starter_kit_received, manual_received, certificate_code) VALUES
 (1, 1, 8, 1, 1, 1, 'RBRU-BCG-2570-0001'),
 (2, 1, 9, 1, 1, 1, 'RBRU-BCG-2570-0002'),
 (3, 1, 10, 1, 1, 1, 'RBRU-BCG-2570-0003'),
@@ -288,7 +288,7 @@ INSERT IGNORE INTO training_enrollments (id, cohort_id, farmer_id, attended, sta
 (11, 2, 18, 1, 1, 1, 'RBRU-BCG-2570-0011'),
 (12, 2, 19, 1, 1, 1, NULL);
 
-INSERT IGNORE INTO pre_post_assessments (id, enrollment_id, assessment_type, score_raw, max_score, score_pct, bcg_passed) VALUES
+INSERT IGNORE INTO as27_pre_post_assessments (id, enrollment_id, assessment_type, score_raw, max_score, score_pct, bcg_passed) VALUES
 (1, 1, 'pre', 6, 10, 60.0, 0),
 (2, 1, 'post', 10, 10, 100.0, 1),
 (3, 2, 'pre', 5, 10, 50.0, 0),
@@ -315,10 +315,10 @@ INSERT IGNORE INTO pre_post_assessments (id, enrollment_id, assessment_type, sco
 (24, 12, 'post', 7, 10, 70.0, 0);
 
 -- Sprint 5 Seed Data: 5th Demo Role (mou_exec), Paired Pre/Post GVH Surveys (12 respondents, ~19% increase), Conservative SROI Records (~1.83x vs live 280k budget)
-INSERT IGNORE INTO users (id, username, full_name, role, phone, pin_hash, community_id, pdpa_consent_accepted) VALUES
+INSERT IGNORE INTO as27_users (id, username, full_name, role, phone, pin_hash, community_id, pdpa_consent_accepted) VALUES
 (20, 'mou_exec', 'ผู้บริหาร มรภ.รำไพพรรณี / ผู้แทนภาคี MOU', 'executive_mou', '0899999999', '$2y$10$YsxnWn22SA96DyNqQ3YQzezLLs5NGgYiQmXbrdUtn51OPKa6hi.yK', 1, 1);
 
-INSERT IGNORE INTO gvh_surveys (id, farmer_id, community_id, phase, domain_scores_json, total_gvh_score, interviewer_id, surveyed_at) VALUES
+INSERT IGNORE INTO as27_gvh_surveys (id, farmer_id, community_id, phase, domain_scores_json, total_gvh_score, interviewer_id, surveyed_at) VALUES
 (1, 8, 1, 'pre', '{"economic":62.0,"social":64.0,"environment":66.0}', 64.00, 2, '2026-12-10'),
 (2, 8, 1, 'post', '{"economic":75.5,"social":76.5,"environment":77.5}', 76.50, 2, '2027-07-15'),
 (3, 9, 1, 'pre', '{"economic":64.0,"social":66.0,"environment":68.0}', 66.00, 2, '2026-12-10'),
@@ -344,6 +344,6 @@ INSERT IGNORE INTO gvh_surveys (id, farmer_id, community_id, phase, domain_score
 (23, 19, 2, 'pre', '{"economic":63.0,"social":65.0,"environment":67.0}', 65.00, 2, '2026-12-10'),
 (24, 19, 2, 'post', '{"economic":76.8,"social":77.8,"environment":78.8}', 77.80, 2, '2027-07-15');
 
-INSERT IGNORE INTO sroi_records (id, eval_code, total_investment_thb, chem_cost_savings_thb, starter_culture_value_thb, deadweight_pct, attribution_pct, displacement_pct, drop_off_pct, discount_rate_pct, net_social_value_thb, sroi_ratio, audit_evidence_json, evidence_hash, computed_by) VALUES
+INSERT IGNORE INTO as27_sroi_records (id, eval_code, total_investment_thb, chem_cost_savings_thb, starter_culture_value_thb, deadweight_pct, attribution_pct, displacement_pct, drop_off_pct, discount_rate_pct, net_social_value_thb, sroi_ratio, audit_evidence_json, evidence_hash, computed_by) VALUES
 (1, 'SROI-2570-CHEM', 280000.00, 540000.00, 0.00, 10.00, 10.00, 0.00, 0.00, 3.50, 422608.70, 1.509, '{"community_id":1,"benefit_category":"chem_fert_saving","evidence_ref":"REC-FERT-60FARMERS-2570","notes":"มูลค่าประหยัดปุ๋ยเคมีจากใบเสร็จรับเงินและสมุดบันทึกปุ๋ยของเกษตรกร 60 ราย (ลดต้นทุนเฉลี่ย >=20%/ไร่)"}', 'c80741d416012df13636459c730a5ec1bd5fcd3f39c07198034f7884b512013d', 2),
 (2, 'SROI-2570-BIO', 280000.00, 0.00, 115000.00, 10.00, 10.00, 0.00, 0.00, 3.50, 90000.00, 0.321, '{"community_id":1,"benefit_category":"enterprise_starter_value","evidence_ref":"BNP-CE-BATCHES-2570","notes":"มูลค่าหัวเชื้อปุ๋ยชีวภาพ RBRU Bio-NPlus ที่วิสาหกิจชุมชนขยายใช้เอง >=3 รุ่นทดแทนการซื้อเชิงพาณิชย์"}', '311e2c05028f5b2bdd2817ce86776e864f6beb526489e385b9c3c5a34da00719', 2);
