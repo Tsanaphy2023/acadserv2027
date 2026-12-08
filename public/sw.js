@@ -1,4 +1,4 @@
-const CACHE_NAME = 'acadserv2027-v6';
+const CACHE_NAME = 'acadserv2027-v7';
 const APP_SHELL = [
   './',
   './index.html',
@@ -25,7 +25,7 @@ const APP_SHELL = [
   './js/impact.js',
   './js/social.js',
   './js/admin.js',
-  './assets/images/hero_bionplus_3d.jpg',
+  './assets/images/hero_bionplus_3d.jpg?v=2',
   './manifest.json'
 ];
 
