@@ -1,0 +1,20 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Production / Local Override Template for AcadServ2027
+ * Copy this file to `app/Core/Config.local.php` (git-ignored) and fill in real values.
+ * NEVER commit real passwords or secrets to version control!
+ */
+return [
+    'env' => 'production', // 'development' | 'production'
+    'db_driver' => 'mysql', // 'auto' | 'mysql' | 'sqlite'
+    'db_host' => '127.0.0.1',
+    'db_port' => '3306',
+    'db_name' => 'CHANGE_ME_DB_NAME',
+    'db_user' => 'CHANGE_ME_DB_USER',
+    'db_pass' => 'CHANGE_ME_STRONG_DB_PASSWORD',
+    'app_secret' => 'CHANGE_ME_64_CHAR_RANDOM_HEX_SECRET',
+    'allowed_origin' => 'https://aidar.rbru.ac.th',
+    'python_bin' => 'python3',
+];

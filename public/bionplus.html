@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1B5E20">
+  <title>พอร์ทัลห้องปฏิบัติการ RBRU Bio-NPlus &amp; QC — AcadServ2027</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-badge">RBRU Bio-NPlus</span>
+        <span>Lab &amp; Community Enterprise QC</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">หน้าหลัก</a>
+        <a href="farmer.html">แอปเกษตรกร</a>
+        <a href="bionplus.html" class="active">Bio-NPlus QC</a>
+        <a href="field-ops.html">ภาคสนาม &amp; แบบสำรวจ</a>
+        <a href="admin.html">Admin CMS</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Auth Bar -->
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+      <div>
+        <h1 style="font-size:1.45rem; margin:0;">ระบบจัดการผลิตปุ๋ยชีวภาพ RBRU Bio-NPlus และควบคุมคุณภาพ (F4 QC Gate)</h1>
+        <div class="muted">สายพันธุ์ท้องถิ่น <em>Pseudomonas vlassakiae</em> PND2-3 + <em>Alcaligenes nematophilus</em> SND3-3 • ปลดล็อกป้าย QR และแจกจ่ายได้เฉพาะรุ่นที่ผ่าน QC (`passed`) เท่านั้น</div>
+      </div>
+      <div class="btn-group">
+        <a id="export-bionplus-csv" class="btn btn-outline btn-sm" target="_blank">Export CSV (Bio-NPlus)</a>
+        <span id="bp-user-badge" class="badge badge-blue hidden"></span>
+        <button id="bp-logout-btn" type="button" class="btn btn-outline btn-sm hidden">ออกจากระบบ</button>
+      </div>
+    </div>
+
+    <!-- Quick PIN Login -->
+    <section id="bp-login-card" class="card">
+      <h2 style="font-size:1.1rem;">เข้าสู่ระบบห้องปฏิบัติการ / วิสาหกิจชุมชน (PIN 6 หลัก)</h2>
+      <p class="muted" style="margin-bottom:0.6rem;">บัญชีทดลอง: <code>jirapat</code> (PIN <code>257001</code>) หรือ <code>chewa</code> (PIN <code>257002</code>)</p>
+      <form id="bp-login-form" class="form-row" style="align-items:end;">
+        <div class="form-group" style="margin:0;">
+          <label for="bp-id">ชื่อผู้ใช้ / เบอร์โทร</label>
+          <input id="bp-id" class="form-control" value="jirapat" required>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label for="bp-pin">PIN 6 หลัก</label>
+          <input id="bp-pin" type="password" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" class="form-control" value="257001" required>
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">เข้าสู่ระบบ</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- KPI Progress Cards -->
+    <div class="grid-3" style="margin-bottom:1.1rem;">
+      <div class="kpi-card">
+        <div class="kpi-label">ปุ๋ยชีวภาพชุดห้องปฏิบัติการ (เป้า 300 ชุด)</div>
+        <div class="kpi-value" id="kpi-lab-sets">0 / 300</div>
+        <div class="bar-track"><div class="bar-fill" id="bar-lab-sets" style="width:0%"></div></div>
+      </div>
+      <div class="kpi-card" style="border-left-color:#f97316;">
+        <div class="kpi-label">รุ่นขยายเชื้อวิสาหกิจชุมชนที่ผ่าน QC (เป้า ≥ 3 รุ่น)</div>
+        <div class="kpi-value" id="kpi-ent-batches" style="color:#c2410c;">0 / 3</div>
+        <div class="bar-track"><div class="bar-fill" id="bar-ent-batches" style="width:0%; background:#f97316;"></div></div>
+      </div>
+      <div class="kpi-card" style="border-left-color:#10b981;">
+        <div class="kpi-label">การตรวจควบคุมคุณภาพ QC (เป้า 20 ตัวอย่าง)</div>
+        <div class="kpi-value" id="kpi-qc-tests" style="color:#047857;">0 / 20</div>
+        <div class="bar-track"><div class="bar-fill" id="bar-qc-tests" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- Batches Table -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>รายการรุ่นผลิตปุ๋ยชีวภาพ (`bionplus_batches`)</h2>
+          <p class="muted" style="margin:0;">เกณฑ์ F4 QC Gate: CFU/mL ≥ 10⁸ • NH₄⁺ ≥ 15 mg/L • ปราศจากการปนเปื้อน • pH 5.5–7.8 • อายุเก็บรักษา ≥ 90 วัน</p>
+        </div>
+        <button type="button" id="refresh-batches-btn" class="btn btn-outline btn-sm">รีเฟรช</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>รหัสรุ่น</th>
+              <th>ผู้ผลิต / สูตรสายพันธุ์</th>
+              <th class="text-right">ปริมาณ (ลิตร / ชุด)</th>
+              <th>วันที่ผลิต / หมดอายุ</th>
+              <th>สถานะ QC</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="batches-tbody">
+            <tr><td colspan="6" class="muted">กำลังโหลดข้อมูลรุ่นผลิต...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <!-- Create Batch Form -->
+      <section class="card">
+        <div class="card-header">
+          <h2>สร้างรุ่นผลิตรายการใหม่</h2>
+        </div>
+        <form id="create-batch-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="batch_code">รหัสรุ่นผลิต (Batch Code) *</label>
+              <input id="batch_code" class="form-control" placeholder="เช่น BN-ENT-2570-02" required>
+            </div>
+            <div class="form-group">
+              <label for="producer_type">ประเภทผู้ผลิต *</label>
+              <select id="producer_type" class="form-control">
+                <option value="lab">ห้องปฏิบัติการ มรภ. (Lab)</option>
+                <option value="community_enterprise">วิสาหกิจชุมชน (สูตรกากน้ำตาล)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="strain_formula">สูตรสายพันธุ์ *</label>
+              <select id="strain_formula" class="form-control">
+                <option value="PND2-3+SND3-3">PND2-3 + SND3-3 (Consortium หลัก)</option>
+                <option value="PND2-3">PND2-3 เดี่ยว (ทางเลือกขึ้นทะเบียน)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="batch_community_id">ชุมชน / พื้นที่</label>
+              <select id="batch_community_id" class="form-control">
+                <option value="1">ต.บ่อพลอย อ.บ่อไร่ จ.ตราด</option>
+                <option value="2">ต.ช้างข้าม อ.นายายอาม จ.จันทบุรี</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="volume_liters">ปริมาตรรวม (ลิตร) *</label>
+              <input id="volume_liters" type="number" step="0.5" class="form-control" value="50" required>
+            </div>
+            <div class="form-group">
+              <label for="sets_count">จำนวนชุดบรรจุ (ชุด) *</label>
+              <input id="sets_count" type="number" step="1" class="form-control" value="50" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="produced_date">วันที่ผลิต *</label>
+              <input id="produced_date" type="date" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="expiry_date">วันหมดอายุ (90 วัน)</label>
+              <input id="expiry_date" type="date" class="form-control">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="batch_notes">หมายเหตุ (เช่น สูตรกากน้ำตาล / อุณหภูมิบ่ม)</label>
+            <input id="batch_notes" class="form-control" placeholder="กากน้ำตาลดัดแปลง ให้อากาศ 72 ชม.">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">บันทึกรุ่นผลิตใหม่</button>
+        </form>
+      </section>
+
+      <!-- Distribution Log Form -->
+      <section class="card">
+        <div class="card-header">
+          <h2>บันทึกการแจกจ่ายปุ๋ยชีวภาพ (บังคับผ่าน F4 QC Gate)</h2>
+        </div>
+        <form id="dist-form">
+          <div class="form-group">
+            <label for="dist_batch_id">เลือกรุ่นผลิต (แจกจ่ายได้เฉพาะรุ่น `passed`) *</label>
+            <select id="dist_batch_id" class="form-control" required></select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="recipient_name">ผู้รับ / กลุ่มเกษตรกร *</label>
+              <input id="recipient_name" class="form-control" placeholder="เช่น แปลง RCBD บ้านบ่อพลอย" required>
+            </div>
+            <div class="form-group">
+              <label for="dist_community_id">ชุมชน</label>
+              <select id="dist_community_id" class="form-control">
+                <option value="1">ต.บ่อพลอย จ.ตราด</option>
+                <option value="2">ต.ช้างข้าม จ.จันทบุรี</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sets_distributed">จำนวนชุดที่แจก (ชุด) *</label>
+              <input id="sets_distributed" type="number" min="1" class="form-control" value="10" required>
+            </div>
+            <div class="form-group">
+              <label for="distributed_date">วันที่แจกจ่าย *</label>
+              <input id="distributed_date" type="date" class="form-control" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="dist_notes">หมายเหตุการส่งมอบ</label>
+            <input id="dist_notes" class="form-control" placeholder="ส่งมอบพร้อมคู่มือและ QR Batch">
+          </div>
+          <button type="submit" class="btn btn-emerald" style="width:100%;">บันทึกการแจกจ่าย</button>
+        </form>
+
+        <h3 style="margin-top:1.1rem; font-size:1rem;">ประวัติการแจกจ่ายล่าสุด</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>วันที่</th><th>รุ่นผลิต</th><th>ผู้รับ</th><th class="text-right">จำนวน (ชุด)</th></tr></thead>
+            <tbody id="dist-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- QC Test Modal -->
+  <div class="modal-backdrop" id="qc-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+        <h3 style="margin:0;">บันทึกผลตรวจ QC (`bionplus_qc_tests`)</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="qc-modal-close">ปิด</button>
+      </div>
+      <p class="muted" id="qc-batch-label"></p>
+      <form id="qc-form">
+        <input type="hidden" id="qc_batch_id">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="qc_tested_date">วันที่ตรวจ *</label>
+            <input id="qc_tested_date" type="date" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="qc_cfu">ปริมาณเชื้อ CFU/mL (เกณฑ์ ≥ 1e8) *</label>
+            <input id="qc_cfu" type="number" step="1000000" class="form-control" value="250000000" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="qc_nh4">แอมโมเนียม NH₄⁺ (mg/L, เกณฑ์ ≥ 15) *</label>
+            <input id="qc_nh4" type="number" step="0.1" class="form-control" value="22.5" required>
+          </div>
+          <div class="form-group">
+            <label for="qc_ph">ค่า pH (เกณฑ์ 5.5–7.8) *</label>
+            <input id="qc_ph" type="number" step="0.1" class="form-control" value="6.8" required>
+          </div>
+          <div class="form-group">
+            <label for="qc_shelf">อายุเก็บรักษา (วัน, เกณฑ์ ≥ 90) *</label>
+            <input id="qc_shelf" type="number" class="form-control" value="90" required>
+          </div>
+        </div>
+        <div class="form-group" style="display:flex; align-items:center; gap:0.5rem;">
+          <input type="checkbox" id="qc_clean" checked style="width:20px; height:20px;">
+          <label for="qc_clean" style="margin:0;">ปราศจากการปนเปื้อน (Contamination-Free)</label>
+        </div>
+        <div class="form-group">
+          <label for="qc_notes">หมายเหตุห้องปฏิบัติการ</label>
+          <input id="qc_notes" class="form-control" placeholder="ผ่านการตรวจความบริสุทธิ์บนอาหารเลี้ยงเชื้อ">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">ประเมินผล F4 QC Gate &amp; บันทึก</button>
+      </form>
+      <div id="qc-result-box" class="hidden" style="margin-top:0.9rem;"></div>
+    </div>
+  </div>
+
+  <!-- Printable QR Batch Label Modal -->
+  <div class="modal-backdrop" id="qr-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+        <h3 style="margin:0;">ป้าย QR รับรองคุณภาพ RBRU Bio-NPlus</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="qr-modal-close">ปิด</button>
+      </div>
+      <div class="ticket-card">
+        <span class="badge badge-green">QC PASSED • ผ่านมาตรฐาน มรภ.รำไพพรรณี</span>
+        <h2 id="qr-batch-code" style="margin-top:0.5rem;"></h2>
+        <div id="qr-batch-meta" class="muted"></div>
+        <div class="qr-svg-wrap" id="qr-batch-svg"></div>
+        <div id="qr-batch-url" style="font-family:monospace; font-size:0.88rem; word-break:break-all;"></div>
+        <div class="btn-group" style="justify-content:center; margin-top:1rem;">
+          <button type="button" class="btn btn-primary" onclick="window.print()">พิมพ์ป้าย QR ติดขวด</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>AcadServ2027 • พอร์ทัลห้องปฏิบัติการและวิสาหกิจชุมชน RBRU Bio-NPlus</footer>
+
+  <script src="js/ui-shell.js" defer></script>
+  <script src="js/api.js"></script>
+  <script src="js/bionplus.js"></script>
+</body>
+</html>

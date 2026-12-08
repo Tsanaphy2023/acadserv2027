@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1B5E20">
+  <title>แดชบอร์ดผลกระทบผู้บริหาร GVH/SROI &amp; ศูนย์ส่งออกข้อมูล — AcadServ2027</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .hash-pill {
+      display: inline-block;
+      font-family: monospace;
+      font-size: 0.78rem;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      word-break: break-all;
+    }
+    .export-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.65rem;
+    }
+    @media print {
+      .navbar, .no-print, footer { display: none !important; }
+      body { background: #fff !important; font-size: 11.5pt; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-badge">Executive &amp; MOU</span>
+        <span>AcadServ2027 • GVH / SROI / SDGs</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">หน้าหลัก</a>
+        <a href="farmer.html">แอปเกษตรกร</a>
+        <a href="bionplus.html">Bio-NPlus QC</a>
+        <a href="rcbd.html">RCBD &amp; ANOVA</a>
+        <a href="training.html">อบรม LMS</a>
+        <a href="impact.html" class="active">ผู้บริหาร &amp; SROI</a>
+        <a href="admin.html">Admin CMS</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Executive Header -->
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.9rem;">
+      <div>
+        <h1 style="font-size:1.45rem; margin:0;">Executive Impact Cockpit &amp; Self-Service Export Center (FY2570)</h1>
+        <div class="muted">รายงานผลกระทบโครงการแบบ PDPA PII-Masked • คำนวณ SROI สดจากงบประมาณในฐานข้อมูล (`budget_tracking`)</div>
+      </div>
+      <div class="btn-group no-print">
+        <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">พิมพ์ / บันทึก Executive Report (PDF A4)</button>
+        <span id="imp-user-badge" class="badge badge-blue hidden"></span>
+        <button id="imp-logout-btn" type="button" class="btn btn-outline btn-sm hidden">ออกจากระบบ</button>
+      </div>
+    </div>
+
+    <!-- Compliance Badges -->
+    <div class="alert alert-amber" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+      <div><strong>การกำกับดูแลมาตรฐาน (PDPA &amp; Scope Guardrail):</strong> ข้อมูลหน้านี้ไม่แสดงชื่อ-เบอร์โทรส่วนบุคคล (PDPA PII-Masked) และ <strong>ไม่กำหนด KPI ผลผลิต/ยอดขายทุเรียน</strong> ในรอบ 25 พ.ย. 2569 – 6 ส.ค. 2570</div>
+      <div class="btn-group">
+        <span class="badge badge-green">PDPA PII-MASKED</span>
+        <span class="badge badge-amber">NO DURIAN YIELD KPI</span>
+      </div>
+    </div>
+
+    <!-- Quick PIN Login -->
+    <section id="imp-login-card" class="card no-print">
+      <h2 style="font-size:1.05rem;">เข้าสู่ระบบผู้บริหาร MOU / นักวิจัย (PIN 6 หลัก)</h2>
+      <p class="muted" style="margin-bottom:0.6rem;">บัญชีผู้บริหาร MOU (ดูอย่างเดียว): <code>mou_exec</code> (PIN <code>257099</code>) • บัญชี PI/นักวิจัย (บันทึก GVH/SROI): <code>jirapat</code> (PIN <code>257001</code>)</p>
+      <form id="imp-login-form" class="form-row" style="align-items:end;">
+        <div class="form-group" style="margin:0;">
+          <label for="imp-id">ชื่อผู้ใช้ / เบอร์โทร</label>
+          <input id="imp-id" class="form-control" value="mou_exec" required>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label for="imp-pin">PIN 6 หลัก</label>
+          <input id="imp-pin" type="password" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" class="form-control" value="257099" required>
+        </div>
+        <div><button type="submit" class="btn btn-primary" style="width:100%;">เข้าสู่ระบบ</button></div>
+      </form>
+    </section>
+
+    <!-- Live KPI Hero -->
+    <div class="grid-4" style="margin-bottom:1.1rem;">
+      <div class="kpi-card">
+        <div class="kpi-label">ดัชนีความสุขมวลรวมหมู่บ้าน (GVH ทปอ.)</div>
+        <div class="kpi-value" id="hero-gvh">+0.0%</div>
+        <div class="kpi-sub" id="hero-gvh-sub">Pre → Post (เป้า ≥ 15%)</div>
+      </div>
+      <div class="kpi-card" style="border-left-color:#10b981;">
+        <div class="kpi-label">ผลตอบแทนทางสังคม (Live-Budget SROI)</div>
+        <div class="kpi-value" id="hero-sroi" style="color:#047857;">0.00x</div>
+        <div class="kpi-sub" id="hero-sroi-sub">เป้า ≥ 1.5x (Conservative NPV)</div>
+      </div>
+      <div class="kpi-card" style="border-left-color:#0369a1;">
+        <div class="kpi-label">งบประมาณฐานสดจากฐานข้อมูล</div>
+        <div class="kpi-value" id="hero-budget" style="color:#0369a1;">280,000 บ.</div>
+        <div class="kpi-sub">ปิดเบิกจ่ายภายใน 6 ส.ค. 2570</div>
+      </div>
+      <div class="kpi-card" style="border-left-color:#06b6d4;">
+        <div class="kpi-label">ผลประโยชน์ร่วมเสริม IPCC CO₂e (SDG 13.3.1)</div>
+        <div class="kpi-value" id="hero-co2" style="color:#0e7490;">0.00 ตัน</div>
+        <div class="kpi-sub" id="hero-co2-sub">แยกจากตัวเศษ SROI หลัก</div>
+      </div>
+    </div>
+
+    <!-- SROI Audit Trail & Breakdown -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>รายละเอียดการคำนวณ Live-Budget SROI &amp; SHA-256 Audit Trail</h2>
+          <p class="muted" style="margin:0;">ตัวหารงบประมาณอ่านสดจาก <code>SUM(budget_tracking.planned_amount)</code> และแยกคาร์บอนเครดิตออกจากตัวเศษ SROI หลัก</p>
+        </div>
+        <span class="badge badge-green" id="sroi-kpi-badge">รอคำนวณ</span>
+      </div>
+      <div class="grid-3" id="sroi-breakdown-grid" style="margin-bottom:0.8rem;"></div>
+      <div>
+        <strong>SHA-256 Evidence Hash:</strong> <span id="sroi-hash" class="hash-pill">-</span>
+      </div>
+      <div id="carbon-note" class="muted" style="margin-top:0.5rem;"></div>
+    </section>
+
+    <!-- Pure SVG Charts: Community GVH & Q1-Q4 Budget Burn -->
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-header">
+          <h2>กราฟเปรียบเทียบ GVH Pre vs Post รายชุมชน</h2>
+          <span class="badge badge-green" id="gvh-kpi-badge">เป้า ≥ 15%</span>
+        </div>
+        <div id="gvh-svg-chart" style="width:100%; overflow-x:auto;"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>กราฟแผนงบประมาณรายไตรมาส (Q1–Q4 Live DB)</h2>
+          <span class="badge badge-blue">280,000 บาท</span>
+        </div>
+        <div id="budget-svg-chart" style="width:100%; overflow-x:auto;"></div>
+      </section>
+    </div>
+
+    <!-- Strategic Alignment & MOU/SDG Scorecard -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Scorecard ความสอดคล้องยุทธศาสตร์ (BCG Model P1.1 • นโยบายอธิการบดี • SDGs • 2 MOU)</h2>
+          <p class="muted" style="margin:0;">นโยบายอธิการบดี: “ผู้นำองค์ความรู้ด้านทุเรียนครบวงจร” (น.70) • “รำไพพรรณี AI First” (น.66) • “มหาวิทยาลัยสีเขียวและ BCG” (น.72)</p>
+        </div>
+        <div class="btn-group">
+          <span class="badge badge-green">SDG 2</span>
+          <span class="badge badge-green">SDG 12</span>
+          <span class="badge badge-blue">SDG 13</span>
+          <span class="badge badge-green">SDG 15</span>
+          <span class="badge badge-amber">SDG 17</span>
+        </div>
+      </div>
+      <div class="grid-4" id="scorecard-grid"></div>
+    </section>
+
+    <!-- Self-Service Export Center (All 10 CSV Datasets) -->
+    <section class="card no-print">
+      <div class="card-header">
+        <div>
+          <h2>ศูนย์ส่งออกข้อมูลด้วยตนเอง (Self-Service Export Center — ครบทั้ง 10 ชุดข้อมูล CSV)</h2>
+          <p class="muted" style="margin:0;">รองรับ UTF-8 BOM เปิดใน Microsoft Excel ภาษาไทยไม่เพี้ยนทันที</p>
+        </div>
+      </div>
+      <div class="export-grid" id="export-center-grid"></div>
+    </section>
+
+    <!-- Role-Gated GVH & SROI Entry Forms (Hidden for executive_mou) -->
+    <div id="impact-entry-section" class="grid-2 no-print hidden">
+      <section class="card" id="gvh-form-card">
+        <div class="card-header"><h2>บันทึกแบบประเมิน GVH (`gvh_surveys`)</h2></div>
+        <form id="gvh-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="gvh_code">รหัสผู้ตอบ (ไม่ระบุชื่อ PII) *</label>
+              <input id="gvh_code" class="form-control" placeholder="เช่น TRAT-F15" required>
+            </div>
+            <div class="form-group">
+              <label for="gvh_comm">ชุมชน</label>
+              <select id="gvh_comm" class="form-control">
+                <option value="1">ต.บ่อพลอย จ.ตราด</option>
+                <option value="2">ต.ช้างข้าม จ.จันทบุรี</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="gvh_phase">ระยะประเมิน</label>
+              <select id="gvh_phase" class="form-control">
+                <option value="pre">pre (ก่อนโครงการ)</option>
+                <option value="post" selected>post (หลังโครงการ)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="gvh_score">คะแนนรวม GVH (0–100) *</label>
+              <input id="gvh_score" type="number" step="0.1" min="0" max="100" class="form-control" value="84.5" required>
+            </div>
+            <div class="form-group">
+              <label for="gvh_date">วันที่สำรวจ *</label>
+              <input id="gvh_date" type="date" class="form-control" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">บันทึกคะแนน GVH</button>
+        </form>
+      </section>
+
+      <section class="card" id="sroi-form-card">
+        <div class="card-header"><h2>บันทึกรายการผลประโยชน์ SROI (`sroi_records`)</h2></div>
+        <form id="sroi-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sr_comm">ชุมชน</label>
+              <select id="sr_comm" class="form-control">
+                <option value="1">ต.บ่อพลอย จ.ตราด</option>
+                <option value="2">ต.ช้างข้าม จ.จันทบุรี</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sr_cat">หมวดผลประโยชน์</label>
+              <select id="sr_cat" class="form-control">
+                <option value="chem_fert_saving">ประหยัดค่าปุ๋ยเคมี (ใบเสร็จจริง)</option>
+                <option value="enterprise_starter_value">มูลค่าหัวเชื้อขยายเองระดับวิสาหกิจ</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="sr_gross">มูลค่ารวม (บาท) *</label><input id="sr_gross" type="number" step="100" class="form-control" value="45000" required></div>
+            <div class="form-group"><label for="sr_dw">Deadweight %</label><input id="sr_dw" type="number" step="1" class="form-control" value="10"></div>
+            <div class="form-group"><label for="sr_at">Attribution %</label><input id="sr_at" type="number" step="1" class="form-control" value="15"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="sr_di">Displacement %</label><input id="sr_di" type="number" step="1" class="form-control" value="0"></div>
+            <div class="form-group"><label for="sr_do">Drop-off %</label><input id="sr_do" type="number" step="1" class="form-control" value="10"></div>
+            <div class="form-group"><label for="sr_dr">Discount Rate %</label><input id="sr_dr" type="number" step="0.5" class="form-control" value="3.5"></div>
+          </div>
+          <div class="form-group">
+            <label for="sr_ref">เอกสารอ้างอิงหลักฐาน (สร้าง SHA-256 Hash)</label>
+            <input id="sr_ref" class="form-control" placeholder="เช่น RECEIPT-BATCH-TRAT-2570-Q3" required>
+          </div>
+          <button type="submit" class="btn btn-emerald" style="width:100%;">บันทึกรายการ SROI &amp; คำนวณใหม่</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer>AcadServ2027 • แดชบอร์ดผู้บริหารและภาคี MOU (ทต.บ่อพลอย &amp; ทต.ช้างข้าม) มหาวิทยาลัยราชภัฏรำไพพรรณี</footer>
+
+  <script src="js/ui-shell.js" defer></script>
+  <script src="js/api.js"></script>
+  <script src="js/impact.js"></script>
+</body>
+</html>

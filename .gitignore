@@ -1,0 +1,23 @@
+# Local secrets & environment overrides (NEVER commit real credentials)
+app/Core/Config.local.php
+.env
+.env.*
+deploy_ftp.py
+*.pem
+*.key
+
+# Runtime databases, logs, rate-limit cache & uploaded user media
+storage/*.sqlite
+storage/*.sqlite-*
+storage/*.log
+storage/rate_limits/*
+storage/uploads/*
+!storage/uploads/.htaccess
+!storage/.gitkeep
+
+# Python & OS artifacts
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+Thumbs.db

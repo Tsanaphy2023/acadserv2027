@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1B5E20">
+  <title>ศูนย์ควบคุมแปลงทดลอง RCBD &amp; สถิติ ANOVA/DMRT — AcadServ2027</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-badge">RCBD Cockpit</span>
+        <span>AcadServ2027 • แปลงสาธิต 16 สัปดาห์</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">หน้าหลัก</a>
+        <a href="farmer.html">แอปเกษตรกร</a>
+        <a href="bionplus.html">Bio-NPlus QC</a>
+        <a href="field-ops.html">ภาคสนาม &amp; สำรวจ</a>
+        <a href="rcbd.html" class="active">RCBD &amp; ANOVA</a>
+        <a href="admin.html">Admin CMS</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
+      <div>
+        <h1 style="font-size:1.45rem; margin:0;">ศูนย์ควบคุมงานวิจัยแปลงทดสอบ RCBD (2 พื้นที่ × 4 กรรมวิธี T1–T4 × 16 สัปดาห์)</h1>
+        <div class="muted">บ้านบ่อพลอย อ.บ่อไร่ จ.ตราด และ บ้านช้างข้าม อ.นายายอาม จ.จันทบุรี • วิเคราะห์ Combined/Single-Site ANOVA + DMRT</div>
+      </div>
+      <div class="btn-group">
+        <a id="export-rcbd-csv" class="btn btn-outline btn-sm" target="_blank">Export RCBD (CSV)</a>
+        <span id="rcbd-user-badge" class="badge badge-blue hidden"></span>
+        <button id="rcbd-logout-btn" type="button" class="btn btn-outline btn-sm hidden">ออกจากระบบ</button>
+      </div>
+    </div>
+
+    <!-- Explicit No-Yield-KPI Guardrail Banner -->
+    <div class="alert alert-amber" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+      <div><strong>หมายเหตุขอบเขตการวิจัย (Guardrail):</strong> ไม่มี KPI ผลผลิต/ยอดขายทุเรียนในกรอบเวลา 25 พ.ย. 2569 – 6 ส.ค. 2570 เนื่องจากทุเรียนเป็นไม้ยืนต้นที่ต้องใช้รอบการผลิตอย่างน้อย 1 ปีเต็ม (วัดผลผ่านดิน N/P/K/OM/pH, ใบ N, แบคทีเรียเขตราก, การแตกใบอ่อน, SPAD และต้นทุนปุ๋ยเคมี/ไร่)</div>
+      <span class="badge badge-amber">NO DURIAN YIELD KPI</span>
+    </div>
+
+    <!-- Quick PIN Login -->
+    <section id="rcbd-login-card" class="card">
+      <h2 style="font-size:1.08rem;">เข้าสู่ระบบนักวิจัย / PI (PIN 6 หลัก)</h2>
+      <p class="muted" style="margin-bottom:0.6rem;">บัญชีทดลอง: <code>jirapat</code> (PIN <code>257001</code>) หรือ <code>chewa</code> (PIN <code>257002</code>)</p>
+      <form id="rcbd-login-form" class="form-row" style="align-items:end;">
+        <div class="form-group" style="margin:0;">
+          <label for="rcbd-id">ชื่อผู้ใช้ / เบอร์โทร</label>
+          <input id="rcbd-id" class="form-control" value="jirapat" required>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label for="rcbd-pin">PIN 6 หลัก</label>
+          <input id="rcbd-pin" type="password" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" class="form-control" value="257001" required>
+        </div>
+        <div><button type="submit" class="btn btn-primary" style="width:100%;">เข้าสู่ระบบนักวิจัย</button></div>
+      </form>
+    </section>
+
+    <!-- KPI Cards -->
+    <div class="grid-4" style="margin-bottom:1.1rem;">
+      <div class="kpi-card">
+        <div class="kpi-label">พื้นที่แปลงทดสอบ RCBD</div>
+        <div class="kpi-value" id="kpi-trials">0 พื้นที่</div>
+        <div class="kpi-sub">บ่อพลอย (ตราด) &amp; ช้างข้าม (จันทบุรี)</div>
+      </div>
+      <div class="kpi-card" style="border-left-color:#0369a1;">
+        <div class="kpi-label">หน่วยทดลอง (T1–T4 × 4 ซ้ำ)</div>
+        <div class="kpi-value" id="kpi-units" style="color:#0369a1;">0 หน่วย</div>
+        <div class="kpi-sub">บันทึกสะสม <span id="kpi-meas">0</span> รายการ</div>
+      </div>
+      <div class="kpi-card" style="border-left-color:#10b981;">
+        <div class="kpi-label">ตัวอย่างดิน/ใบห้องแล็บ (เป้า 48)</div>
+        <div class="kpi-value" id="kpi-lab" style="color:#047857;">0 / 48</div>
+        <div class="bar-track"><div class="bar-fill" id="bar-lab" style="width:0%"></div></div>
+      </div>
+      <div class="kpi-card" style="border-left-color:#d97706;">
+        <div class="kpi-label">อาการขาดไนโตรเจน (เป้า 0)</div>
+        <div class="kpi-value" id="kpi-ndef" style="color:#1b5e20;">0 ราย</div>
+        <div class="kpi-sub">ความปลอดภัยแปลง T2/T3</div>
+      </div>
+    </div>
+
+    <!-- 16-Week Longitudinal Trend Chart (Pure SVG) & ANOVA Runner -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>กราฟแนวโน้ม 16 สัปดาห์ (W0–W16) และระบบวิเคราะห์ RCBD ANOVA + DMRT</h2>
+          <p class="muted" style="margin:0;">T1: ปุ๋ยเคมีเต็มอัตรา | T2: -25% N + Bio-NPlus (PND2-3+SND3-3) | T3: -25% N + PND2-3 | T4: -25% N + DOA PGPR</p>
+        </div>
+      </div>
+
+      <div class="form-row" style="align-items:end; margin-bottom:1rem;">
+        <div class="form-group" style="margin:0;">
+          <label for="filter-trial">เลือกพื้นที่วิเคราะห์</label>
+          <select id="filter-trial" class="form-control">
+            <option value="">รวมทุกพื้นที่ (Combined Multi-Community)</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label for="filter-metric">ตัวแปรชี้วัด (Metric)</label>
+          <select id="filter-metric" class="form-control">
+            <option value="soil_avail_n">Available N ในดิน (mg/kg)</option>
+            <option value="rhizosphere_cfu_log10">แบคทีเรียตรึงไนโตรเจนเขตราก (log10 CFU/g)</option>
+            <option value="leaf_n_pct">ไนโตรเจนในใบทุเรียน (%)</option>
+            <option value="chem_fert_cost_per_rai">ต้นทุนปุ๋ยเคมีต่อไร่ (บาท/ไร่)</option>
+            <option value="soil_ext_p">Extractable P ในดิน (mg/kg)</option>
+            <option value="soil_exch_k">Exchangeable K ในดิน (mg/kg)</option>
+            <option value="leaf_flush_score">คะแนนการแตกใบอ่อน (0–5)</option>
+            <option value="spad_value">ค่าความเขียวใบ SPAD</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label for="filter-week">สัปดาห์วิเคราะห์ ANOVA</label>
+          <select id="filter-week" class="form-control">
+            <option value="16" selected>สัปดาห์ที่ 16 (W16 — ปิดการทดลอง)</option>
+            <option value="12">สัปดาห์ที่ 12 (W12)</option>
+            <option value="8">สัปดาห์ที่ 8 (W8)</option>
+            <option value="4">สัปดาห์ที่ 4 (W4)</option>
+            <option value="0">สัปดาห์ที่ 0 (W0 — Baseline)</option>
+          </select>
+        </div>
+        <div>
+          <button type="button" id="run-anova-btn" class="btn btn-emerald" style="width:100%;">รัน ANOVA + DMRT</button>
+        </div>
+      </div>
+
+      <!-- Pure SVG Chart Container -->
+      <div id="rcbd-svg-chart" style="width:100%; overflow-x:auto; background:#fff; border:1px solid var(--border); border-radius:12px; padding:0.75rem; margin-bottom:1rem;"></div>
+
+      <!-- ANOVA + DMRT Result Box -->
+      <div id="anova-result-box" class="hidden"></div>
+    </section>
+
+    <div class="grid-2">
+      <!-- Measurement Entry Form -->
+      <section class="card">
+        <div class="card-header">
+          <h2>บันทึกข้อมูลวัดผลแปลง RCBD (`rcbd_measurements`)</h2>
+        </div>
+        <form id="meas-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="m_unit">หน่วยทดลอง (Plot Unit) *</label>
+              <select id="m_unit" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label for="m_week">สัปดาห์ (Week) *</label>
+              <select id="m_week" class="form-control">
+                <option value="0">W0</option>
+                <option value="4">W4</option>
+                <option value="8">W8</option>
+                <option value="12">W12</option>
+                <option value="16" selected>W16</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="m_date">วันที่เก็บข้อมูล *</label>
+              <input id="m_date" type="date" class="form-control" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group"><label for="m_n">Soil Avail N</label><input id="m_n" type="number" step="0.1" class="form-control" value="32.5"></div>
+            <div class="form-group"><label for="m_p">Soil Ext P</label><input id="m_p" type="number" step="0.1" class="form-control" value="28.0"></div>
+            <div class="form-group"><label for="m_k">Soil Exch K</label><input id="m_k" type="number" step="0.1" class="form-control" value="120.0"></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group"><label for="m_om">OM (%)</label><input id="m_om" type="number" step="0.1" class="form-control" value="2.4"></div>
+            <div class="form-group"><label for="m_ph">Soil pH</label><input id="m_ph" type="number" step="0.1" class="form-control" value="6.1"></div>
+            <div class="form-group"><label for="m_leaf_n">Leaf N (%)</label><input id="m_leaf_n" type="number" step="0.01" class="form-control" value="2.35"></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group"><label for="m_cfu">Rhizosphere (log10 CFU)</label><input id="m_cfu" type="number" step="0.01" class="form-control" value="7.45"></div>
+            <div class="form-group"><label for="m_flush">Leaf Flush (0–5)</label><input id="m_flush" type="number" step="0.1" min="0" max="5" class="form-control" value="4.2"></div>
+            <div class="form-group"><label for="m_spad">SPAD Value</label><input id="m_spad" type="number" step="0.1" class="form-control" value="48.5"></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group"><label for="m_cost">ต้นทุนปุ๋ยเคมี (บ./ไร่)</label><input id="m_cost" type="number" step="10" class="form-control" value="2850"></div>
+            <div class="form-group">
+              <label for="m_ndef">อาการขาดไนโตรเจน</label>
+              <select id="m_ndef" class="form-control">
+                <option value="0">0 - ไม่พบอาการขาด N</option>
+                <option value="1">1 - พบอาการใบเหลืองขาด N</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="m_lab">ตัวอย่างส่งแล็บ (48 ตัวอย่าง)</label>
+              <select id="m_lab" class="form-control">
+                <option value="1">1 - ส่งวิเคราะห์แล็บ</option>
+                <option value="0">0 - วัดภาคสนาม</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">บันทึกข้อมูลวัดผล RCBD</button>
+        </form>
+      </section>
+
+      <!-- Recent ANOVA History -->
+      <section class="card">
+        <div class="card-header">
+          <h2>ประวัติผลวิเคราะห์ ANOVA/DMRT ล่าสุด</h2>
+          <button type="button" id="refresh-rcbd-btn" class="btn btn-outline btn-sm">รีเฟรช</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>โหมด / ตัวแปร</th><th>สัปดาห์</th><th>F-stat / p-value</th><th>ผลสมมติฐาน</th></tr></thead>
+            <tbody id="anova-history-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Measurements Table -->
+    <section class="card">
+      <div class="card-header">
+        <h2>รายการข้อมูลวัดผลแปลง RCBD (แสดงล่าสุด 40 รายการ)</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>พื้นที่ / หน่วย</th>
+              <th>กรรมวิธี</th>
+              <th>W</th>
+              <th class="text-right">Avail N</th>
+              <th class="text-right">CFU (log10)</th>
+              <th class="text-right">Leaf N%</th>
+              <th class="text-right">SPAD</th>
+              <th class="text-right">ต้นทุน/ไร่</th>
+            </tr>
+          </thead>
+          <tbody id="meas-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>AcadServ2027 • ศูนย์ควบคุมงานวิจัย RCBD และสถิติ ANOVA/DMRT มรภ.รำไพพรรณี</footer>
+
+  <script src="js/ui-shell.js" defer></script>
+  <script src="js/api.js"></script>
+  <script src="js/rcbd.js"></script>
+</body>
+</html>

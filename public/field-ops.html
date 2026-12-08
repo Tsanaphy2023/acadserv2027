@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1B5E20">
+  <title>ปฏิบัติการภาคสนาม GPS/QR Check-in &amp; Dynamic Survey — AcadServ2027</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-badge">Field Ops &amp; Survey</span>
+        <span>AcadServ2027 • ภาคสนาม</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">หน้าหลัก</a>
+        <a href="farmer.html">แอปเกษตรกร</a>
+        <a href="bionplus.html">Bio-NPlus QC</a>
+        <a href="field-ops.html" class="active">ภาคสนาม &amp; แบบสำรวจ</a>
+        <a href="social.html">วิศวกรสังคม</a>
+        <a href="admin.html">Admin CMS</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+      <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+        <span id="fo-online-status" class="pill pill-online">ออนไลน์พร้อมใช้งาน</span>
+        <button type="button" id="fo-sync-btn" class="btn btn-amber btn-sm hidden">ซิงค์ข้อมูลที่ค้าง</button>
+      </div>
+      <div class="btn-group">
+        <span id="fo-user-badge" class="badge badge-blue hidden"></span>
+        <button id="fo-logout-btn" type="button" class="btn btn-outline btn-sm hidden">ออกจากระบบ</button>
+      </div>
+    </div>
+
+    <!-- Quick PIN Login -->
+    <section id="fo-login-card" class="card">
+      <h2 style="font-size:1.1rem;">เข้าสู่ระบบปฏิบัติการภาคสนาม (PIN 6 หลัก)</h2>
+      <p class="muted" style="margin-bottom:0.6rem;">บัญชีทดลอง: <code>se01</code> (PIN <code>257011</code>) หรือ <code>jirapat</code> (PIN <code>257001</code>)</p>
+      <form id="fo-login-form" class="form-row" style="align-items:end;">
+        <div class="form-group" style="margin:0;">
+          <label for="fo-id">ชื่อผู้ใช้ / เบอร์โทร</label>
+          <input id="fo-id" class="form-control" value="se01" required>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label for="fo-pin">PIN 6 หลัก</label>
+          <input id="fo-pin" type="password" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" class="form-control" value="257011" required>
+        </div>
+        <div><button type="submit" class="btn btn-primary" style="width:100%;">เข้าสู่ระบบ</button></div>
+      </form>
+    </section>
+
+    <!-- Tabs -->
+    <div class="tabs" id="fo-tabs">
+      <button class="tab-btn active" data-tab="checkin" type="button">1. กิจกรรมภาคสนาม &amp; GPS/QR Check-in</button>
+      <button class="tab-btn" data-tab="builder" type="button">2. สร้างแบบสำรวจไดนามิก (Survey Builder)</button>
+      <button class="tab-btn" data-tab="collector" type="button">3. เก็บข้อมูลแบบสำรวจ &amp; ผลบันทึก</button>
+    </div>
+
+    <!-- TAB 1: Field Events & GPS/QR Check-in -->
+    <section class="tab-panel active" id="tab-checkin">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>เช็กชื่อผู้เข้าร่วมด้วย QR e-Ticket / GPS</h2>
+          </div>
+          <form id="checkin-form">
+            <div class="form-group">
+              <label for="ci_event_id">เลือกกิจกรรมภาคสนาม *</label>
+              <select id="ci_event_id" class="form-control" required></select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="ci_method">วิธีเช็กชื่อ</label>
+                <select id="ci_method" class="form-control">
+                  <option value="qr">สแกน / กรอกรหัส QR e-Ticket</option>
+                  <option value="manual">ลงชื่อหน้างาน (Manual)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="ci_token">รหัส QR e-Ticket (ถ้ามี)</label>
+                <input id="ci_token" class="form-control" placeholder="เช่น TICKET-...">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="ci_name">ชื่อ-นามสกุล (กรณี Manual)</label>
+                <input id="ci_name" class="form-control" placeholder="ชื่อเกษตรกร / ผู้เข้าร่วม">
+              </div>
+              <div class="form-group">
+                <label for="ci_phone">เบอร์โทร</label>
+                <input id="ci_phone" class="form-control" placeholder="08xxxxxxxx">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="ci_lat">พิกัด Latitude</label>
+                <input id="ci_lat" type="number" step="0.000001" class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="ci_lng">พิกัด Longitude</label>
+                <input id="ci_lng" type="number" step="0.000001" class="form-control">
+              </div>
+              <div class="form-group" style="display:flex; align-items:flex-end;">
+                <button type="button" id="ci-gps-btn" class="btn btn-outline" style="width:100%;">ดึง GPS</button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-emerald" style="width:100%;">บันทึกการเช็กชื่อ (รองรับออฟไลน์)</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>สร้างตารางลงพื้นที่ใหม่ (`field_events`)</h2>
+          </div>
+          <form id="event-form">
+            <div class="form-group">
+              <label for="ev_title">ชื่อกิจกรรมภาคสนาม *</label>
+              <input id="ev_title" class="form-control" placeholder="เช่น ลงพื้นที่เก็บตัวอย่างดิน W4 บ้านบ่อพลอย" required>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="ev_comm">ชุมชน</label>
+                <select id="ev_comm" class="form-control">
+                  <option value="1">ต.บ่อพลอย จ.ตราด</option>
+                  <option value="2">ต.ช้างข้าม จ.จันทบุรี</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="ev_date">วันที่ลงพื้นที่ *</label>
+                <input id="ev_date" type="date" class="form-control" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="ev_loc">สถานที่</label>
+              <input id="ev_loc" class="form-control" placeholder="ศาลาประชาคมหมู่ 3 บ้านบ่อพลอย">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">สร้างกิจกรรมภาคสนาม</button>
+          </form>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>รายชื่อผู้เช็กชื่อภาคสนาม (`field_checkins`)</h2>
+          <a id="export-checkins-csv" class="btn btn-outline btn-sm" target="_blank">Export Check-ins (CSV)</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>เวลา</th><th>ชื่อผู้เข้าร่วม</th><th>วิธี</th><th>QR Token</th><th>พิกัด GPS</th></tr></thead>
+            <tbody id="checkins-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- TAB 2: Dynamic Survey Builder -->
+    <section class="tab-panel" id="tab-builder">
+      <div class="card">
+        <div class="card-header">
+          <h2>สร้างแบบสอบถาม / ฟอร์มเก็บข้อมูลไดนามิก (`dynamic_form_templates`)</h2>
+        </div>
+        <form id="template-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tpl_title">ชื่อแบบฟอร์ม *</label>
+              <input id="tpl_title" class="form-control" placeholder="เช่น แบบสำรวจสุขภาพดินสวนทุเรียนระยะแตกใบอ่อน" required>
+            </div>
+            <div class="form-group">
+              <label for="tpl_type">ประเภทฟอร์ม</label>
+              <select id="tpl_type" class="form-control">
+                <option value="field_survey">สำรวจภาคสนาม (Field Survey)</option>
+                <option value="pre_post_test">แบบทดสอบ Pre/Post-test</option>
+                <option value="gvh_survey">แบบประเมิน GVH</option>
+                <option value="rcbd_log">บันทึกแปลง RCBD</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="tpl_desc">คำอธิบายแบบฟอร์ม</label>
+            <input id="tpl_desc" class="form-control" placeholder="ระบุวัตถุประสงค์ในการเก็บข้อมูล">
+          </div>
+
+          <div style="padding:0.9rem; background:#f4f8f4; border-radius:10px; margin-bottom:1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
+              <strong>รายการคำถามในฟอร์ม (`schema_json`)</strong>
+              <button type="button" id="add-field-btn" class="btn btn-emerald btn-sm">+ เพิ่มคำถาม</button>
+            </div>
+            <div id="builder-fields-list"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">บันทึกและเผยแพร่แบบฟอร์ม</button>
+        </form>
+      </div>
+
+      <section class="card">
+        <div class="card-header"><h2>แม่แบบฟอร์มทั้งหมด</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ชื่อแบบฟอร์ม</th><th>ประเภท</th><th>จำนวนข้อ</th><th>จัดการ</th></tr></thead>
+            <tbody id="templates-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- TAB 3: Dynamic Form Collector & Submissions Viewer -->
+    <section class="tab-panel" id="tab-collector">
+      <div class="card">
+        <div class="card-header">
+          <h2>กรอกข้อมูลแบบสำรวจไดนามิก (`dynamic_form_submissions`)</h2>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="col_template_id">เลือกแบบฟอร์มที่ต้องการเก็บข้อมูล</label>
+            <select id="col_template_id" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label for="col_respondent">ชื่อผู้ให้ข้อมูล / เกษตรกร</label>
+            <input id="col_respondent" class="form-control" placeholder="ระบุชื่อผู้ตอบแบบสำรวจ">
+          </div>
+        </div>
+
+        <form id="submission-form">
+          <div id="dynamic-fields-container" style="margin:0.75rem 0;"></div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sub_lat">GPS Latitude</label>
+              <input id="sub_lat" type="number" step="0.000001" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="sub_lng">GPS Longitude</label>
+              <input id="sub_lng" type="number" step="0.000001" class="form-control">
+            </div>
+            <div class="form-group" style="display:flex; align-items:flex-end;">
+              <button type="button" id="sub-gps-btn" class="btn btn-outline" style="width:100%;">ดึง GPS</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="sub_photo">ภาพถ่ายประกอบ (บีบอัดอัตโนมัติ ≤ 350 KB)</label>
+            <input id="sub_photo" type="file" accept="image/*" capture="environment" class="form-control">
+            <div id="sub-photo-info" class="muted"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">ส่งคำตอบแบบสำรวจ (รองรับออฟไลน์)</button>
+        </form>
+      </div>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>ข้อมูลที่ส่งเข้ามาล่าสุด</h2>
+          <a id="export-subs-csv" class="btn btn-outline btn-sm" target="_blank">Export Submissions (CSV)</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>เวลา</th><th>ผู้ให้ข้อมูล</th><th>สรุปคำตอบ</th><th>GPS</th></tr></thead>
+            <tbody id="submissions-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer>AcadServ2027 • ระบบปฏิบัติการภาคสนามและแบบสำรวจไดนามิก มรภ.รำไพพรรณี</footer>
+
+  <script src="js/ui-shell.js" defer></script>
+  <script src="js/api.js"></script>
+  <script src="js/field-ops.js"></script>
+</body>
+</html>

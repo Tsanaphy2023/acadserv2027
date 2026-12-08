@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1B5E20">
+  <title>พอร์ทัลภาคสนาม นศ.วิศวกรสังคม — AcadServ2027</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-badge">วิศวกรสังคม 12 คน</span>
+        <span>AcadServ2027 • Field Ops</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">หน้าหลัก</a>
+        <a href="register.html">สมัครกิจกรรม</a>
+        <a href="farmer.html">แอปเกษตรกร (AI)</a>
+        <a href="social.html" class="active">วิศวกรสังคม</a>
+        <a href="admin.html">Admin CMS</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-narrow">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:1rem;">
+      <span id="online-status" class="pill pill-online">ออนไลน์พร้อมใช้งาน</span>
+      <div id="user-bar" class="hidden" style="display:flex; align-items:center; gap:0.6rem;">
+        <strong id="logged-user-name"></strong>
+        <button type="button" id="sync-btn" class="btn btn-amber btn-sm hidden">ซิงค์ข้อมูลที่ค้าง</button>
+        <button type="button" id="logout-btn" class="btn btn-outline btn-sm">ออกจากระบบ</button>
+      </div>
+    </div>
+
+    <!-- Login Card -->
+    <section id="login-card" class="card">
+      <h2>เข้าสู่ระบบนักศึกษาวิศวกรสังคม (PIN 6 หลัก)</h2>
+      <p class="muted">บัญชีทดลอง นศ.วิศวกรสังคม: <code>se01</code> หรือ <code>0800000001</code> รหัส PIN <code>257011</code></p>
+      <form id="se-login-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="se-id">ชื่อผู้ใช้ / เบอร์โทรศัพท์</label>
+            <input type="text" id="se-id" class="form-control" value="se01" required>
+          </div>
+          <div class="form-group">
+            <label for="se-pin">รหัส PIN 6 หลัก</label>
+            <input type="password" id="se-pin" class="form-control" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" value="257011" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">เข้าสู่ระบบภาคสนาม</button>
+      </form>
+    </section>
+
+    <!-- Course Integration Summary -->
+    <div class="grid-3" style="margin-bottom:1.1rem;">
+      <div class="kpi-card">
+        <div class="kpi-label">4103701 จุลชีววิทยาการเกษตร</div>
+        <div class="kpi-value" id="cnt-4103701">0</div>
+        <div class="kpi-sub">บันทึกภาคสนาม</div>
+      </div>
+      <div class="kpi-card" style="border-left-color:#0369a1;">
+        <div class="kpi-label">4104601 จุลชีววิทยาสิ่งแวดล้อม</div>
+        <div class="kpi-value" id="cnt-4104601" style="color:#0369a1;">0</div>
+        <div class="kpi-sub">บันทึกภาคสนาม</div>
+      </div>
+      <div class="kpi-card" style="border-left-color:#10b981;">
+        <div class="kpi-label">4014973 ฟิสิกส์และเทคโนโลยีเพื่อการเกษตร</div>
+        <div class="kpi-value" id="cnt-4014973" style="color:#059669;">0</div>
+        <div class="kpi-sub">บันทึกภาคสนาม</div>
+      </div>
+    </div>
+
+    <!-- 4 Social Engineer Tools Form -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>บันทึกข้อมูล 4 เครื่องมือวิศวกรสังคม (social_engineer_records)</h2>
+          <p class="muted" style="margin:0;">รองรับพิกัด GPS อัตโนมัติ, บีบอัดภาพถ่าย ≤ 350 KB และโหมดออฟไลน์ในสวนทุเรียน</p>
+        </div>
+      </div>
+
+      <form id="se-record-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tool_type">เครื่องมือวิศวกรสังคม *</label>
+            <select id="tool_type" class="form-control" required>
+              <option value="fa_prathan">1. ฟ้าประทาน (วิเคราะห์ปัญหา-สาเหตุ-แนวทางแก้)</option>
+              <option value="nalika_chiwit">2. นาฬิกาชีวิต (ตารางกิจกรรมเกษตรกร 24 ชม./ฤดูกาล)</option>
+              <option value="timeline_phattana">3. ไทม์ไลน์พัฒนาการ (พัฒนาการชุมชนก่อน-หลังโครงการ)</option>
+              <option value="phaenthi_khon">4. แผนที่คน / ภาคีเครือข่าย (Stakeholder Map)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="course_code">รายวิชาบูรณาการ *</label>
+            <select id="course_code" class="form-control" required>
+              <option value="4103701">4103701 จุลชีววิทยาการเกษตร</option>
+              <option value="4104601">4104601 จุลชีววิทยาสิ่งแวดล้อม</option>
+              <option value="4014973">4014973 ฟิสิกส์และเทคโนโลยีเพื่อการเกษตร</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="community_id">พื้นที่ชุมชน *</label>
+            <select id="community_id" class="form-control" required>
+              <option value="1">ต.บ่อพลอย อ.บ่อไร่ จ.ตราด</option>
+              <option value="2">ต.ช้างข้าม อ.นายายอาม จ.จันทบุรี</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="title">หัวข้อการลงพื้นที่ / กิจกรรม *</label>
+            <input type="text" id="title" class="form-control" placeholder="เช่น สัมภาษณ์กลุ่มวิสาหกิจชุมชน ต.บ่อพลอย" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="summary">สรุปข้อค้นพบ / รายละเอียดเครื่องมือ *</label>
+          <textarea id="summary" class="form-control" rows="4" placeholder="บันทึกข้อค้นพบ ประเด็นปัญหา แผนที่คน หรือไทม์ไลน์พัฒนาการ..." required></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="gps_lat">พิกัดละติจูด (Latitude)</label>
+            <input type="number" step="0.000001" id="gps_lat" class="form-control" placeholder="12.572100">
+          </div>
+          <div class="form-group">
+            <label for="gps_lng">พิกัดลองจิจูด (Longitude)</label>
+            <input type="number" step="0.000001" id="gps_lng" class="form-control" placeholder="102.534800">
+          </div>
+          <div class="form-group" style="display:flex; align-items:flex-end;">
+            <button type="button" id="gps-btn" class="btn btn-outline" style="width:100%;">ดึงพิกัด GPS ปัจจุบัน</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="field_photo">ภาพถ่ายหลักฐานภาคสนาม (บีบอัดอัตโนมัติ ≤ 350 KB)</label>
+          <input type="file" id="field_photo" class="form-control" accept="image/*" capture="environment">
+          <div id="photo-info" class="muted" style="margin-top:0.25rem;"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">บันทึกข้อมูลวิศวกรสังคม</button>
+      </form>
+    </section>
+
+    <!-- Records List -->
+    <section class="card">
+      <div class="card-header">
+        <h2>รายการบันทึกภาคสนามล่าสุด</h2>
+        <button type="button" id="refresh-btn" class="btn btn-outline btn-sm">รีเฟรช</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>เครื่องมือ</th>
+              <th>รายวิชา</th>
+              <th>หัวข้อ / ข้อค้นพบ</th>
+              <th>พิกัด GPS</th>
+            </tr>
+          </thead>
+          <tbody id="se-records-tbody">
+            <tr><td colspan="4" class="muted">กรุณาเข้าสู่ระบบเพื่อดูข้อมูลภาคสนาม</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>AcadServ2027 • พอร์ทัลวิศวกรสังคม มหาวิทยาลัยราชภัฏรำไพพรรณี</footer>
+
+  <script src="js/ui-shell.js" defer></script>
+  <script src="js/api.js"></script>
+  <script src="js/social.js"></script>
+</body>
+</html>

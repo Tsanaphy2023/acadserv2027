@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1B5E20">
+  <title>แอปเกษตรกร AI แนะนำปุ๋ยทุเรียน — AcadServ2027</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="farmer-mode">
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-badge">RBRU Bio-NPlus</span>
+        <span>แอปเกษตรกร (AI ปุ๋ยทุเรียน)</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">หน้าหลัก</a>
+        <a href="register.html">สมัครกิจกรรม</a>
+        <a href="farmer.html" class="active">แอปเกษตรกร (AI)</a>
+        <a href="social.html">วิศวกรสังคม</a>
+        <a href="admin.html">Admin CMS</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-narrow">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:1rem;">
+      <span id="online-status" class="pill pill-online">ออนไลน์พร้อมใช้งาน</span>
+      <div id="user-bar" class="hidden" style="display:flex; align-items:center; gap:0.6rem;">
+        <strong id="logged-user-name"></strong>
+        <button type="button" id="sync-btn" class="btn btn-amber btn-sm hidden">ซิงค์ข้อมูลที่ค้าง</button>
+        <button type="button" id="logout-btn" class="btn btn-outline btn-sm">ออกจากระบบ</button>
+      </div>
+    </div>
+
+    <!-- 6-Digit PIN Login -->
+    <section id="login-card" class="card">
+      <h2>เข้าสู่ระบบเกษตรกรด้วย PIN 6 หลัก</h2>
+      <p class="muted">ใช้เบอร์โทรศัพท์หรือชื่อผู้ใช้ พร้อมรหัส PIN 6 หลัก (บัญชีทดลอง: <code>farmer01</code> หรือ <code>0811111111</code> รหัส PIN <code>123456</code>)</p>
+      <form id="farmer-login-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="login-id">เบอร์โทรศัพท์ / ชื่อผู้ใช้</label>
+            <input type="text" id="login-id" class="form-control" value="farmer01" required>
+          </div>
+          <div class="form-group">
+            <label for="login-pin">รหัส PIN 6 หลัก</label>
+            <input type="password" id="login-pin" class="form-control" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" value="123456" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">เข้าสู่ระบบเกษตรกร</button>
+      </form>
+    </section>
+
+    <!-- AI Nutrient Calculator -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>1) ระบบ AI แนะนำสูตรปุ๋ยเฉพาะแปลง (ลด N เคมี ≥ 25%)</h2>
+          <p class="muted" style="margin:0;">กรอกผลตรวจดินและระยะพัฒนาการของต้นทุเรียนเพื่อรับสูตรปุ๋ยที่ปลอดภัยและลดต้นทุน</p>
+        </div>
+      </div>
+
+      <form id="ai-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="soil_avail_n">ไนโตรเจนในดิน N (mg/kg)</label>
+            <input type="number" step="0.1" id="soil_avail_n" class="form-control" value="18" required>
+          </div>
+          <div class="form-group">
+            <label for="soil_ext_p">ฟอสฟอรัส P (mg/kg)</label>
+            <input type="number" step="0.1" id="soil_ext_p" class="form-control" value="22" required>
+          </div>
+          <div class="form-group">
+            <label for="soil_exch_k">โพแทสเซียม K (mg/kg)</label>
+            <input type="number" step="0.1" id="soil_exch_k" class="form-control" value="95" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="soil_om_pct">อินทรียวัตถุ OM (%)</label>
+            <input type="number" step="0.1" id="soil_om_pct" class="form-control" value="2.1" required>
+          </div>
+          <div class="form-group">
+            <label for="soil_ph">ความเป็นกรด-ด่าง (pH)</label>
+            <input type="number" step="0.1" id="soil_ph" class="form-control" value="5.4" required>
+          </div>
+          <div class="form-group">
+            <label for="tree_age_years">อายุต้นทุเรียน (ปี)</label>
+            <input type="number" step="1" min="1" max="50" id="tree_age_years" class="form-control" value="8" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="phenological_stage">ระยะพัฒนาการของต้นทุเรียน (S1–S6)</label>
+            <select id="phenological_stage" class="form-control">
+              <option value="S1_RECOVERY">S1_RECOVERY: ฟื้นต้นหลังเก็บเกี่ยว</option>
+              <option value="S2_LEAF_FLUSH" selected>S2_LEAF_FLUSH: แตกใบอ่อน / สะสมอาหาร</option>
+              <option value="S3_PRE_FLOWER">S3_PRE_FLOWER: เตรียมออกดอก / กักน้ำ</option>
+              <option value="S4_FLOWER_SET">S4_FLOWER_SET: ออกดอก / ติดผลอ่อน</option>
+              <option value="S5_FRUIT_DEV">S5_FRUIT_DEV: ขยายขนาดผล / สร้างเนื้อ</option>
+              <option value="S6_MATURITY">S6_MATURITY: แก่จัดก่อนเก็บเกี่ยว</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="area_rai">พื้นที่สวน (ไร่)</label>
+            <input type="number" step="0.5" min="0.5" id="area_rai" class="form-control" value="5" required>
+          </div>
+        </div>
+
+        <div class="form-group" style="display:flex; align-items:center; gap:0.6rem;">
+          <input type="checkbox" id="use_bionplus" checked style="width:24px; height:24px;">
+          <label for="use_bionplus" style="margin:0; cursor:pointer;">ใช้ร่วมกับปุ๋ยชีวภาพ <strong>RBRU Bio-NPlus</strong> (PND2-3 + SND3-3)</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">คำนวณสูตรปุ๋ยเฉพาะแปลงด้วย AI</button>
+      </form>
+
+      <div id="ai-result" class="hidden" style="margin-top:1.2rem;"></div>
+    </section>
+
+    <!-- Fertilizer Purchase & Usage Logbook -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>2) สมุดบันทึกการซื้อ-ใช้ปุ๋ย (หลักฐานลดต้นทุน &amp; SROI)</h2>
+          <p class="muted" style="margin:0;">แนบรูปใบเสร็จรับเงิน (ระบบบีบอัดอัตโนมัติ ≤ 350 KB และรองรับบันทึกออฟไลน์)</p>
+        </div>
+      </div>
+
+      <form id="fert-log-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="log_date">วันที่ซื้อ / ใส่ปุ๋ย *</label>
+            <input type="date" id="log_date" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="fertilizer_type">ประเภทปุ๋ย *</label>
+            <select id="fertilizer_type" class="form-control">
+              <option value="chemical">ปุ๋ยเคมี</option>
+              <option value="bionplus">ปุ๋ยชีวภาพ RBRU Bio-NPlus</option>
+              <option value="organic">ปุ๋ยอินทรีย์ / ปรับปรุงดิน</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="formula_name">สูตรปุ๋ย / ชื่อรายการ *</label>
+            <input type="text" id="formula_name" class="form-control" placeholder="เช่น 15-15-15 หรือ RBRU Bio-NPlus รุ่น #01" required>
+          </div>
+          <div class="form-group">
+            <label for="quantity_kg">ปริมาณ (กก. หรือ ลิตร) *</label>
+            <input type="number" step="0.1" id="quantity_kg" class="form-control" value="50" required>
+          </div>
+          <div class="form-group">
+            <label for="total_cost_thb">ค่าใช้จ่ายรวม (บาท) *</label>
+            <input type="number" step="1" id="total_cost_thb" class="form-control" value="950" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="receipt_photo">ถ่ายรูป / แนบใบเสร็จ (บีบอัดอัตโนมัติ ≤ 350 KB)</label>
+          <input type="file" id="receipt_photo" class="form-control" accept="image/*" capture="environment">
+          <div id="receipt-info" class="muted" style="margin-top:0.25rem;"></div>
+        </div>
+
+        <button type="submit" class="btn btn-emerald" style="width:100%;">บันทึกลงสมุดปุ๋ย</button>
+      </form>
+
+      <div style="margin-top:1.25rem;">
+        <h3>ประวัติการบันทึกปุ๋ยล่าสุด</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>วันที่</th>
+                <th>ประเภท</th>
+                <th>รายการ</th>
+                <th class="text-right">ปริมาณ</th>
+                <th class="text-right">ค่าใช้จ่าย (บ.)</th>
+              </tr>
+            </thead>
+            <tbody id="fert-logs-tbody">
+              <tr><td colspan="5" class="muted">กรุณาเข้าสู่ระบบเพื่อดูประวัติบันทึกปุ๋ย</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>AcadServ2027 • แอปเกษตรกร Mobile-First PWA มรภ.รำไพพรรณี</footer>
+
+  <script src="js/ui-shell.js" defer></script>
+  <script src="js/api.js"></script>
+  <script src="js/farmer.js"></script>
+</body>
+</html>

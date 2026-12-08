@@ -1,0 +1,17 @@
+{
+  "name": "AcadServ2027 — RBRU Bio-NPlus & AI Durian Nutrient Platform",
+  "short_name": "AcadServ2027",
+  "description": "ระบบส่งเสริมการลดการใช้ปุ๋ยเคมีในสวนทุเรียนด้วยปุ๋ยชีวภาพ RBRU Bio-NPlus และ AI แนะนำธาตุอาหารเฉพาะแปลง มหาวิทยาลัยราชภัฏรำไพพรรณี",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAFBF8",
+  "theme_color": "#1B5E20",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "assets/images/team/speaker_chewa.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

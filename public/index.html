@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#059669">
+  <title>AcadServ2027 — RBRU Bio-NPlus &amp; AI เพื่อสวนทุเรียนยั่งยืน</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="app-navbar" class="floating-nav-wrap no-print"></header>
+
+  <main class="container">
+    <!-- Asymmetric 2-Column Cyber-Glass Hero -->
+    <section class="hero-cyber reveal">
+      <div>
+        <div class="badge-ping">DIGITAL AGRICULTURE INNOVATION • RBRU 2570</div>
+        <div class="display-gradient">BIO-NPLUS × AI 2570</div>
+
+        <div class="hero-accent-sub">
+          <h1 id="project-title">โครงการส่งเสริมการลดการใช้ปุ๋ยเคมีในสวนทุเรียนด้วยปุ๋ยชีวภาพ RBRU Bio-NPlus ร่วมกับระบบแนะนำธาตุอาหารเฉพาะแปลงด้วย AI</h1>
+          <p id="project-subtitle">มหาวิทยาลัยราชภัฏรำไพพรรณี ร่วมกับ เทศบาลตำบลบ่อพลอย จ.ตราด และ เทศบาลตำบลช้างข้าม จ.จันทบุรี พัฒนาหัวเชื้อแบคทีเรียตรึงไนโตรเจนสายพันธุ์ท้องถิ่น (PND2-3 + SND3-3) และระบบ AI ลดปุ๋ยเคมี N ≥ 25% และลดต้นทุน ≥ 20%</p>
+        </div>
+
+        <div class="hero-pills">
+          <span class="pill">BCG Model (P1.1)</span>
+          <span class="pill">รำไพพรรณี AI First</span>
+          <span class="pill">SDGs 2 • 12 • 13 • 15 • 17</span>
+          <span class="pill" id="hero-timeline">25 พ.ย. 2569 – 6 ส.ค. 2570</span>
+        </div>
+
+        <div class="btn-group">
+          <a href="register.html" class="btn btn-emerald">สมัครเข้าร่วมกิจกรรม →</a>
+          <a href="farmer.html" class="btn btn-outline">เปิดแอปเกษตรกร AI</a>
+          <a href="impact.html" class="btn btn-outline">แดชบอร์ดผู้บริหาร &amp; SROI</a>
+        </div>
+      </div>
+
+      <!-- 3D Visual Showcase Card -->
+      <div class="hero-visual-card">
+        <div class="hero-visual-img-wrap" id="hero-visual-wrap">
+          <img
+            src="assets/images/hero_bionplus_3d.jpg"
+            alt="RBRU Bio-NPlus & AI Smart Durian Orchard"
+            onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='assets/images/hero_bionplus_3d.png';}else{this.style.display='none';document.getElementById('hero-fallback-svg').classList.remove('hidden');}"
+          >
+          <div id="hero-fallback-svg" class="hidden" style="padding:1.5rem; text-align:center; color:#fff;">
+            <div style="font-family:var(--font-display); font-size:1.35rem; font-weight:800; color:#6ee7b7; margin-bottom:0.4rem;">RBRU BIO-NPLUS</div>
+            <div style="font-size:0.95rem; color:#e2e8f0;"><em>Pseudomonas vlassakiae</em> PND2-3<br/>+ <em>Alcaligenes nematophilus</em> SND3-3</div>
+            <div style="margin-top:0.75rem; font-size:0.84rem; color:#fde68a;">Smart Durian Orchard • Eastern Thailand</div>
+          </div>
+        </div>
+        <div class="telemetry-strip">
+          <span class="telemetry-chip">-25% Chemical N</span>
+          <span class="telemetry-chip">SROI 1.83x</span>
+          <span class="telemetry-chip">GVH +19.1%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live KPI & Budget Summary -->
+    <section class="card reveal">
+      <div class="card-header">
+        <div>
+          <h2>ภาพรวมตัวชี้วัดและงบประมาณโครงการ (ข้อมูลสดจากฐานข้อมูล)</h2>
+          <p class="muted" style="margin:0;">อัปเดตอัตโนมัติตามข้อมูลจริงใน Admin CMS — ไม่ฝังค่าคงที่ (Zero-Hardcode)</p>
+        </div>
+        <span class="badge badge-green" id="budget-total-badge">งบประมาณฐาน: 280,000 บาท</span>
+      </div>
+      <div class="grid-4" id="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">งบประมาณโครงการรวม</div>
+          <div class="kpi-value" id="kpi-budget">280,000 บ.</div>
+          <div class="kpi-sub">เบิกจ่ายภายใน 6 ส.ค. 2570</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">เกษตรกรเป้าหมาย (ไม่นับซ้ำ)</div>
+          <div class="kpi-value" id="kpi-farmers">60 ราย</div>
+          <div class="kpi-sub">ต.บ่อพลอย 30 + ต.ช้างข้าม 30</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">ลดปุ๋ยเคมี N / ลดต้นทุน</div>
+          <div class="kpi-value">≥ 25% / ≥ 20%</div>
+          <div class="kpi-sub">RBRU Bio-NPlus 300 ชุด + ≥3 รุ่นชุมชน</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">เป้าหมาย GVH / SROI</div>
+          <div class="kpi-value">≥ 15% / ≥ 1.5x</div>
+          <div class="kpi-sub">คะแนนทักษะ BCG Post-test ≥ 85%</div>
+        </div>
+      </div>
+
+      <div style="margin-top:1.1rem;">
+        <h3 style="font-size:1rem;">แผนงบประมาณรายไตรมาส (Q1–Q4)</h3>
+        <div class="grid-4" id="quarter-burn-grid"></div>
+      </div>
+    </section>
+
+    <!-- Announcements & Activities -->
+    <div class="grid-2 reveal">
+      <section class="card">
+        <div class="card-header">
+          <h2>ข่าวประชาสัมพันธ์ (Public PR)</h2>
+          <span class="badge badge-blue">อัปเดตล่าสุด</span>
+        </div>
+        <div id="announcements-list">
+          <p class="muted">กำลังโหลดข่าวประชาสัมพันธ์...</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>ปฏิทินกิจกรรมและเปิดรับสมัคร</h2>
+          <a href="register.html" class="btn btn-primary btn-sm">สมัครทั้งหมด</a>
+        </div>
+        <div id="activities-list">
+          <p class="muted">กำลังโหลดรายการกิจกรรม...</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- LEQs 6-Member Team Showcase -->
+    <section class="card reveal">
+      <div class="card-header">
+        <div>
+          <h2>คณะทำงาน LEQs × RBRU Bio-NPlus (6 คณาจารย์สหวิทยาการ)</h2>
+          <p class="muted" style="margin:0;">บูรณาการร่วมกับนักศึกษาวิศวกรสังคม 12 คน ใน 3 รายวิชา (4103701, 4104601, 4014973) — คลิกที่การ์ดเพื่อดูรายละเอียด</p>
+        </div>
+        <span class="badge badge-green">LEQs × xAI2027</span>
+      </div>
+      <div class="grid-3" id="leqs-team-grid">
+        <p class="muted">กำลังโหลดข้อมูลคณะทำงาน LEQs...</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Team Member Detail Modal -->
+  <div class="modal-backdrop" id="team-modal" role="dialog" aria-modal="true" aria-labelledby="modal-name">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem;">
+        <div class="team-card-top">
+          <img id="modal-photo" class="team-avatar" src="" alt="Team member">
+          <div>
+            <span id="modal-sphere" class="sphere-tag"></span>
+            <h3 id="modal-name" style="margin:0.25rem 0 0.1rem;"></h3>
+            <div id="modal-name-en" class="muted"></div>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm" id="modal-close" type="button">ปิด</button>
+      </div>
+      <hr style="border:0; border-top:1px solid var(--border); margin:1rem 0;">
+      <p><strong>บทบาทในโครงการ:</strong> <span id="modal-role"></span></p>
+      <p><strong>สังกัด:</strong> <span id="modal-dept"></span></p>
+      <p id="modal-bio"></p>
+      <div id="modal-areas"></div>
+    </div>
+  </div>
+
+  <footer>
+    AcadServ2027 • มหาวิทยาลัยราชภัฏรำไพพรรณี (RBRU Local Development FY2570) • ร่วมกับ ทต.บ่อพลอย จ.ตราด และ ทต.ช้างข้าม จ.จันทบุรี
+  </footer>
+
+  <script src="js/ui-shell.js" defer></script>
+  <script src="js/api.js"></script>
+  <script src="js/public.js"></script>
+</body>
+</html>

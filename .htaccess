@@ -1,0 +1,25 @@
+# AcadServ2027 Root Apache Hardening & Subdirectory Routing
+Options -Indexes -MultiViews
+
+# Block direct access to sensitive dotfiles and source/config/database extensions
+<FilesMatch "(^\.|^composer\.(json|lock)$|\.(sql|sqlite|sqlite3|py|md|tex|log|env|example|bak|sh|ini)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Deny direct HTTP access to internal directories
+    RewriteRule ^(app|database|storage|analytics_py|docs|manual|\.git)(/.*)?$ - [F,L,NC]
+
+    # Route root requests seamlessly into public/ (supports both root and /acadserv2027/ subdir)
+    RewriteRule ^$ public/index.html [L]
+    RewriteCond %{REQUEST_URI} !/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

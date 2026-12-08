@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1B5E20">
+  <title>คู่มือเกษตรกรสวนทุเรียน RBRU Bio-NPlus &amp; AI (Web / Print PDF) — AcadServ2027</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .manual-chapter { page-break-inside: avoid; }
+    .qr-link-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.9rem;
+      margin-top: 0.85rem;
+    }
+    .qr-link-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem;
+      text-align: center;
+    }
+    @media print {
+      .navbar, .no-print, footer { display: none !important; }
+      body { background: #fff !important; font-size: 13pt; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-badge">คู่มือ 100 เล่ม</span>
+        <span>AcadServ2027 • คู่มือเกษตรกร</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">หน้าหลัก</a>
+        <a href="farmer.html">แอปเกษตรกร</a>
+        <a href="bionplus.html">Bio-NPlus QC</a>
+        <a href="training.html">อบรม LMS</a>
+        <a href="manual.html" class="active">คู่มือเกษตรกร</a>
+        <a href="admin.html">Admin CMS</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-narrow">
+    <!-- Cover / Toolbar -->
+    <section class="hero">
+      <div class="hero-pills">
+        <span class="pill">คู่มือฉบับเกษตรกร (100 เล่มพิมพ์ + Web/PDF)</span>
+        <span class="pill">RBRU FY2570 • BCG Model P1.1</span>
+      </div>
+      <h1>คู่มือการลดการใช้ปุ๋ยเคมีในสวนทุเรียนด้วยปุ๋ยชีวภาพ RBRU Bio-NPlus ร่วมกับระบบ AI แนะนำธาตุอาหารเฉพาะแปลง</h1>
+      <p>จัดทำโดย คณะทำงาน LEQs × RBRU Bio-NPlus มหาวิทยาลัยราชภัฏรำไพพรรณี ร่วมกับ เทศบาลตำบลบ่อพลอย จ.ตราด และ เทศบาลตำบลช้างข้าม จ.จันทบุรี</p>
+      <div class="btn-group no-print">
+        <button type="button" class="btn btn-emerald" onclick="window.print()">พิมพ์ / บันทึกเป็น PDF (A4)</button>
+        <a href="farmer.html" class="btn btn-outline">เปิดแอปคำนวณปุ๋ย AI</a>
+        <a href="bionplus.html" class="btn btn-outline">ตรวจรุ่นผลิต Bio-NPlus</a>
+      </div>
+    </section>
+
+    <!-- Chapter 1 -->
+    <section class="card manual-chapter" id="ch1">
+      <h2>บทที่ 1: รู้จักดินสวนทุเรียนภาคตะวันออก และหลักการลดปุ๋ยเคมีแบบ BCG</h2>
+      <p>สวนทุเรียนในพื้นที่จังหวัดจันทบุรีและตราดมักประสบปัญหาดินเป็นกรด (pH ต่ำกว่า 5.5) และต้นทุนปุ๋ยเคมีไนโตรเจนสูง การตรวจวิเคราะห์ดินก่อนใส่ปุ๋ยร่วมกับการใช้แบคทีเรียตรึงไนโตรเจนอิสระสายพันธุ์ท้องถิ่นช่วยลดปุ๋ยเคมีไนโตรเจนได้อย่างน้อย <strong>25%</strong> และลดต้นทุนค่าปุ๋ยเคมีต่อไร่ได้อย่างน้อย <strong>20%</strong> โดยไม่เกิดอาการขาดธาตุอาหาร</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>พารามิเตอร์ดิน</th><th>ระดับต่ำ (ควรเสริม)</th><th>ระดับเหมาะสมสำหรับทุเรียน</th><th>คำแนะนำปรับปรุงดิน</th></tr></thead>
+          <tbody>
+            <tr><td><strong>ความเป็นกรด-ด่าง (pH)</strong></td><td>&lt; 5.5 (กรดจัด)</td><td>5.8 – 6.5</td><td>หว่านปูนโดโลไมต์ 1–2 กก./ต้น</td></tr>
+            <tr><td><strong>อินทรียวัตถุ (OM)</strong></td><td>&lt; 1.5%</td><td>2.0 – 3.5%</td><td>เสริมปุ๋ยหมัก/ปุ๋ยคอกคุณภาพดี 10–15 กก./ต้น</td></tr>
+            <tr><td><strong>Available N (mg/kg)</strong></td><td>&lt; 20</td><td>25 – 45</td><td>ใช้ RBRU Bio-NPlus ลดปุ๋ยเคมี N 25%</td></tr>
+            <tr><td><strong>Extractable P / Exch. K</strong></td><td>P &lt; 15 / K &lt; 80</td><td>P 20–40 / K 100–160</td><td>ปรับสูตรปุ๋ยเคมีตามคำแนะนำแอป AI</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Chapter 2 -->
+    <section class="card manual-chapter" id="ch2">
+      <h2>บทที่ 2: การใช้งานแอปมือถือ AI แนะนำธาตุอาหารเฉพาะแปลง (`farmer.html`)</h2>
+      <ol>
+        <li>เข้าสู่ระบบด้วย <strong>เบอร์โทรศัพท์ + รหัส PIN 6 หลัก</strong> (ใช้งานได้แม้อยู่กลางสวนที่ไม่มีสัญญาณเน็ต ระบบจะบันทึกคิวออฟไลน์และซิงค์อัตโนมัติ)</li>
+        <li>กรอกค่าวิเคราะห์ดิน (N, P, K, OM, pH), อายุต้นทุเรียน และเลือก <strong>ระยะพัฒนาการ 6 ระยะ (S1–S6)</strong></li>
+        <li>กดปุ่ม <strong>“คำนวณสูตรปุ๋ยเฉพาะแปลงด้วย AI”</strong> ระบบจะแสดงสูตรปุ๋ยเคมีที่ลดไนโตรเจน ≥ 25% อัตราใช้ RBRU Bio-NPlus คำเตือน Guardrail ป้องกันขาดไนโตรเจน และยอดเงินที่ประหยัดได้ต่อไร่</li>
+      </ol>
+    </section>
+
+    <!-- Chapter 3 -->
+    <section class="card manual-chapter" id="ch3">
+      <h2>บทที่ 3: การผลิตและขยายเชื้อ RBRU Bio-NPlus ด้วยกากน้ำตาลดัดแปลง และเกณฑ์ F4 QC</h2>
+      <p><strong>RBRU Bio-NPlus</strong> เป็นหัวเชื้อปุ๋ยชีวภาพชนิดน้ำจากแบคทีเรียตรึงไนโตรเจนอิสระสายพันธุ์ท้องถิ่น 2 สายพันธุ์ ได้แก่ <em>Pseudomonas vlassakiae</em> (PND2-3) และ <em>Alcaligenes nematophilus</em> (SND3-3) ผ่านการทดสอบความปลอดภัยทางชีวภาพแล้ว</p>
+      <ul>
+        <li><strong>ขั้นตอนขยายเชื้อระดับวิสาหกิจชุมชน:</strong> เตรียมถังหมักสะอาด 50 ลิตร → ผสมอาหารสูตรกากน้ำตาลดัดแปลง (กากน้ำตาล + น้ำสะอาดพักคลอรีน) → เติมหัวเชื้อตั้งต้น PND2-3 + SND3-3 → ให้อากาศต่อเนื่อง 48–72 ชั่วโมง</li>
+        <li><strong>เกณฑ์ผ่านคุณภาพ (F4 QC Gate):</strong> ปริมาณเชื้อ ≥ 10⁸ CFU/mL • แอมโมเนียม (NH₄⁺) ≥ 15 mg/L • ปราศจากการปนเปื้อน • pH 5.5–7.8 • เก็บรักษาในที่ร่มอุณหภูมิห้องได้นาน ≥ 90 วัน</li>
+        <li><strong>อัตราการใช้ในสวนทุเรียน:</strong> ผสม RBRU Bio-NPlus 500 มล. ต่อน้ำ 20 ลิตร ราดหรือพ่นบริเวณทรงพุ่มเขตรากในช่วงเช้าหรือเย็น ทุก 3–4 สัปดาห์</li>
+      </ul>
+    </section>
+
+    <!-- Chapter 4 -->
+    <section class="card manual-chapter" id="ch4">
+      <h2>บทที่ 4: ตารางการจัดการปุ๋ยทุเรียน 6 ระยะพัฒนาการ (`S1_RECOVERY` – `S6_MATURITY`)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>รหัสระยะ</th><th>ระยะพัฒนาการของต้นทุเรียน</th><th>แนวทางใส่ปุ๋ยเคมี (-25% N) คู่ Bio-NPlus</th></tr></thead>
+          <tbody>
+            <tr><td><code>S1_RECOVERY</code></td><td>ฟื้นต้นหลังเก็บเกี่ยว</td><td>เน้นฟื้นรากด้วยปุ๋ยเสมอ/อินทรีย์ + RBRU Bio-NPlus 500 มล./ต้น</td></tr>
+            <tr><td><code>S2_LEAF_FLUSH</code></td><td>แตกใบอ่อน / สะสมอาหาร</td><td>เสริม N-P-K สมดุลลด N เคมี 25% + Bio-NPlus กระตุ้นใบเขียวเข้ม</td></tr>
+            <tr><td><code>S3_PRE_FLOWER</code></td><td>เตรียมออกดอก / สะสมตาดอก</td><td>ลดสัดส่วน N เน้น P-K สูง (เช่น 8-24-24) คุมความชื้นดิน</td></tr>
+            <tr><td><code>S4_FLOWER_SET</code></td><td>ออกดอก / ติดผลอ่อน</td><td>เติมธาตุรอง-เสริมและปุ๋ยสูตรสมดุลปริมาณพอเหมาะ</td></tr>
+            <tr><td><code>S5_FRUIT_DEV</code></td><td>ขยายขนาดผล / สร้างเนื้อ</td><td>เน้นสูตร K สูง (เช่น 13-13-21) ร่วมกับ Bio-NPlus บำรุงใบ</td></tr>
+            <tr><td><code>S6_MATURITY</code></td><td>แก่จัดก่อนเก็บเกี่ยว</td><td>งดปุ๋ยไนโตรเจนเคมีเพื่อป้องกันการแตกใบอ่อนและรักษาคุณภาพเนื้อ</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Chapter 5 + QR Deep Links -->
+    <section class="card manual-chapter" id="ch5">
+      <h2>บทที่ 5: สมุดบันทึกปุ๋ยเพื่อคำนวณต้นทุน (SROI) และ QR Deep-Links เชื่อมสู่แอปมือถือ</h2>
+      <p>เกษตรกรสามารถบันทึกการซื้อ-ใส่ปุ๋ยพร้อมถ่ายรูปใบเสร็จในแอป `farmer.html` เพื่อติดตามยอดประหยัดจริงรายฤดูกาล และสแกน QR Code ด้านล่างเพื่อเปิดใช้งานโมดูลต่างๆ ได้ทันที:</p>
+      <div class="qr-link-grid" id="manual-qr-grid"></div>
+      <div style="margin-top:1rem; padding-top:0.8rem; border-top:1px solid var(--border);">
+        <strong>คณะทำงาน LEQs × RBRU Bio-NPlus (6 คณาจารย์):</strong> ผศ.ดร.จิรภัทร จันทมาลี (PI • PEDOSPHERE), ผศ.ดร.ชีวะ ทัศนา (Co-PI • EDGE xAIoT), รศ.ดร.นันทพร มูลรังษี (HYDROSPHERE), ผศ.ดร.ณมนรัก คำฉัตร (BIOSPHERE), ผศ.อรรถกร คำฉัตร (CLIMATE &amp; CARBON), รศ.ดร.นิภัทร เปี่ยมอรุณ (ATMOSPHERE) ร่วมกับนักศึกษาวิศวกรสังคม 12 คน
+      </div>
+    </section>
+  </main>
+
+  <footer>AcadServ2027 • คู่มือเกษตรกรสวนทุเรียน มหาวิทยาลัยราชภัฏรำไพพรรณี (100 เล่มพิมพ์ + Web/PDF)</footer>
+
+  <script src="js/ui-shell.js" defer></script>
+  <script src="js/api.js"></script>
+  <script>
+    (function () {
+      const { renderQrSvg } = window.AcadAPI;
+      const base = window.location.href.replace(/manual\.html.*$/, '');
+      const links = [
+        { title: 'แอปเกษตรกร & สูตรปุ๋ย AI', file: 'farmer.html', desc: 'คำนวณสูตรลด N ≥ 25% + สมุดใบเสร็จ' },
+        { title: 'ตรวจใบรับรอง Bio-NPlus QC', file: 'bionplus.html', desc: 'ตรวจสอบรุ่นผลิตและป้าย QR ผ่าน QC' },
+        { title: 'ลงทะเบียนอบรมออนไลน์', file: 'register.html', desc: 'รับ QR e-Ticket เข้าร่วมกิจกรรม' },
+        { title: 'แบบทดสอบ BCG & e-Cert', file: 'training.html', desc: 'สอบ Pre/Post-test และรับใบประกาศฯ' }
+      ];
+      document.getElementById('manual-qr-grid').innerHTML = links.map((l) => `
+        <div class="qr-link-card">
+          <div style="font-weight:700; margin-bottom:0.3rem;">${l.title}</div>
+          <div class="qr-svg-wrap" style="margin:0.35rem 0;">${renderQrSvg(base + l.file, 128)}</div>
+          <div class="muted" style="font-size:0.82rem;">${l.desc}</div>
+          <a href="${l.file}" class="no-print" style="font-size:0.85rem; font-weight:600;">เปิดหน้านี้ →</a>
+        </div>
+      `).join('');
+    })();
+  </script>
+</body>
+</html>

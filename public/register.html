@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1B5E20">
+  <title>สมัครเข้าร่วมกิจกรรมออนไลน์ &amp; QR e-Ticket — AcadServ2027</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-badge">RBRU FY2570</span>
+        <span>AcadServ2027 • รับสมัครออนไลน์</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">หน้าหลัก &amp; ข่าว PR</a>
+        <a href="register.html" class="active">สมัครเข้าร่วมกิจกรรม</a>
+        <a href="farmer.html">แอปเกษตรกร (AI)</a>
+        <a href="social.html">วิศวกรสังคม</a>
+        <a href="admin.html">Admin CMS</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-narrow">
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h1>ลงทะเบียนเข้าร่วมอบรม / กิจกรรมภาคสนาม</h1>
+          <p class="muted" style="margin:0;">ระบบตรวจสอบรายชื่อซ้ำอัตโนมัติ (ไม่นับซ้ำระหว่างสมาชิกวิสาหกิจชุมชน 15 ครัวเรือน กับเกษตรกร 60 ราย) พร้อมออก QR e-Ticket ทันที</p>
+        </div>
+      </div>
+
+      <form id="register-form">
+        <div class="form-group">
+          <label for="activity_id">เลือกกิจกรรม / รุ่นอบรม *</label>
+          <select id="activity_id" class="form-control" required>
+            <option value="">-- กำลังโหลดรายการกิจกรรม --</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="full_name">ชื่อ-นามสกุล ผู้สมัคร *</label>
+            <input type="text" id="full_name" class="form-control" placeholder="เช่น นายสมชาย ใจดี" required>
+          </div>
+          <div class="form-group">
+            <label for="phone">เบอร์โทรศัพท์ (10 หลัก) *</label>
+            <input type="tel" id="phone" class="form-control" placeholder="0812345678" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="community_id">พื้นที่ชุมชน / ตำบล *</label>
+            <select id="community_id" class="form-control" required>
+              <option value="">-- เลือกชุมชน --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="target_group_id">กลุ่มเป้าหมาย *</label>
+            <select id="target_group_id" class="form-control" required>
+              <option value="">-- เลือกกลุ่มเป้าหมาย --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="display:flex; align-items:center; gap:0.6rem; padding:0.7rem; background:var(--primary-soft); border-radius:10px;">
+          <input type="checkbox" id="is_enterprise_member" style="width:22px; height:22px;">
+          <label for="is_enterprise_member" style="margin:0; cursor:pointer;">เป็นสมาชิกกลุ่มวิสาหกิจชุมชนผู้ปลูกทุเรียนแปลงใหญ่คุณภาพส่งออก ต.บ่อพลอย (ระบบจะผูกสิทธิ์ไม่นับซ้ำอัตโนมัติ)</label>
+        </div>
+
+        <div class="form-group">
+          <label for="notes">หมายเหตุเพิ่มเติม (เช่น พื้นที่สวนกี่ไร่ / อายุต้นทุเรียน)</label>
+          <textarea id="notes" class="form-control" rows="2" placeholder="ระบุข้อมูลสวนเบื้องต้น (ไม่บังคับ)"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">ยืนยันการสมัครและรับ QR e-Ticket</button>
+      </form>
+    </section>
+
+    <!-- QR e-Ticket Output -->
+    <section id="ticket-section" class="card hidden">
+      <div id="dedup-alert" class="alert alert-amber hidden"></div>
+      <div class="ticket-card">
+        <span class="badge badge-green" id="ticket-status">ลงทะเบียนสำเร็จ</span>
+        <h2 style="margin-top:0.5rem;">QR e-Ticket เข้าร่วมกิจกรรม</h2>
+        <p class="muted" id="ticket-activity"></p>
+        <div class="qr-svg-wrap" id="ticket-qr"></div>
+        <div style="font-family:monospace; font-size:1.05rem; font-weight:700; letter-spacing:0.05em;" id="ticket-token"></div>
+        <p style="margin:0.5rem 0 0;" id="ticket-person"></p>
+        <p class="muted" style="font-size:0.85rem;">แสดง QR Code นี้ต่อนักศึกษาวิศวกรสังคมหน้างานเพื่อเช็กชื่อและรับชุดเริ่มต้น RBRU Bio-NPlus</p>
+        <div class="btn-group" style="justify-content:center; margin-top:1rem;">
+          <button type="button" class="btn btn-primary" onclick="window.print()">พิมพ์ / บันทึก e-Ticket</button>
+          <a href="farmer.html" class="btn btn-outline">ไปที่แอปเกษตรกร</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>AcadServ2027 • ระบบรับสมัครกิจกรรมบริการวิชาการ มรภ.รำไพพรรณี</footer>
+
+  <script src="js/ui-shell.js" defer></script>
+  <script src="js/api.js"></script>
+  <script src="js/register.js"></script>
+</body>
+</html>
