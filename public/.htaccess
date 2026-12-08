@@ -1,4 +1,4 @@
-Options -Indexes -MultiViews
+Options +SymLinksIfOwnerMatch -Indexes
 RewriteEngine On
 
 # Route /api/v1/* cleanly to api/index.php?route=/v1/*

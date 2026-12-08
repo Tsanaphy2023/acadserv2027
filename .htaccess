@@ -1,5 +1,5 @@
 # AcadServ2027 Root Apache Hardening & Subdirectory Routing
-Options -Indexes -MultiViews
+Options +SymLinksIfOwnerMatch -Indexes
 
 # Block direct access to sensitive dotfiles and source/config/database extensions
 <FilesMatch "(^\.|^composer\.(json|lock)$|\.(sql|sqlite|sqlite3|py|md|tex|log|env|example|bak|sh|ini)$)">
